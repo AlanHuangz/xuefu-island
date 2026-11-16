@@ -546,6 +546,20 @@ html.ingame, html.ingame body { overflow: hidden; height: 100%; overscroll-behav
 /* 老師版鏡像：遊戲畫面固定一個高度顯示 */
 .mirapp .gfull { position: relative; height: 560px; }
 .ghud .btn { color: #23323f; flex: 0 0 auto; }
+/* ===== 大家來找碴 ===== */
+.spot { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 8px; padding: 8px; background: #fdf6e3; }
+@media (orientation: portrait) { .spot { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr auto; } }
+.spp { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: #fff; border-radius: 14px; padding: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+.splab { font-weight: 900; font-size: 17px; text-align: center; color: #5f6f7c; }
+.spsvg { flex: 1; min-height: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: 10px; }
+.spbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 900; font-size: 20px; }
+.spok { fill: none; stroke: #e2493b; stroke-width: 5; }
+.sphint { fill: none; stroke: #f5b700; stroke-width: 6; stroke-dasharray: 10 6; animation: spblink .4s 4; }
+@keyframes spblink { 50% { opacity: .2 } }
+.spx { font-size: 34px; fill: #6b4fc8; font-weight: 900; }
+.spfly { position: fixed; z-index: 47; transform: translate(-50%, -100%); font-size: 26px; font-weight: 900; color: #2fa84f; pointer-events: none; animation: spfly .8s forwards; -webkit-text-stroke: 1px #fff; }
+.spfly.bad { color: #6b4fc8; }
+@keyframes spfly { to { transform: translate(-50%, -220%); opacity: 0 } }
 </style>
 </head>
 <body class="student">
@@ -2752,8 +2766,8 @@ function startGame(id) {
     <div class="gstage" id="gst"><div class="gintro" id="gintro"><div style="font-size:80px">${g.em}</div><div style="font-size:30px;font-weight:900">${g.name}</div><div class="gidesc">${g.desc}</div><button class="btn primary lg" id="gstart">▶ 開始！</button></div></div></div>`);
   document.documentElement.classList.add('ingame'); window.scrollTo(0, 0);
   const st = $('#gst');
-  GM = { id, score: 0, t: 0, dur: g.dur, hearts: id === 'mole' ? null : 3, last: performance.now(), liveT: 0, started: false };
-  const me = GM, impl = { mole: gameMole, run: gameRun, snake: gameSnake, jet: gameJet, plane: gamePlane }[id](st, GM);
+  GM = { id, score: 0, t: 0, dur: g.dur, hearts: id === 'mole' || id === 'spot' ? null : 3, last: performance.now(), liveT: 0, started: false };
+  const me = GM, impl = { mole: gameMole, run: gameRun, snake: gameSnake, jet: gameJet, plane: gamePlane, spot: gameSpot }[id](st, GM);
   me.cleanup = impl.cleanup; me.impl = impl;
   $('#gquit').onclick = () => { if (!me.started || confirm('要離開嗎？這張券就用掉了喔。')) { stopGame(); arcade(); } };
   $('#gstart').onclick = e => { e.stopPropagation(); me.started = true; me.last = performance.now(); $('#gintro').remove(); sTap(); };
@@ -3199,6 +3213,97 @@ function gamePlane(st, M) {
       drawFX(ctx, fx, dt, W, H);
     }
   };
+}
+
+// =========================================================
+// 🔍 大家來找碴：左（上）是原本的圖，右（下）有幾個地方不一樣
+// 圖是用 SVG 組出來的（每次都不一樣），老師版鏡像也看得到。
+// =========================================================
+GAMES.push({ id: 'spot', name: '大家來找碴', em: '🔍', dur: 90000, desc: '左邊（上面）是原本的圖，右邊（下面）的圖有幾個地方不一樣。在任何一張圖點出不一樣的地方！亂點會扣 3 秒喔。' });
+const SPOT_THEMES = [
+  { nm: '公園', bg: ['#bfe9ff', '#9ed36a'], horizon: 150, pool: ['🌳', '🌲', '🌷', '🌻', '🐶', '🐱', '🐦', '🦋', '🐝', '⚽', '🪁', '🐿️', '🍄', '🐞', '🌼', '🐕', '🦆', '🛴'], ball: 'balloon' },
+  { nm: '海邊', bg: ['#7cc6f2', '#f4d58d'], horizon: 140, pool: ['🐚', '🦀', '🐠', '🐬', '⛵', '🌴', '🐙', '🦭', '🐳', '⭐', '🏖️', '🐢', '🦑', '🪼', '🐡', '🦞', '🌊', '🪸'], ball: 'bubble' },
+  { nm: '餐桌', bg: ['#ffe8cc', '#d9a066'], horizon: 110, pool: ['🍎', '🍌', '🍇', '🍉', '🍰', '🍩', '🥛', '🍞', '🧀', '🥕', '🍓', '🍪', '🍕', '🥚', '🍋', '🍒', '🥐', '🍙'], ball: 'plate' },
+  { nm: '農場', bg: ['#cdeffd', '#b7e07a'], horizon: 130, pool: ['🐄', '🐖', '🐑', '🐔', '🐴', '🌾', '🚜', '🏠', '🐓', '🐇', '🥕', '🌽', '🐐', '🦆', '🐤', '🍎', '🌻', '🪵'], ball: 'balloon' },
+  { nm: '文具', bg: ['#fff7e0', '#f1e3c6'], horizon: 0, pool: ['📚', '✏️', '📏', '✂️', '📎', '🖍️', '🎒', '📐', '🧮', '📒', '🖊️', '🧷', '📌', '🗂️', '🔍', '📕', '🧸', '⏰'], ball: 'plate' },
+  { nm: '太空', bg: ['#0b1033', '#2a1a5e'], horizon: 0, pool: ['🌙', '⭐', '🪐', '🚀', '🛸', '☄️', '🌍', '🛰️', '🌟', '🔭', '👾', '🌞', '💫', '🌌', '🌠', '🌕', '🌑', '✨'], ball: 'planet' },
+];
+const SPOT_COLORS = ['#e2493b', '#2a9fd6', '#2fa84f', '#f5b700', '#9b59b6', '#ff8fab'];
+const SVW = 400, SVH = 300;
+function spotMake(level) {
+  const th = pick(SPOT_THEMES), nObj = 12 + Math.min(level, 3), objs = [];
+  const fits = (x, y, s, list) => list.every(o => Math.hypot(o.x - x, o.y - y) > (o.sz + s) * .52 + 4);
+  const place = (s, list) => { for (let g = 0; g < 300; g++) { const x = 24 + Math.random() * (SVW - 48), y = 26 + Math.random() * (SVH - 52); if (fits(x, y, s, list)) return [x, y]; } return null; };
+  const pool = shuffle(th.pool);
+  for (let i = 0; i < nObj && i < pool.length; i++) { const sz = 30 + Math.random() * 16, p = place(sz, objs); if (p) objs.push({ k: 'e', e: pool[i], x: p[0], y: p[1], sz, flip: Math.random() < .3 }); }
+  for (let i = 0; i < 3; i++) { const sz = 26, p = place(sz + 6, objs); if (p) objs.push({ k: 'b', x: p[0], y: p[1], sz, col: pick(SPOT_COLORS) }); }
+  const B = objs.map(o => Object.assign({}, o)), diffs = [], used = new Set(), spare = pool.slice(nObj);
+  const nd = level === 0 ? 3 : level === 1 ? 4 : 5;
+  const kinds = level === 0 ? ['remove', 'swap', 'add', 'color'] : level === 1 ? ['remove', 'swap', 'add', 'color', 'size'] : ['remove', 'swap', 'add', 'color', 'size', 'move', 'flip'];
+  let guard = 0;
+  while (diffs.length < nd && guard++ < 200) {
+    const kind = pick(kinds);
+    if (kind === 'add') { const sz = 32, p = place(sz, B.concat(objs)); if (!p || !spare.length) continue; const o = { k: 'e', e: spare.pop(), x: p[0], y: p[1], sz, added: true }; B.push(o); diffs.push({ kind, pts: [{ x: o.x, y: o.y, r: 28 }] }); continue; }
+    const cand = B.map((o, i) => i).filter(i => !used.has(i) && !B[i].added && (kind === 'color' ? B[i].k === 'b' : kind === 'flip' || kind === 'swap' ? B[i].k === 'e' : true));
+    if (!cand.length) continue;
+    const i = pick(cand), o = B[i], r = Math.max(26, o.sz * .7);
+    if (kind === 'remove') { o.hide = true; }
+    else if (kind === 'swap') { if (!spare.length) continue; o.e = spare.pop(); }
+    else if (kind === 'color') { o.col = pick(SPOT_COLORS.filter(c => c !== o.col)); }
+    else if (kind === 'size') { o.sz = o.sz * (Math.random() < .5 ? 1.55 : .6); }
+    else if (kind === 'flip') { o.flip = !o.flip; }
+    else if (kind === 'move') { const others = B.filter((x, j) => j !== i); let p = null; for (let g = 0; g < 200 && !p; g++) { const q = place(o.sz, others); if (q && Math.hypot(q[0] - o.x, q[1] - o.y) > 70) p = q; } if (!p) continue; diffs.push({ kind, pts: [{ x: o.x, y: o.y, r }, { x: p[0], y: p[1], r }] }); o.x = p[0]; o.y = p[1]; used.add(i); continue; }
+    used.add(i); diffs.push({ kind, pts: [{ x: o.x, y: o.y, r }] });
+  }
+  return { th, A: objs, B, diffs };
+}
+function spotSVG(th, objs) {
+  let s = `<rect width="${SVW}" height="${SVH}" fill="${th.bg[0]}"/>`;
+  if (th.horizon) s += `<rect y="${th.horizon}" width="${SVW}" height="${SVH - th.horizon}" fill="${th.bg[1]}"/>`; else s += `<rect y="${SVH * .82}" width="${SVW}" height="${SVH * .18}" fill="${th.bg[1]}" opacity=".6"/>`;
+  objs.forEach(o => {
+    if (o.hide) return;
+    if (o.k === 'b') {
+      if (th.ball === 'balloon') s += `<line x1="${o.x}" y1="${o.y + o.sz / 2}" x2="${o.x}" y2="${o.y + o.sz * 1.2}" stroke="#555" stroke-width="1.5"/><ellipse cx="${o.x}" cy="${o.y}" rx="${o.sz / 2.3}" ry="${o.sz / 2}" fill="${o.col}" stroke="rgba(0,0,0,.25)"/>`;
+      else if (th.ball === 'plate') s += `<ellipse cx="${o.x}" cy="${o.y}" rx="${o.sz * .7}" ry="${o.sz * .42}" fill="${o.col}" stroke="#fff" stroke-width="4"/>`;
+      else s += `<circle cx="${o.x}" cy="${o.y}" r="${o.sz / 2.2}" fill="${o.col}" opacity="${th.ball === 'bubble' ? .75 : 1}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+      return;
+    }
+    s += `<text x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" font-size="${o.sz.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-family:${EMOJI_FONT}"${o.flip ? ` transform="translate(${(2 * o.x).toFixed(1)} 0) scale(-1 1)"` : ''}>${o.e}</text>`;
+  });
+  return s + '<g class="spmarks"></g>';
+}
+function gameSpot(st, M) {
+  st.insertAdjacentHTML('afterbegin', `<div class="spot"><div class="spp"><div class="splab">① 原本的圖</div><svg class="spsvg" viewBox="0 0 ${SVW} ${SVH}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spp"><div class="splab">② 找出不一樣的地方</div><svg class="spsvg" viewBox="0 0 ${SVW} ${SVH}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spbar"><span id="spcnt"></span><button class="btn sm gold" id="sphint">💡 提示</button></div></div>`);
+  const svgs = [...st.querySelectorAll('.spsvg')], cnt = st.querySelector('#spcnt'), hb = st.querySelector('#sphint');
+  let level = 0, P = null, found = [], hintLeft = 1, wait = false, combo = 0, lastWrong = 0;
+  const mark = (d, cls) => svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); d.pts.forEach(p => g.insertAdjacentHTML('beforeend', `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="${p.r}"/>`)); });
+  const upd = () => { cnt.textContent = `第 ${level + 1} 張・${P.th.nm}　🔍 找到 ${found.length} / ${P.diffs.length}`; hb.disabled = !hintLeft; hb.textContent = hintLeft ? '💡 提示' : '💡 用過了'; comboPill(0, `🔍 ${found.length} / ${P.diffs.length}`); };
+  const next = () => { P = spotMake(level); found = []; hintLeft = 1; wait = false; svgs[0].innerHTML = spotSVG(P.th, P.A); svgs[1].innerHTML = spotSVG(P.th, P.B); upd(); live({ inp: { spot: level } }); };
+  const toSvg = (sv, e) => { const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = sv.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : { x: -999, y: -999 }; };
+  svgs.forEach(sv => sv.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (!M.started || wait || freezeOn || ctlOn || M.dead) return;
+    const p = toSvg(sv, e);
+    const k = P.diffs.findIndex((d, i) => !found.includes(i) && d.pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < q.r + 8));
+    if (k >= 0) {
+      found.push(k); combo++; const pts = 20 + Math.min(combo, 5) * 4; M.score += pts; mark(P.diffs[k], 'spok'); tone([660, 880 + combo * 30], .07, 'triangle', .08);
+      const fl = document.createElement('div'); fl.className = 'spfly'; fl.textContent = '+' + pts; fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; document.body.append(fl); setTimeout(() => fl.remove(), 800);
+      upd();
+      if (found.length === P.diffs.length) { wait = true; M.score += 50; M.dur += 10000; sStar(); toast('🎉 全部找到了！+50 分、多 10 秒'); setTimeout(() => { if (M.dead) return; level++; next(); }, 1300); }
+      return;
+    }
+    // 點錯：扣 3 秒（連續亂點不重複扣）
+    combo = 0; const now = performance.now(); if (now - lastWrong > 500) { M.dur -= 3000; lastWrong = now; }
+    tone([220], .12, 'square', .06);
+    const g = sv.querySelector('.spmarks'); g.insertAdjacentHTML('beforeend', `<text class="spx" x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central">✖</text>`); const x = g.lastElementChild; setTimeout(() => x.remove(), 600);
+    const fl = document.createElement('div'); fl.className = 'spfly bad'; fl.textContent = '－3 秒'; fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; document.body.append(fl); setTimeout(() => fl.remove(), 800);
+  }));
+  hb.addEventListener('click', e => {
+    e.stopPropagation(); if (!M.started || !hintLeft || wait) return;
+    const k = P.diffs.findIndex((d, i) => !found.includes(i)); if (k < 0) return;
+    hintLeft--; upd(); svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); P.diffs[k].pts.forEach(q => g.insertAdjacentHTML('beforeend', `<circle class="sphint" cx="${q.x}" cy="${q.y}" r="${q.r + 30}"/>`)); setTimeout(() => g.querySelectorAll('.sphint').forEach(c => c.remove()), 1600); });
+  });
+  next(); M.spotP = () => P;
+  return { tick() { }, cleanup() { document.querySelectorAll('.spfly').forEach(x => x.remove()); } };
 }
 
 // =========================================================
