@@ -3215,92 +3215,66 @@ function gamePlane(st, M) {
   };
 }
 
+// 由 找碴素材/spotgen.py 產生，不要手動改
+const SPOT_DATA = {"picnic": {"img": "picnic.jpg", "w": 1536, "h": 1024, "diffs": [{"id": "flypink", "nm": "", "x": 703, "y": 218, "w": 131, "h": 116, "cx": 768.5, "cy": 276.0, "r": 58, "src": "picnic_flypink.png"}, {"id": "flyyel", "nm": "", "x": 876, "y": 236, "w": 118, "h": 122, "cx": 935.0, "cy": 297.0, "r": 55, "src": "picnic_flyyel.png"}, {"id": "cloud2", "nm": "", "x": 1126, "y": 190, "w": 198, "h": 109, "cx": 1225.0, "cy": 244.5, "r": 85, "src": "picnic_cloud2.png"}, {"id": "sunray", "nm": "", "x": 1048, "y": 0, "w": 38, "h": 46, "cx": 1067.0, "cy": 23.0, "r": 24, "src": "picnic_sunray.png"}, {"id": "mushr", "nm": "", "x": 1278, "y": 423, "w": 110, "h": 57, "cx": 1333.0, "cy": 451.5, "r": 50, "src": "picnic_mushr.png"}, {"id": "cupb", "nm": "", "x": 834, "y": 690, "w": 104, "h": 94, "cx": 886.0, "cy": 737.0, "r": 48, "src": "picnic_cupb.png"}, {"id": "apple", "nm": "", "x": 586, "y": 644, "w": 94, "h": 82, "cx": 633.0, "cy": 685.0, "r": 44, "src": "picnic_apple.png"}, {"id": "napkin", "nm": "", "x": 693, "y": 523, "w": 114, "h": 77, "cx": 750.0, "cy": 561.5, "r": 52, "src": "picnic_napkin.png"}, {"id": "daisy", "nm": "", "x": 410, "y": 816, "w": 158, "h": 148, "cx": 489.0, "cy": 890.0, "r": 69, "src": "picnic_daisy.png"}, {"id": "flowpink", "nm": "", "x": 23, "y": 583, "w": 114, "h": 99, "cx": 80.0, "cy": 632.5, "r": 52, "src": "picnic_flowpink.png"}, {"id": "flowpur", "nm": "", "x": 1403, "y": 508, "w": 99, "h": 94, "cx": 1452.5, "cy": 555.0, "r": 46, "src": "picnic_flowpur.png"}, {"id": "addfly", "nm": "", "x": 1029, "y": 228, "w": 66, "h": 68, "cx": 1062.0, "cy": 262.0, "r": 33, "src": "picnic_addfly.png"}], "nm": "森林野餐"}, "sea": {"img": "sea.jpg", "w": 1536, "h": 1024, "diffs": [{"id": "pinkfish", "nm": "", "x": 874, "y": 64, "w": 166, "h": 110, "cx": 957.0, "cy": 119.0, "r": 72, "src": "sea_pinkfish.png"}, {"id": "clown", "nm": "", "x": 83, "y": 63, "w": 201, "h": 131, "cx": 183.5, "cy": 128.5, "r": 86, "src": "sea_clown.png"}, {"id": "smallfish", "nm": "", "x": 1053, "y": 314, "w": 111, "h": 65, "cx": 1108.5, "cy": 346.5, "r": 50, "src": "sea_smallfish.png"}, {"id": "greenfish", "nm": "", "x": 698, "y": 346, "w": 142, "h": 88, "cx": 769.0, "cy": 390.0, "r": 63, "src": "sea_greenfish.png"}, {"id": "prop", "nm": "", "x": 1333, "y": 138, "w": 61, "h": 150, "cx": 1363.5, "cy": 213.0, "r": 66, "src": "sea_prop.png"}, {"id": "jelly2", "nm": "", "x": 1350, "y": 276, "w": 157, "h": 198, "cx": 1428.5, "cy": 375.0, "r": 85, "src": "sea_jelly2.png"}, {"id": "star1", "nm": "", "x": 148, "y": 753, "w": 162, "h": 154, "cx": 229.0, "cy": 830.0, "r": 71, "src": "sea_star1.png"}, {"id": "bubbles", "nm": "", "x": 613, "y": 38, "w": 59, "h": 76, "cx": 642.5, "cy": 76.0, "r": 36, "src": "sea_bubbles.png"}, {"id": "gem", "nm": "", "x": 860, "y": 690, "w": 47, "h": 50, "cx": 883.5, "cy": 715.0, "r": 26, "src": "sea_gem.png"}, {"id": "pinkshell", "nm": "", "x": 960, "y": 900, "w": 125, "h": 100, "cx": 1022.5, "cy": 950.0, "r": 56, "src": "sea_pinkshell.png"}, {"id": "purshell", "nm": "", "x": 16, "y": 846, "w": 158, "h": 134, "cx": 95.0, "cy": 913.0, "r": 69, "src": "sea_purshell.png"}, {"id": "seahorse", "nm": "", "x": 136, "y": 326, "w": 124, "h": 211, "cx": 198.0, "cy": 431.5, "r": 90, "src": "sea_seahorse.png"}, {"id": "pinkfish2", "nm": "", "x": 254, "y": 541, "w": 106, "h": 83, "cx": 307.0, "cy": 582.5, "r": 48, "src": "sea_pinkfish2.png"}, {"id": "addfish", "nm": "", "x": 733, "y": 28, "w": 83, "h": 47, "cx": 774.5, "cy": 51.5, "r": 39, "src": "sea_addfish.png"}], "nm": "海底世界"}, "farm": {"img": "farm.jpg", "w": 1536, "h": 1024, "diffs": [{"id": "bluebird", "nm": "", "x": 691, "y": 36, "w": 127, "h": 96, "cx": 754.5, "cy": 84.0, "r": 57, "src": "farm_bluebird.png"}, {"id": "yelbird", "nm": "", "x": 810, "y": 116, "w": 116, "h": 82, "cx": 868.0, "cy": 157.0, "r": 52, "src": "farm_yelbird.png"}, {"id": "cloud", "nm": "", "x": 970, "y": 14, "w": 250, "h": 128, "cx": 1095.0, "cy": 78.0, "r": 106, "src": "farm_cloud.png"}, {"id": "sunray", "nm": "", "x": 1391, "y": 160, "w": 29, "h": 40, "cx": 1405.5, "cy": 180.0, "r": 22, "src": "farm_sunray.png"}, {"id": "apple1", "nm": "", "x": 1416, "y": 341, "w": 71, "h": 81, "cx": 1451.5, "cy": 381.5, "r": 38, "src": "farm_apple1.png"}, {"id": "apple2", "nm": "", "x": 1236, "y": 196, "w": 74, "h": 78, "cx": 1273.0, "cy": 235.0, "r": 37, "src": "farm_apple2.png"}, {"id": "pipe", "nm": "", "x": 824, "y": 281, "w": 39, "h": 58, "cx": 843.5, "cy": 310.0, "r": 29, "src": "farm_pipe.png"}, {"id": "mdoor", "nm": "", "x": 456, "y": 246, "w": 40, "h": 46, "cx": 476.0, "cy": 269.0, "r": 24, "src": "farm_mdoor.png"}, {"id": "pigtail", "nm": "", "x": 1031, "y": 556, "w": 33, "h": 48, "cx": 1047.5, "cy": 580.0, "r": 25, "src": "farm_pigtail.png"}, {"id": "sunflower", "nm": "", "x": 161, "y": 711, "w": 123, "h": 123, "cx": 222.5, "cy": 772.5, "r": 55, "src": "farm_sunflower.png"}, {"id": "carrot", "nm": "", "x": 1088, "y": 783, "w": 49, "h": 71, "cx": 1112.5, "cy": 818.5, "r": 34, "src": "farm_carrot.png"}, {"id": "chick", "nm": "", "x": 551, "y": 791, "w": 93, "h": 93, "cx": 597.5, "cy": 837.5, "r": 43, "src": "farm_chick.png"}, {"id": "duck", "nm": "", "x": 1230, "y": 616, "w": 192, "h": 172, "cx": 1326.0, "cy": 702.0, "r": 83, "src": "farm_duck.png"}, {"id": "henwing", "nm": "", "x": 683, "y": 763, "w": 84, "h": 59, "cx": 725.0, "cy": 792.5, "r": 40, "src": "farm_henwing.png"}, {"id": "pumpkin", "nm": "", "x": 1293, "y": 776, "w": 219, "h": 188, "cx": 1402.5, "cy": 870.0, "r": 94, "src": "farm_pumpkin.png"}, {"id": "addchick", "nm": "", "x": 1107, "y": 654, "w": 66, "h": 72, "cx": 1140.0, "cy": 690.0, "r": 35, "src": "farm_addchick.png"}], "nm": "開心農場"}, "bakery": {"img": "bakery.jpg", "w": 1536, "h": 1024, "diffs": [{"id": "wsun", "nm": "", "x": 90, "y": 201, "w": 120, "h": 123, "cx": 150.0, "cy": 262.5, "r": 55, "src": "bakery_wsun.png"}, {"id": "wcloud", "nm": "", "x": 64, "y": 362, "w": 130, "h": 76, "cx": 129.0, "cy": 400.0, "r": 58, "src": "bakery_wcloud.png"}, {"id": "clock", "nm": "", "x": 888, "y": 178, "w": 160, "h": 146, "cx": 968.0, "cy": 251.0, "r": 70, "src": "bakery_clock.png"}, {"id": "potlid", "nm": "", "x": 461, "y": 161, "w": 43, "h": 35, "cx": 482.5, "cy": 178.5, "r": 23, "src": "bakery_potlid.png"}, {"id": "heart", "nm": "", "x": 583, "y": 236, "w": 32, "h": 32, "cx": 599.0, "cy": 252.0, "r": 19, "src": "bakery_heart.png"}, {"id": "macaron", "nm": "", "x": 596, "y": 326, "w": 78, "h": 54, "cx": 635.0, "cy": 353.0, "r": 37, "src": "bakery_macaron.png"}, {"id": "cherry", "nm": "", "x": 1226, "y": 133, "w": 44, "h": 42, "cx": 1248.0, "cy": 154.0, "r": 24, "src": "bakery_cherry.png"}, {"id": "cupliner", "nm": "", "x": 720, "y": 618, "w": 84, "h": 57, "cx": 762.0, "cy": 646.5, "r": 40, "src": "bakery_cupliner.png"}, {"id": "donut", "nm": "", "x": 1010, "y": 583, "w": 104, "h": 87, "cx": 1062.0, "cy": 626.5, "r": 48, "src": "bakery_donut.png"}, {"id": "lolli", "nm": "", "x": 530, "y": 468, "w": 62, "h": 70, "cx": 561.0, "cy": 503.0, "r": 34, "src": "bakery_lolli.png"}, {"id": "mint", "nm": "", "x": 1378, "y": 346, "w": 82, "h": 84, "cx": 1419.0, "cy": 388.0, "r": 40, "src": "bakery_mint.png"}, {"id": "dots", "nm": "", "x": 36, "y": 756, "w": 114, "h": 108, "cx": 93.0, "cy": 810.0, "r": 52, "src": "bakery_dots.png"}, {"id": "stripes", "nm": "", "x": 1403, "y": 803, "w": 109, "h": 104, "cx": 1457.5, "cy": 855.0, "r": 50, "src": "bakery_stripes.png"}, {"id": "cushion", "nm": "", "x": 43, "y": 903, "w": 351, "h": 111, "cx": 218.5, "cy": 958.5, "r": 146, "src": "bakery_cushion.png"}, {"id": "lamp", "nm": "", "x": 316, "y": 26, "w": 188, "h": 104, "cx": 410.0, "cy": 78.0, "r": 81, "src": "bakery_lamp.png"}, {"id": "jarball", "nm": "", "x": 301, "y": 456, "w": 49, "h": 44, "cx": 325.5, "cy": 478.0, "r": 26, "src": "bakery_jarball.png"}], "nm": "甜點麵包店"}, "snow": {"img": "snow.jpg", "w": 1536, "h": 1024, "diffs": [{"id": "treestar", "nm": "", "x": 203, "y": 26, "w": 111, "h": 98, "cx": 258.5, "cy": 75.0, "r": 50, "src": "snow_treestar.png"}, {"id": "blueball", "nm": "", "x": 211, "y": 276, "w": 63, "h": 58, "cx": 242.5, "cy": 305.0, "r": 31, "src": "snow_blueball.png"}, {"id": "redball", "nm": "", "x": 106, "y": 356, "w": 63, "h": 64, "cx": 137.5, "cy": 388.0, "r": 32, "src": "snow_redball.png"}, {"id": "skystar", "nm": "", "x": 410, "y": 20, "w": 72, "h": 72, "cx": 446.0, "cy": 56.0, "r": 35, "src": "snow_skystar.png"}, {"id": "moon", "nm": "", "x": 1270, "y": 16, "w": 134, "h": 134, "cx": 1337.0, "cy": 83.0, "r": 60, "src": "snow_moon.png"}, {"id": "flake", "nm": "", "x": 1430, "y": 90, "w": 75, "h": 75, "cx": 1467.5, "cy": 127.5, "r": 36, "src": "snow_flake.png"}, {"id": "smoke", "nm": "", "x": 866, "y": 0, "w": 196, "h": 81, "cx": 964.0, "cy": 40.5, "r": 84, "src": "snow_smoke.png"}, {"id": "window", "nm": "", "x": 518, "y": 333, "w": 96, "h": 96, "cx": 566.0, "cy": 381.0, "r": 44, "src": "snow_window.png"}, {"id": "bow", "nm": "", "x": 676, "y": 416, "w": 74, "h": 58, "cx": 713.0, "cy": 445.0, "r": 36, "src": "snow_bow.png"}, {"id": "knob", "nm": "", "x": 746, "y": 438, "w": 33, "h": 51, "cx": 762.5, "cy": 463.5, "r": 26, "src": "snow_knob.png"}, {"id": "pscarf", "nm": "", "x": 488, "y": 578, "w": 154, "h": 104, "cx": 565.0, "cy": 630.0, "r": 68, "src": "snow_pscarf.png"}, {"id": "bscarf", "nm": "", "x": 916, "y": 576, "w": 262, "h": 112, "cx": 1047.0, "cy": 632.0, "r": 111, "src": "snow_bscarf.png"}, {"id": "hat", "nm": "", "x": 128, "y": 468, "w": 204, "h": 149, "cx": 230.0, "cy": 542.5, "r": 88, "src": "snow_hat.png"}, {"id": "button", "nm": "", "x": 280, "y": 760, "w": 46, "h": 50, "cx": 303.0, "cy": 785.0, "r": 26, "src": "snow_button.png"}, {"id": "mitten", "nm": "", "x": 886, "y": 798, "w": 130, "h": 156, "cx": 951.0, "cy": 876.0, "r": 68, "src": "snow_mitten.png"}, {"id": "ribbon", "nm": "", "x": 1090, "y": 776, "w": 144, "h": 188, "cx": 1162.0, "cy": 870.0, "r": 81, "src": "snow_ribbon.png"}, {"id": "sled", "nm": "", "x": 333, "y": 798, "w": 309, "h": 84, "cx": 487.5, "cy": 840.0, "r": 130, "src": "snow_sled.png"}, {"id": "flake2", "nm": "", "x": 30, "y": 20, "w": 84, "h": 90, "cx": 72.0, "cy": 65.0, "r": 42, "src": "snow_flake2.png"}, {"id": "addstar", "nm": "", "x": 1210, "y": 122, "w": 55, "h": 56, "cx": 1237.5, "cy": 150.0, "r": 28, "src": "snow_addstar.png"}], "nm": "雪地小鎮"}};
+
 // =========================================================
-// 🔍 大家來找碴：左（上）是原本的圖，右（下）有幾個地方不一樣
-// 圖是用 SVG 組出來的（每次都不一樣），老師版鏡像也看得到。
+// 🔍 大家來找碴：ChatGPT 生成的完整插圖，兩張只有細節不一樣
+// 圖檔在 網站/spot/（原圖＋每一處差異的小圖），由 找碴素材/spotgen.py 產生；SPOT_DATA 在 spot_data.js。
+// 右圖＝原圖＋這一輪抽中的幾張差異小圖疊上去，其他地方一個像素都不差。
+// 第 1 張 5 處、第 2 張 6 處、之後 7 處不同。
 // =========================================================
-GAMES.push({ id: 'spot', name: '大家來找碴', em: '🔍', dur: 90000, desc: '左邊（上面）是原本的圖，右邊（下面）的圖有幾個地方不一樣。在任何一張圖點出不一樣的地方！亂點會扣 3 秒喔。' });
-const SPOT_THEMES = [
-  { nm: '公園', bg: ['#bfe9ff', '#9ed36a'], horizon: 150, pool: ['🌳', '🌲', '🌷', '🌻', '🐶', '🐱', '🐦', '🦋', '🐝', '⚽', '🪁', '🐿️', '🍄', '🐞', '🌼', '🐕', '🦆', '🛴'], ball: 'balloon' },
-  { nm: '海邊', bg: ['#7cc6f2', '#f4d58d'], horizon: 140, pool: ['🐚', '🦀', '🐠', '🐬', '⛵', '🌴', '🐙', '🦭', '🐳', '⭐', '🏖️', '🐢', '🦑', '🪼', '🐡', '🦞', '🌊', '🪸'], ball: 'bubble' },
-  { nm: '餐桌', bg: ['#ffe8cc', '#d9a066'], horizon: 110, pool: ['🍎', '🍌', '🍇', '🍉', '🍰', '🍩', '🥛', '🍞', '🧀', '🥕', '🍓', '🍪', '🍕', '🥚', '🍋', '🍒', '🥐', '🍙'], ball: 'plate' },
-  { nm: '農場', bg: ['#cdeffd', '#b7e07a'], horizon: 130, pool: ['🐄', '🐖', '🐑', '🐔', '🐴', '🌾', '🚜', '🏠', '🐓', '🐇', '🥕', '🌽', '🐐', '🦆', '🐤', '🍎', '🌻', '🪵'], ball: 'balloon' },
-  { nm: '文具', bg: ['#fff7e0', '#f1e3c6'], horizon: 0, pool: ['📚', '✏️', '📏', '✂️', '📎', '🖍️', '🎒', '📐', '🧮', '📒', '🖊️', '🧷', '📌', '🗂️', '🔍', '📕', '🧸', '⏰'], ball: 'plate' },
-  { nm: '太空', bg: ['#0b1033', '#2a1a5e'], horizon: 0, pool: ['🌙', '⭐', '🪐', '🚀', '🛸', '☄️', '🌍', '🛰️', '🌟', '🔭', '👾', '🌞', '💫', '🌌', '🌠', '🌕', '🌑', '✨'], ball: 'planet' },
-];
-const SPOT_COLORS = ['#e2493b', '#2a9fd6', '#2fa84f', '#f5b700', '#9b59b6', '#ff8fab'];
-const SVW = 400, SVH = 300;
+GAMES.push({ id: 'spot', name: '大家來找碴', em: '🔍', dur: 150000, desc: '兩張圖幾乎一模一樣，但有幾個小地方不一樣（顏色、少了東西、多了東西、方向相反……）。仔細看，在任何一張圖點出來！亂點會扣 3 秒喔。' });
+const SPOT_BASE = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? '網站/spot/' : 'https://alanhuangz.github.io/xuefu-island/spot/';
 function spotMake(level) {
-  const th = pick(SPOT_THEMES), nObj = 12 + Math.min(level, 3), objs = [];
-  const fits = (x, y, s, list) => list.every(o => Math.hypot(o.x - x, o.y - y) > (o.sz + s) * .52 + 4);
-  const place = (s, list) => { for (let g = 0; g < 300; g++) { const x = 24 + Math.random() * (SVW - 48), y = 26 + Math.random() * (SVH - 52); if (fits(x, y, s, list)) return [x, y]; } return null; };
-  const pool = shuffle(th.pool);
-  for (let i = 0; i < nObj && i < pool.length; i++) { const sz = 30 + Math.random() * 16, p = place(sz, objs); if (p) objs.push({ k: 'e', e: pool[i], x: p[0], y: p[1], sz, flip: Math.random() < .3 }); }
-  for (let i = 0; i < 3; i++) { const sz = 26, p = place(sz + 6, objs); if (p) objs.push({ k: 'b', x: p[0], y: p[1], sz, col: pick(SPOT_COLORS) }); }
-  const B = objs.map(o => Object.assign({}, o)), diffs = [], used = new Set(), spare = pool.slice(nObj);
-  const nd = level === 0 ? 3 : level === 1 ? 4 : 5;
-  const kinds = level === 0 ? ['remove', 'swap', 'add', 'color'] : level === 1 ? ['remove', 'swap', 'add', 'color', 'size'] : ['remove', 'swap', 'add', 'color', 'size', 'move', 'flip'];
-  let guard = 0;
-  while (diffs.length < nd && guard++ < 200) {
-    const kind = pick(kinds);
-    if (kind === 'add') { const sz = 32, p = place(sz, B.concat(objs)); if (!p || !spare.length) continue; const o = { k: 'e', e: spare.pop(), x: p[0], y: p[1], sz, added: true }; B.push(o); diffs.push({ kind, pts: [{ x: o.x, y: o.y, r: 28 }] }); continue; }
-    const cand = B.map((o, i) => i).filter(i => !used.has(i) && !B[i].added && (kind === 'color' ? B[i].k === 'b' : kind === 'flip' || kind === 'swap' ? B[i].k === 'e' : true));
-    if (!cand.length) continue;
-    const i = pick(cand), o = B[i], r = Math.max(26, o.sz * .7);
-    if (kind === 'remove') { o.hide = true; }
-    else if (kind === 'swap') { if (!spare.length) continue; o.e = spare.pop(); }
-    else if (kind === 'color') { o.col = pick(SPOT_COLORS.filter(c => c !== o.col)); }
-    else if (kind === 'size') { o.sz = o.sz * (Math.random() < .5 ? 1.55 : .6); }
-    else if (kind === 'flip') { o.flip = !o.flip; }
-    else if (kind === 'move') { const others = B.filter((x, j) => j !== i); let p = null; for (let g = 0; g < 200 && !p; g++) { const q = place(o.sz, others); if (q && Math.hypot(q[0] - o.x, q[1] - o.y) > 70) p = q; } if (!p) continue; diffs.push({ kind, pts: [{ x: o.x, y: o.y, r }, { x: p[0], y: p[1], r }] }); o.x = p[0]; o.y = p[1]; used.add(i); continue; }
-    used.add(i); diffs.push({ kind, pts: [{ x: o.x, y: o.y, r }] });
+  const key = deckPick('SPOTIMG', Object.keys(SPOT_DATA)), S = SPOT_DATA[key];
+  const nd = level === 0 ? 5 : level === 1 ? 6 : 7, chosen = [];
+  for (const d of shuffle(S.diffs)) {
+    if (chosen.length >= nd) break;
+    const sep = chosen.every(c => d.x + d.w + 6 < c.x || c.x + c.w + 6 < d.x || d.y + d.h + 6 < c.y || c.y + c.h + 6 < d.y);
+    if (sep) chosen.push(d);
   }
-  return { th, A: objs, B, diffs };
+  return { key, nm: S.nm, W: S.w, H: S.h, img: SPOT_BASE + S.img, diffs: chosen.map(d => ({ id: d.id, src: SPOT_BASE + d.src, x: d.x, y: d.y, w: d.w, h: d.h, pts: [{ x: d.cx, y: d.cy, r: d.r }] })) };
 }
-function spotSVG(th, objs) {
-  let s = `<rect width="${SVW}" height="${SVH}" fill="${th.bg[0]}"/>`;
-  if (th.horizon) s += `<rect y="${th.horizon}" width="${SVW}" height="${SVH - th.horizon}" fill="${th.bg[1]}"/>`; else s += `<rect y="${SVH * .82}" width="${SVW}" height="${SVH * .18}" fill="${th.bg[1]}" opacity=".6"/>`;
-  objs.forEach(o => {
-    if (o.hide) return;
-    if (o.k === 'b') {
-      if (th.ball === 'balloon') s += `<line x1="${o.x}" y1="${o.y + o.sz / 2}" x2="${o.x}" y2="${o.y + o.sz * 1.2}" stroke="#555" stroke-width="1.5"/><ellipse cx="${o.x}" cy="${o.y}" rx="${o.sz / 2.3}" ry="${o.sz / 2}" fill="${o.col}" stroke="rgba(0,0,0,.25)"/>`;
-      else if (th.ball === 'plate') s += `<ellipse cx="${o.x}" cy="${o.y}" rx="${o.sz * .7}" ry="${o.sz * .42}" fill="${o.col}" stroke="#fff" stroke-width="4"/>`;
-      else s += `<circle cx="${o.x}" cy="${o.y}" r="${o.sz / 2.2}" fill="${o.col}" opacity="${th.ball === 'bubble' ? .75 : 1}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
-      return;
-    }
-    s += `<text x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" font-size="${o.sz.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-family:${EMOJI_FONT}"${o.flip ? ` transform="translate(${(2 * o.x).toFixed(1)} 0) scale(-1 1)"` : ''}>${o.e}</text>`;
-  });
-  return s + '<g class="spmarks"></g>';
-}
+function spotPreload(P) { return Promise.all([P.img, ...P.diffs.map(d => d.src)].map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }))); }
 function gameSpot(st, M) {
-  st.insertAdjacentHTML('afterbegin', `<div class="spot"><div class="spp"><div class="splab">① 原本的圖</div><svg class="spsvg" viewBox="0 0 ${SVW} ${SVH}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spp"><div class="splab">② 找出不一樣的地方</div><svg class="spsvg" viewBox="0 0 ${SVW} ${SVH}" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spbar"><span id="spcnt"></span><button class="btn sm gold" id="sphint">💡 提示</button></div></div>`);
+  st.insertAdjacentHTML('afterbegin', `<div class="spot"><div class="spp"><div class="splab">① 原本的圖</div><svg class="spsvg" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spp"><div class="splab">② 找出不一樣的地方</div><svg class="spsvg" preserveAspectRatio="xMidYMid meet"></svg></div><div class="spbar"><span id="spcnt">圖片載入中…</span><button class="btn sm gold" id="sphint">💡 提示</button></div></div>`);
   const svgs = [...st.querySelectorAll('.spsvg')], cnt = st.querySelector('#spcnt'), hb = st.querySelector('#sphint');
-  let level = 0, P = null, found = [], hintLeft = 1, wait = false, combo = 0, lastWrong = 0;
-  const mark = (d, cls) => svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); d.pts.forEach(p => g.insertAdjacentHTML('beforeend', `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="${p.r}"/>`)); });
-  const upd = () => { cnt.textContent = `第 ${level + 1} 張・${P.th.nm}　🔍 找到 ${found.length} / ${P.diffs.length}`; hb.disabled = !hintLeft; hb.textContent = hintLeft ? '💡 提示' : '💡 用過了'; comboPill(0, `🔍 ${found.length} / ${P.diffs.length}`); };
-  const next = () => { P = spotMake(level); found = []; hintLeft = 1; wait = false; svgs[0].innerHTML = spotSVG(P.th, P.A); svgs[1].innerHTML = spotSVG(P.th, P.B); upd(); live({ inp: { spot: level } }); };
+  let level = 0, P = null, found = [], hintLeft = 1, wait = true, combo = 0, lastWrong = 0, rs = 1;
+  const mark = (d, cls) => svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); d.pts.forEach(p => g.insertAdjacentHTML('beforeend', `<circle class="${cls}" cx="${p.x}" cy="${p.y}" r="${p.r}" style="stroke-width:${6 * rs}"/>`)); });
+  const upd = () => { cnt.textContent = `第 ${level + 1} 張・${P.nm}　🔍 找到 ${found.length} / ${P.diffs.length}`; hb.disabled = !hintLeft; hb.textContent = hintLeft ? '💡 提示（扣 20 分）' : '💡 用過了'; comboPill(0, `🔍 ${found.length} / ${P.diffs.length}`); };
+  const next = async () => {
+    wait = true; P = spotMake(level); found = []; hintLeft = 1; cnt.textContent = '圖片載入中…';
+    await spotPreload(P); if (M.dead) return;
+    rs = P.W / 400;
+    svgs.forEach(sv => sv.setAttribute('viewBox', `0 0 ${P.W} ${P.H}`));
+    svgs[0].innerHTML = `<image href="${P.img}" width="${P.W}" height="${P.H}"/><g class="spmarks"></g>`;
+    svgs[1].innerHTML = `<image href="${P.img}" width="${P.W}" height="${P.H}"/>` + P.diffs.map(d => `<image href="${d.src}" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}"/>`).join('') + '<g class="spmarks"></g>';
+    wait = false; upd(); live({ inp: { spot: level, sc: P.key } });
+  };
   const toSvg = (sv, e) => { const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = sv.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : { x: -999, y: -999 }; };
+  const fly = (e, t, bad) => { const fl = document.createElement('div'); fl.className = 'spfly' + (bad ? ' bad' : ''); fl.textContent = t; fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; document.body.append(fl); setTimeout(() => fl.remove(), 800); };
   svgs.forEach(sv => sv.addEventListener('pointerdown', e => {
     e.preventDefault(); if (!M.started || wait || freezeOn || ctlOn || M.dead) return;
     const p = toSvg(sv, e);
-    const k = P.diffs.findIndex((d, i) => !found.includes(i) && d.pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < q.r + 8));
-    if (k >= 0) {
-      found.push(k); combo++; const pts = 20 + Math.min(combo, 5) * 4; M.score += pts; mark(P.diffs[k], 'spok'); tone([660, 880 + combo * 30], .07, 'triangle', .08);
-      const fl = document.createElement('div'); fl.className = 'spfly'; fl.textContent = '+' + pts; fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; document.body.append(fl); setTimeout(() => fl.remove(), 800);
+    let best = -1, bd = 1e9;
+    P.diffs.forEach((d, i) => { if (found.includes(i)) return; d.pts.forEach(q => { const dd = Math.hypot(q.x - p.x, q.y - p.y); if (dd < q.r + 12 * rs && dd < bd) { bd = dd; best = i; } }); });
+    if (best >= 0) {
+      found.push(best); combo++; const pts = 30 + Math.min(combo, 5) * 5; M.score += pts; mark(P.diffs[best], 'spok'); tone([660, 880 + combo * 30], .07, 'triangle', .08); fly(e, '+' + pts);
       upd();
-      if (found.length === P.diffs.length) { wait = true; M.score += 50; M.dur += 10000; sStar(); toast('🎉 全部找到了！+50 分、多 10 秒'); setTimeout(() => { if (M.dead) return; level++; next(); }, 1300); }
+      if (found.length === P.diffs.length) { wait = true; M.score += 80; M.dur += 15000; sStar(); toast('🎉 全部找到了！+80 分、多 15 秒'); setTimeout(() => { if (M.dead) return; level++; next(); }, 1600); }
       return;
     }
-    // 點錯：扣 3 秒（連續亂點不重複扣）
     combo = 0; const now = performance.now(); if (now - lastWrong > 500) { M.dur -= 3000; lastWrong = now; }
     tone([220], .12, 'square', .06);
-    const g = sv.querySelector('.spmarks'); g.insertAdjacentHTML('beforeend', `<text class="spx" x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central">✖</text>`); const x = g.lastElementChild; setTimeout(() => x.remove(), 600);
-    const fl = document.createElement('div'); fl.className = 'spfly bad'; fl.textContent = '－3 秒'; fl.style.left = e.clientX + 'px'; fl.style.top = e.clientY + 'px'; document.body.append(fl); setTimeout(() => fl.remove(), 800);
+    const g = sv.querySelector('.spmarks'); g.insertAdjacentHTML('beforeend', `<text class="spx" x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central" style="font-size:${34 * rs}px">✖</text>`); const x = g.lastElementChild; setTimeout(() => x.remove(), 600);
+    fly(e, '－3 秒', true);
   }));
   hb.addEventListener('click', e => {
     e.stopPropagation(); if (!M.started || !hintLeft || wait) return;
     const k = P.diffs.findIndex((d, i) => !found.includes(i)); if (k < 0) return;
-    hintLeft--; upd(); svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); P.diffs[k].pts.forEach(q => g.insertAdjacentHTML('beforeend', `<circle class="sphint" cx="${q.x}" cy="${q.y}" r="${q.r + 30}"/>`)); setTimeout(() => g.querySelectorAll('.sphint').forEach(c => c.remove()), 1600); });
+    hintLeft--; M.score = Math.max(0, M.score - 20); upd();
+    svgs.forEach(sv => { const g = sv.querySelector('.spmarks'); P.diffs[k].pts.forEach(q => g.insertAdjacentHTML('beforeend', `<circle class="sphint" cx="${q.x}" cy="${q.y}" r="${q.r + 15 * rs}" style="stroke-width:${7 * rs}"/>`)); setTimeout(() => g.querySelectorAll('.sphint').forEach(c => c.remove()), 1600); });
   });
   next(); M.spotP = () => P;
   return { tick() { }, cleanup() { document.querySelectorAll('.spfly').forEach(x => x.remove()); } };
