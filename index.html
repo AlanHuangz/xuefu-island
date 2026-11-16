@@ -462,6 +462,27 @@ tr.weak td{background:#fff4f2}
 .snapv{pointer-events:none;border:2px dashed var(--line);border-radius:12px;padding:8px;max-height:520px;overflow:auto;font-size:18px}
 .snapv .pad{display:none}
 @media (max-width:640px){.bmat{grid-template-columns:1fr}.pcol{min-width:150px}}
+/* ===== 遊樂場 ===== */
+.pill.big{font-size:20px}
+.ticketpop{display:inline-block;margin:10px 6px 0;background:#fff6dc;border:3px dashed var(--gold);border-radius:14px;padding:6px 14px;font-size:22px;font-weight:900;color:#8a6500}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.gcard{background:#fff;border-radius:24px;padding:18px 14px;box-shadow:0 6px 0 rgba(0,0,0,.1);border:4px solid #ffe08a;text-align:center}
+.gcard:active{transform:translateY(3px)}
+.gcard[disabled]{opacity:.5}
+.gcard .gem{font-size:72px;line-height:1.1}
+.gcard .nm{font-size:26px;font-weight:900}
+.gcard .sk{font-size:17px;color:var(--muted);min-height:52px}
+.gcard .gbest{font-weight:900;color:#8a6500;margin-top:6px}
+.gcard .gplay{margin-top:8px;background:var(--ok);color:#fff;border-radius:12px;padding:8px;font-weight:900}
+.gstage{position:relative;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.gcv{display:block}
+.moles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px;background:linear-gradient(#9ed36a,#6fb34a)}
+.hole{position:relative;aspect-ratio:1.25;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,#5b3a1e 0 55%,#7a5230 56% 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;touch-action:none}
+.hole .cr{font-size:clamp(44px,9vw,78px);transform:translateY(90%);transition:transform .12s;pointer-events:none}
+.hole.up .cr{transform:translateY(0)}
+.hole .mpop{position:absolute;top:8%;font-size:28px;font-weight:900;opacity:0;pointer-events:none}
+.hole .mpop.go{animation:mpop .6s}
+@keyframes mpop{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
 </style>
 </head>
 <body class="student">
@@ -1340,6 +1361,8 @@ const PLANS = {
   },
 };
 const SEATS = [4, 6, 7];
+// 清除某個座號的紀錄（before 之前的紀錄都不要）。2026-11-16 老師用 4 號帳號測試過，清掉。
+const RESETS = { 4: { id: 'r20261116', before: 1794807754329 } };
 const STICKERS = ['🐢', '🐬', '🦀', '🐠', '🦭', '🐳', '🦜', '🐸', '🦔', '🦦', '🐿️', '🦉', '🐝', '🦋', '🐞', '🦩', '🐧', '🦒', '🦘', '🐨', '🦌'];
 const RARE = '🦌'; // 山羌
 
@@ -2404,6 +2427,222 @@ TOOLS.classify = (A, q) => {
 };
 
 // =========================================================
+// 🎡 遊樂場：闖關拿遊戲券，一張券玩一次小遊戲（60 秒）
+// 過一關 1 張、開寶箱 1 張、打敗頭目 2 張、本週關卡全破 3 張
+// =========================================================
+const GAMES = [
+  { id: 'mole', name: '山羌躲貓貓', em: '🦌', desc: '點冒出來的小動物，不要點到蛇！連續點到有加倍。' },
+  { id: 'shoot', name: '椰子砲台', em: '🥥', desc: '手指左右拖動砲台，打下掉下來的海怪。撿到鳳梨會變三連發！' },
+  { id: 'run', name: '跳跳島', em: '🐸', desc: '點一下跳起來，空中可以再跳一次。躲開石頭和仙人掌，吃金幣！' },
+];
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+let GM = null;
+function stopGame() { if (!GM) return; GM.dead = true; cancelAnimationFrame(GM.raf); if (GM.cleanup) try { GM.cleanup(); } catch (e) { } GM = null; }
+function arcadeOpen() { return D.t.arc !== false; }
+function giveTickets(n, why) { D.tickets = (D.tickets || 0) + n; return `<div class="ticketpop">🎟️ 遊戲券 +${n}${why ? `（${why}）` : ''}</div>`; }
+
+function arcade() {
+  live({ scr: 'arcade', st: null, qid: null, inp: null, game: null });
+  const open = arcadeOpen(), tk = D.tickets || 0, best = D.best || {};
+  render(`<div class="top"><button class="btn sm" id="tomap">← 地圖</button><div class="title">🎡 遊樂場</div><span class="pill big">🎟️ ${tk} 張</span></div>
+    <div class="card" style="margin-bottom:14px">${open
+      ? `一張遊戲券可以玩一次（60 秒）。<b>過一關</b>得 1 張、<b>開寶箱</b> 1 張、<b>打敗頭目</b> 2 張、<b>這週的關卡全部過完</b>再送 3 張！`
+      : '🔒 老師現在還沒開放遊樂場。先去闖關收集遊戲券，等一下就能玩！'}</div>
+    <div class="gcards">${GAMES.map(g => `<button class="gcard" data-g="${g.id}" ${open ? '' : 'disabled'}><div class="gem">${g.em}</div><div class="nm">${g.name}</div><div class="sk">${g.desc}</div><div class="gbest">🏅 最高分 ${best[g.id] || 0}</div><div class="gplay">${tk > 0 ? '▶ 用 1 張券來玩' : '還沒有券'}</div></button>`).join('')}</div>`);
+  $('#tomap').onclick = map;
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    if (!arcadeOpen()) return;
+    if (!((D.tickets || 0) > 0)) { toast('還沒有遊戲券，去過一關就有一張！'); return; }
+    D.tickets--; save(); sTap(); startGame(b.dataset.g);
+  });
+}
+
+function startGame(id) {
+  const g = GAMES.find(x => x.id === id);
+  live({ scr: 'game', game: g.name, gsc: 0, st: null, qid: null, inp: null });
+  render(`<div class="gtop"><button class="btn sm" id="gquit">← 離開</button><div class="gname">${g.em} ${g.name}</div><span class="pill big" id="gsc">0 分</span><span class="pill big" id="gtm">⏱ 60</span><span class="pill big" id="ghp"></span><span class="pill" id="gcb" style="display:none"></span></div>
+    <div class="gstage" id="gst"></div><div class="muted" style="text-align:center;margin-top:6px">${g.desc}</div>`);
+  const st = $('#gst');
+  GM = { id, score: 0, t: 0, dur: 60000, hearts: id === 'mole' ? null : 3, last: performance.now(), liveT: 0 };
+  const impl = { mole: gameMole, shoot: gameShoot, run: gameRun }[id](st, GM);
+  GM.cleanup = impl.cleanup;
+  $('#gquit').onclick = () => { if (confirm('要離開嗎？這張券就用掉了喔。')) { stopGame(); arcade(); } };
+  const me = GM;
+  const loop = now => {
+    if (GM !== me || me.dead) return;
+    let dt = Math.min(50, now - me.last); me.last = now;
+    if (freezeOn || ctlOn) dt = 0;
+    me.t += dt; impl.tick(dt);
+    const s = $('#gsc'); if (s) s.textContent = me.score + ' 分';
+    const tm = $('#gtm'); if (tm) tm.textContent = '⏱ ' + Math.max(0, Math.ceil((me.dur - me.t) / 1000));
+    const hp = $('#ghp'); if (hp) hp.textContent = me.hearts === null ? '' : '❤️'.repeat(Math.max(0, me.hearts)) + '🤍'.repeat(Math.max(0, 3 - me.hearts));
+    if (hp && me.hearts === null) hp.style.display = 'none';
+    if (now - me.liveT > 1000) { me.liveT = now; live({ gsc: me.score }); }
+    if (me.t >= me.dur || (me.hearts !== null && me.hearts <= 0)) return gameOver(g, me.t < me.dur);
+    me.raf = requestAnimationFrame(loop);
+  };
+  me.raf = requestAnimationFrame(loop);
+}
+function gameOver(g, early) {
+  const sc = GM.score; stopGame();
+  D.best = D.best || {}; const nb = sc > (D.best[g.id] || 0); if (nb) D.best[g.id] = sc;
+  save(); ev({ k: 'game', g: g.id, gname: g.name, score: sc, best: nb });
+  if (nb) { sStar(); confetti(); } else sGood();
+  live({ scr: 'gameover', game: g.name, gsc: sc });
+  const tk = D.tickets || 0;
+  render(`<div class="card result" style="margin-top:20px"><div style="font-size:70px">${g.em}</div><div style="font-size:24px;font-weight:900">${g.name}</div>
+    <div class="score">${sc} 分</div>${nb ? '<div style="font-size:26px;font-weight:900;color:var(--ok)">🏅 新紀錄！</div>' : `<div style="font-size:20px" class="muted">最高分 ${D.best[g.id]}</div>`}
+    ${early ? '<div style="font-size:20px">愛心用完了！</div>' : '<div style="font-size:20px">時間到！</div>'}
+    <div style="font-size:20px;margin-top:6px">還有 🎟️ ${tk} 張遊戲券</div>
+    <div class="row" style="justify-content:center;margin-top:18px">${tk > 0 && arcadeOpen() ? `<button class="btn primary lg" id="again">🔁 再玩一次（用 1 張）</button>` : ''}<button class="btn lg" id="toarc">🎡 遊樂場</button><button class="btn lg gold" id="tomap">🗺️ 回去闖關賺券</button></div></div>`);
+  const a = $('#again'); if (a) a.onclick = () => { if ((D.tickets || 0) > 0) { D.tickets--; save(); startGame(g.id); } };
+  $('#toarc').onclick = arcade; $('#tomap').onclick = map;
+}
+function mkCanvas(st, h) {
+  const w = st.clientWidth, dpr = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas');
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.style.touchAction = 'none'; cv.className = 'gcv';
+  st.append(cv); const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  return { cv, ctx, W: w, H: h };
+}
+const emo = (ctx, e, x, y, sz) => { ctx.font = `${sz}px ${EMOJI_FONT}`; ctx.fillText(e, x, y); };
+function popText(list, x, y, t, col) { list.push({ x, y, t, col: col || '#e2493b', life: 700 }); }
+function drawPops(ctx, list, dt) { for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.life -= dt; p.y -= dt * .05; if (p.life <= 0) { list.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, p.life / 300); ctx.font = `900 24px "Noto Sans TC",sans-serif`; ctx.fillStyle = p.col; ctx.fillText(p.t, p.x, p.y); ctx.globalAlpha = 1; } }
+function comboPill(n) { const c = $('#gcb'); if (!c) return; if (n >= 3) { c.style.display = ''; c.textContent = `🔥 連擊 ${n}${n >= 10 ? '　×3' : n >= 5 ? '　×2' : ''}`; } else c.style.display = 'none'; }
+
+// ---------- 🦌 山羌躲貓貓（點擊反應）----------
+function gameMole(st, M) {
+  st.innerHTML = `<div class="moles">${Array.from({ length: 9 }, (_, i) => `<div class="hole" data-h="${i}"><span class="cr"></span><span class="mpop"></span></div>`).join('')}</div>`;
+  const holes = Array.from({ length: 9 }, () => null), els = [...st.querySelectorAll('.hole')];
+  const GOOD = ['🦌', '🐿️', '🐹', '🦔', '🐰', '🦦'];
+  let spawn = 400, combo = 0;
+  const show = i => { const h = holes[i], e = els[i]; e.classList.toggle('up', !!h); e.querySelector('.cr').textContent = h ? h.e : ''; };
+  const pop = (i, txt, col) => { const p = els[i].querySelector('.mpop'); p.textContent = txt; p.style.color = col; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); };
+  const hit = i => {
+    if (freezeOn || ctlOn || M.dead) return; const h = holes[i]; if (!h || h.hit) return;
+    h.hit = true; holes[i] = null; show(i);
+    if (h.k === 'bad') { M.score = Math.max(0, M.score - 15); combo = 0; pop(i, '－15', '#6b4fc8'); tone([200, 150], .15, 'square', .08); els[i].classList.remove('shake'); void els[i].offsetWidth; els[i].classList.add('shake'); }
+    else { combo++; const mul = combo >= 10 ? 3 : combo >= 5 ? 2 : 1, pts = (h.k === 'gold' ? 30 : 10) * mul; M.score += pts; pop(i, '+' + pts, h.k === 'gold' ? '#c99500' : '#2fa84f'); tone([660 + Math.min(combo, 12) * 40], .07, 'triangle', .08); }
+    comboPill(combo);
+  };
+  els.forEach((e, i) => e.addEventListener('pointerdown', ev => { ev.preventDefault(); hit(i); }));
+  return {
+    tick(dt) {
+      if (!dt) return;
+      const t = M.t, now = M.t;
+      holes.forEach((h, i) => { if (h && now > h.until) { if (h.k !== 'bad') { combo = 0; comboPill(0); } holes[i] = null; show(i); } });
+      spawn -= dt;
+      const maxUp = t < 12000 ? 1 : t < 30000 ? 2 : 3;
+      if (spawn <= 0 && holes.filter(Boolean).length < maxUp) {
+        spawn = Math.max(320, 850 - t / 80);
+        const free = holes.map((h, i) => h ? -1 : i).filter(i => i >= 0), i = pick(free);
+        const r = Math.random(), k = t > 5000 && r < .17 ? 'bad' : r > .95 ? 'gold' : 'good';
+        holes[i] = { k, e: k === 'bad' ? '🐍' : k === 'gold' ? '🌟' : pick(GOOD), until: now + Math.max(650, 1400 - t / 55) * (k === 'bad' ? 1.2 : 1) };
+        show(i);
+      }
+    }
+  };
+}
+
+// ---------- 🥥 椰子砲台（射擊）----------
+function gameShoot(st, M) {
+  const H = Math.max(380, Math.min(560, innerHeight - 230)), { cv, ctx, W } = mkCanvas(st, H);
+  let px = W / 2, fire = 0, spawn = 600, triple = 0, itemT = 9000, flash = 0;
+  const bullets = [], foes = [], items = [], pops = [];
+  const KINDS = [{ e: '🦀', hp: 1, pts: 10, sz: 40, v: .085 }, { e: '🦑', hp: 2, pts: 20, sz: 46, v: .07 }, { e: '🐙', hp: 4, pts: 50, sz: 60, v: .05 }, { e: '🪼', hp: 1, pts: 15, sz: 38, v: .12 }];
+  const setX = e => { const r = cv.getBoundingClientRect(); px = Math.max(24, Math.min(W - 24, e.clientX - r.left)); };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) { } setX(e); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') setX(e); });
+  return {
+    tick(dt) {
+      const t = M.t, diff = 1 + t / 40000;
+      if (dt) {
+        fire -= dt; if (fire <= 0) { fire = 210; bullets.push({ x: px, y: H - 72, vx: 0 }); if (triple > 0) { bullets.push({ x: px, y: H - 72, vx: -.12 }, { x: px, y: H - 72, vx: .12 }); } tone([880], .02, 'sine', .02); }
+        triple = Math.max(0, triple - dt); flash = Math.max(0, flash - dt);
+        spawn -= dt;
+        if (spawn <= 0) {
+          spawn = Math.max(280, 950 - t / 70);
+          const r = Math.random(), K = t > 15000 && r < .12 ? KINDS[2] : r < .3 ? KINDS[1] : t > 8000 && r > .85 ? KINDS[3] : KINDS[0];
+          foes.push({ ...K, x: 30 + Math.random() * (W - 60), y: -30, ph: Math.random() * 6, vy: K.v * diff * (.85 + Math.random() * .3), hp: K.hp });
+        }
+        itemT -= dt; if (itemT <= 0) { itemT = 11000 + Math.random() * 5000; items.push({ e: M.hearts < 3 && Math.random() < .4 ? '❤️' : '🍍', x: 30 + Math.random() * (W - 60), y: -20 }); }
+        foes.forEach(f => { f.y += f.vy * dt; f.ph += dt * .004; });
+        items.forEach(it => { it.y += .12 * dt; });
+        // 砲彈分小步移動，每一步都檢查有沒有打到（畫面卡頓時也不會穿過去）
+        const steps = Math.max(1, Math.ceil(.62 * dt / 8)), sdt = dt / steps;
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i]; let gone = false;
+          for (let k = 0; k < steps && !gone; k++) {
+            b.y -= .62 * sdt; b.x += b.vx * sdt;
+            if (b.y < -10 || b.x < -10 || b.x > W + 10) { gone = true; break; }
+            for (const f of foes) { const fx = f.x + Math.sin(f.ph) * 18; if (f.hp > 0 && Math.hypot(b.x - fx, b.y - f.y) < f.sz * .55) { f.hp--; gone = true; if (f.hp <= 0) { M.score += f.pts; popText(pops, fx, f.y, '+' + f.pts, '#c99500'); tone([520, 780], .06, 'triangle', .07); } break; } }
+          }
+          if (gone) bullets.splice(i, 1);
+        }
+        for (let i = foes.length - 1; i >= 0; i--) { const f = foes[i]; if (f.hp <= 0) { foes.splice(i, 1); continue; } if (f.y > H - 40) { foes.splice(i, 1); M.hearts--; flash = 300; tone([180, 120], .2, 'square', .08); } }
+        for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.y > H + 20) { items.splice(i, 1); continue; } if (it.y > H - 95 && Math.abs(it.x - px) < 46) { items.splice(i, 1); if (it.e === '🍍') { triple = 7000; popText(pops, px, H - 110, '三連發！', '#2fa84f'); } else { M.hearts = Math.min(3, M.hearts + 1); popText(pops, px, H - 110, '+❤️', '#e2493b'); } sStar(); } }
+      }
+      // 畫
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b4f7a'); g.addColorStop(.7, '#2a9fd6'); g.addColorStop(1, '#bfe9ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 14; k++) { const bx = (k * 97 + t * .01 * (k % 3 + 1)) % W, by = (k * 53 + t * .04 * (k % 2 + 1)) % H; ctx.beginPath(); ctx.arc(bx, H - by, 3 + k % 4, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(0, H - 36, W, 36);
+      foes.forEach(f => emo(ctx, f.e, f.x + Math.sin(f.ph) * 18, f.y, f.sz));
+      items.forEach(it => emo(ctx, it.e, it.x, it.y, 36));
+      ctx.fillStyle = '#6b3f1d'; bullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, 7); ctx.fill(); });
+      ctx.fillStyle = triple > 0 ? '#f5b700' : '#8a5a2b'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - 30, H - 64, 60, 40, 12) : ctx.rect(px - 30, H - 64, 60, 40); ctx.fill();
+      ctx.fillRect(px - 9, H - 84, 18, 26); emo(ctx, '🥥', px, H - 44, 30);
+      drawPops(ctx, pops, dt);
+      if (flash > 0) { ctx.fillStyle = `rgba(226,73,59,${flash / 600})`; ctx.fillRect(0, 0, W, H); }
+    }
+  };
+}
+
+// ---------- 🐸 跳跳島（跑跳）----------
+function gameRun(st, M) {
+  const H = Math.max(320, Math.min(460, innerHeight - 260)), { cv, ctx, W } = mkCanvas(st, H), GY = H - 60;
+  const P = { x: 90, y: GY, vy: 0, jumps: 0 }; let dist = 0, nextOb = 500, inv = 0, coinsN = 0;
+  const obs = [], coins = [], pops = [], clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * W / 4, y: 30 + Math.random() * 80 }));
+  const jump = () => { if (freezeOn || ctlOn || M.dead) return; if (P.jumps < 2) { P.vy = P.jumps ? -.82 : -.98; P.jumps++; tone([520 + P.jumps * 120], .06, 'triangle', .06); } };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  const key = e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } };
+  window.addEventListener('keydown', key);
+  return {
+    cleanup() { window.removeEventListener('keydown', key); },
+    tick(dt) {
+      const t = M.t, sp = .3 + Math.min(.32, t / 180000);
+      if (dt) {
+        const dx = sp * dt; dist += dx; M.score = Math.floor(dist / 40) + coinsN * 10;
+        P.vy += .0028 * dt; P.y += P.vy * dt; if (P.y >= GY) { P.y = GY; P.vy = 0; P.jumps = 0; }
+        inv = Math.max(0, inv - dt);
+        obs.forEach(o => o.x -= dx); coins.forEach(c => c.x -= dx); clouds.forEach(c => { c.x -= dx * .2; if (c.x < -60) c.x = W + 40; });
+        nextOb -= dx;
+        if (nextOb <= 0) {
+          nextOb = 300 + Math.random() * 320 + sp * 300;
+          const r = Math.random();
+          if (t > 12000 && r < .2) obs.push({ e: '🦅', x: W + 40, y: GY - 130, w: 40, h: 30, sz: 40 });
+          else if (r < .5) obs.push({ e: '🪨', x: W + 40, y: GY - 6, w: 38, h: 30, sz: 40 });
+          else if (r < .75) obs.push({ e: '🌵', x: W + 40, y: GY - 18, w: 30, h: 54, sz: 56 });
+          else { obs.push({ e: '🪨', x: W + 40, y: GY - 6, w: 38, h: 30, sz: 40 }, { e: '🪨', x: W + 84, y: GY - 6, w: 38, h: 30, sz: 40 }); }
+          if (Math.random() < .6) { const n = 3 + ri(0, 2), base = W + 40 + nextOb / 2, hgt = pick([30, 90, 150]); for (let k = 0; k < n; k++) coins.push({ x: base + k * 34, y: GY - hgt - Math.sin(k / (n - 1) * Math.PI) * 30 }); }
+        }
+        for (let i = obs.length - 1; i >= 0; i--) { const o = obs[i]; if (o.x < -60) { obs.splice(i, 1); continue; } if (!inv && Math.abs(o.x - P.x) < (o.w + 30) / 2 && Math.abs((o.y) - (P.y - 18)) < (o.h + 34) / 2) { M.hearts--; inv = 1400; tone([200, 140], .2, 'square', .08); popText(pops, P.x, P.y - 60, '哎呀！', '#6b4fc8'); } }
+        for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; if (c.x < -30) { coins.splice(i, 1); continue; } if (Math.abs(c.x - P.x) < 28 && Math.abs(c.y - (P.y - 18)) < 34) { coins.splice(i, 1); coinsN++; popText(pops, c.x, c.y - 10, '+10', '#c99500'); tone([988], .04, 'sine', .06); } }
+      }
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7cc6f2'); g.addColorStop(1, '#e3f5ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      emo(ctx, '☀️', W - 50, 44, 46); clouds.forEach(c => emo(ctx, '☁️', c.x, c.y, 48));
+      ctx.fillStyle = '#5aa9e6'; ctx.fillRect(0, GY + 12, W, 10);
+      ctx.fillStyle = '#f4d58d'; ctx.fillRect(0, GY + 20, W, H - GY - 20);
+      ctx.fillStyle = '#e0bd6c'; for (let x = -((dist * 1) % 40); x < W; x += 40) ctx.fillRect(x, GY + 34, 20, 4);
+      coins.forEach(c => emo(ctx, '🪙', c.x, c.y, 28));
+      obs.forEach(o => emo(ctx, o.e, o.x, o.y, o.sz));
+      if (!(inv && Math.floor(inv / 120) % 2)) emo(ctx, '🐸', P.x, P.y - 18, 46);
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(P.x, GY + 8, 20 - (GY - P.y) / 12, 5, 0, 0, 7); ctx.fill();
+      ctx.font = '700 18px "Noto Sans TC",sans-serif'; ctx.fillStyle = '#23323f'; ctx.textAlign = 'left'; ctx.fillText(`🪙 ${coinsN}`, 12, 22); ctx.textAlign = 'center';
+      drawPops(ctx, pops, dt);
+    }
+  };
+}
+
+// =========================================================
 // 學生版：各自闖關；畫面即時鏡像給老師版，老師可以接手操作、在畫面上寫字
 // =========================================================
 const app = $('#app');
@@ -2416,6 +2655,7 @@ function loadD() {
   d = d || {};
   d.stars = d.stars || {}; d.stats = d.stats || {}; d.coins = d.coins || 0; d.stickers = d.stickers || []; d.log = d.log || []; d.boss = d.boss || {};
   d.pending = d.pending || []; d.t = d.t || {}; d.local = d.local || { week: 'auto', ua: false }; d.seen = d.seen || {};
+  d.tickets = d.tickets || 0; d.best = d.best || {}; d.weekBonus = d.weekBonus || {};
   d.fail = d.fail || {}; d.today = d.today && d.today.d === todayStr() ? d.today : { d: todayStr(), stars: 0, chest: false };
   return d;
 }
@@ -2426,7 +2666,7 @@ function unlockAll() { return D.t.ua != null ? !!D.t.ua : !!D.local.ua; }
 const TODAY_GOAL = 3;
 
 let SK = 0; // 畫面編號：換畫面時老師的紅筆會清掉
-function render(html) { app.innerHTML = netBar() + html; window.scrollTo(0, 0); bindNet(); SK++; live({ sk: SK }); inkDraw(); }
+function render(html) { if (GM) stopGame(); app.innerHTML = netBar() + html; window.scrollTo(0, 0); bindNet(); SK++; live({ sk: SK }); inkDraw(); }
 
 // ---------- 即時狀態（給老師看）----------
 const LIVE = { scr: 'pick', help: 0 };
@@ -2457,7 +2697,7 @@ function newPeer() {
 function hello() { lastSend = Date.now(); relay(peer, TID, { t: 'hello', seat: SEAT }); }
 function sendLive() {
   lastSend = Date.now(); liveDirty = false;
-  tx({ t: 'st' }, Object.assign({}, LIVE, { prog: { stars: D.stars, coins: D.coins, boss: D.boss, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
+  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, prog: { stars: D.stars, coins: D.coins, boss: D.boss, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
 }
 // 畫面鏡像：整個畫面的 HTML（題目圖另外傳一次，省流量）
 let domLast = '', domV = 0, domT = 0;
@@ -2496,7 +2736,9 @@ setInterval(() => dropLost(peer), 5000);
 // ---------- 老師的指令 ----------
 let freezeOn = false, lightOn = null, ctlOn = false, lastAct = 0, INK = { sk: -1, s: [] }, CLS = null, HQ = 0;
 function applyCmd(c) {
+  if (c.rst && applyReset(c.rst)) { toast('老師把你的紀錄重新開始了'); map(); return; }
   const t = D.t; let changed = false;
+  if (c.arc !== undefined && t.arc !== c.arc) { t.arc = c.arc; changed = true; if (LIVE.scr === 'arcade') arcade(); }
   for (const k of ['wk', 'ua']) if (c[k] !== undefined && t[k] !== c[k]) { t[k] = c[k]; changed = true; }
   if (Array.isArray(c.ack) && c.ack.length) { const s = new Set(c.ack); D.pending = D.pending.filter(e => !s.has(e.id)); changed = true; }
   if (c.prog && c.prog.n > (D.log.length || 0) && !D.seen.restored) { Object.assign(D, { stars: c.prog.stars || {}, coins: c.prog.coins || 0, boss: c.prog.boss || {} }); D.seen.restored = 1; changed = true; toast('已從老師那邊取回進度'); if (LIVE.scr === 'map') map(); }
@@ -2599,7 +2841,8 @@ function pickSeat() {
   <div class="teams">${SEATS.map(n => `<button class="team" style="background:var(--sea)" data-s="${n}"><div class="em" style="font-size:72px;font-weight:900">${n}</div><div class="nm">${n} 號</div></button>`).join('')}</div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { location.hash = b.dataset.s; });
 }
-function enter(seat) { SEAT = seat; PLAN = PLANS[seat]; D = loadD(); TID = PREFIX + CODE; if (!peer) newPeer(); else hello(); map(); }
+function applyReset(r) { if (!r || !r.id || D.seen.rst === r.id) return false; try { localStorage.removeItem(KEYS()); } catch (e) { } D = loadD(); D.seen.rst = r.id; save(); return true; }
+function enter(seat) { SEAT = seat; PLAN = PLANS[seat]; D = loadD(); applyReset(RESETS[seat]); TID = PREFIX + CODE; if (!peer) newPeer(); else hello(); map(); }
 window.addEventListener('hashchange', () => { const s = hashSeat(); if (s && s !== SEAT) enter(s); });
 
 // ---------- 地圖 ----------
@@ -2614,7 +2857,7 @@ function map() {
   const cw = curWeek(), total = PLAN.stations.reduce((s, x) => s + levelsOf(x.id), 0), got = PLAN.stations.reduce((s, x) => s + Math.min(levelsOf(x.id), D.stars[x.id] || 0), 0);
   const ts = todayStars();
   let html = `<div class="top"><div class="title"><span style="font-size:36px">🏝️</span>${SEAT} 號的闖關島</div>
-    <span class="pill">⭐ ${got}/${total}</span><span class="pill">🪙 ${D.coins}</span>
+    <span class="pill">⭐ ${got}/${total}</span><span class="pill">🪙 ${D.coins}</span><button class="btn sm ${arcadeOpen() ? 'gold' : ''}" id="arcb">🎡 遊樂場 🎟️ ${D.tickets || 0}</button>
     <button class="btn sm" id="stk">🎒 貼紙 ${uniq(D.stickers).length}/${STICKERS.length}</button>
     <button class="btn sm" id="rep">📋 今天成績單</button></div>
     <div class="goal card"><div><b>今天的目標：過 ${TODAY_GOAL} 關（拿 ${TODAY_GOAL} 顆星星）</b>，就能打開寶箱！</div>
@@ -2638,6 +2881,7 @@ function map() {
   render(html);
   app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sTap(); startRound(b.dataset.st); });
   app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { sTap(); startBoss(+b.dataset.boss); });
+  $('#arcb').onclick = () => { sTap(); arcade(); };
   $('#stk').onclick = stickerBook; $('#rep').onclick = () => todayReport(); $('#tbtn').onclick = localSettings;
 }
 
@@ -3121,7 +3365,13 @@ function roundEnd() {
   const right = scored.filter(Boolean).length, tot = scored.length, pass = right >= passNeed(tot), L = levelsOf(G.st);
   D.seen.lv = D.seen.lv || {}; D.seen.lv[G.st + '_' + G.lv] = 1;
   const before = D.stars[G.st] || 0; let gotStar = false, sticker = null, chest = null;
-  if (pass && before < L && G.lv === before) { D.stars[G.st] = before + 1; gotStar = true; sticker = drawSticker(); todayStars(); D.today.stars++; if (D.today.stars >= TODAY_GOAL && !D.today.chest) { D.today.chest = true; chest = drawSticker(); D.coins += 30; } }
+  let tix = '';
+  if (pass && before < L && G.lv === before) {
+    D.stars[G.st] = before + 1; gotStar = true; sticker = drawSticker(); todayStars(); D.today.stars++; tix += giveTickets(1, '過一關');
+    if (D.today.stars >= TODAY_GOAL && !D.today.chest) { D.today.chest = true; chest = drawSticker(); D.coins += 30; tix += giveTickets(1, '開寶箱'); }
+    const cw = curWeek(), wst = PLAN.stations.filter(s => s.w === cw);
+    if (wst.length && wst.every(s => (D.stars[s.id] || 0) >= levelsOf(s.id)) && !D.weekBonus[cw]) { D.weekBonus[cw] = 1; tix += giveTickets(3, '這週的關卡全部過完！'); }
+  }
   D.fail[G.st] = pass ? 0 : (D.fail[G.st] || 0) + 1;
   D.coins += G.coins;
   const st = D.stats[G.st] = D.stats[G.st] || { r: 0, t: 0 }; st.r += right; st.t += tot;
@@ -3141,10 +3391,11 @@ function roundEnd() {
     ${gotStar ? `<div style="font-size:24px;font-weight:900;color:var(--ok)">${n >= L ? '🏅 這個島全部過關了！' : `過關！得到一顆星星，下一關：${LEVELS[G.st][n]}`}</div><div style="margin-top:10px">得到一張貼紙：</div><div class="sticker-pop">${sticker}</div>${sticker === RARE ? '<div style="font-weight:900;color:#a0522d">✨ 超稀有！是山羌！✨</div>' : ''}`
       : pass ? '<div style="font-size:22px">複習得很棒！</div>'
         : `<div style="font-size:22px">${right / tot >= .6 ? '差一點點！' : '這關要多練習一下，'}答對 ${passNeed(tot)} 題就過關。${other ? '' : '下一輪會先給你看一題範例 💪'}</div>`}
+    ${tix}${tix && arcadeOpen() ? '<div class="muted">可以去 🎡 遊樂場玩一次小遊戲</div>' : ''}
     ${chest ? `<div class="chestpop">🎁 今天的 ${TODAY_GOAL} 顆星星收集完成！寶箱裡有：<span style="font-size:60px">${chest}</span> 和 30 🪙</div>` : ''}
     ${other ? `<div class="hintbox" style="text-align:left">這一關有點難，<b>先去「${STATIONS[other.id].em} ${STATIONS[other.id].name}」</b>拿星星，等一下再回來挑戰，或按 🙋 請老師來幫你。</div>` : ''}
-    <div class="row" style="justify-content:center;margin-top:20px">${other ? `<button class="btn primary lg" id="go2">➜ 去${STATIONS[other.id].name}</button><button class="btn lg" id="again">🔁 再試一次</button>` : `<button class="btn primary lg" id="again">${gotStar && n < L ? '➜ 下一關' : '🔁 再玩一輪'}</button>`}<button class="btn lg" id="tomap">🗺️ 回地圖</button></div></div>`);
-  $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map;
+    <div class="row" style="justify-content:center;margin-top:20px">${other ? `<button class="btn primary lg" id="go2">➜ 去${STATIONS[other.id].name}</button><button class="btn lg" id="again">🔁 再試一次</button>` : `<button class="btn primary lg" id="again">${gotStar && n < L ? '➜ 下一關' : '🔁 再玩一輪'}</button>`}<button class="btn lg" id="tomap">🗺️ 回地圖</button>${(D.tickets || 0) > 0 && arcadeOpen() ? `<button class="btn lg gold" id="toarc">🎡 遊樂場（${D.tickets} 張券）</button>` : ''}</div></div>`);
+  $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map; if ($('#toarc')) $('#toarc').onclick = arcade;
   if (other) $('#go2').onclick = () => startRound(other.id);
 }
 function drawSticker() {
@@ -3156,7 +3407,8 @@ function bossEnd(win) {
   stopQ();
   const right = G.first.filter(Boolean).length, tot = G.qs.filter(q => !q.extra).length;
   D.coins += G.coins; let sticker = null;
-  if (win) { if (!D.boss[G.w]) sticker = drawSticker(); D.boss[G.w] = (D.boss[G.w] || 0) + 1; sStar(); confetti(); }
+  let tix = '';
+  if (win) { if (!D.boss[G.w]) sticker = drawSticker(); D.boss[G.w] = (D.boss[G.w] || 0) + 1; sStar(); confetti(); tix = giveTickets(2, '打敗頭目'); }
   const sec = Math.round((Date.now() - G.t0) / 1000);
   D.log.push({ d: todayStr(), st: 'boss' + G.w, r: right, t: tot, star: win ? 1 : 0, sec });
   save(); ev({ k: 'round', st: 'boss' + G.w, r: right, t: tot, win, sec, pushed: G.pushed });
@@ -3164,7 +3416,7 @@ function bossEnd(win) {
   render(`<div class="card result" style="margin-top:20px"><div class="bigstar">${win ? '🏆' : PLAN.boss.em}</div>
     <div class="score">${win ? `打敗${PLAN.boss.name}了！` : `${PLAN.boss.name}還沒倒下…`}</div>
     <div style="font-size:22px">第一次就答對 ${right} / ${tot}　🪙 +${G.coins}</div>
-    ${sticker ? `<div style="margin-top:10px">得到一張貼紙：</div><div class="sticker-pop">${sticker}</div>` : ''}
+    ${sticker ? `<div style="margin-top:10px">得到一張貼紙：</div><div class="sticker-pop">${sticker}</div>` : ''}${tix}
     ${win ? '' : '<div style="font-size:22px;margin-top:8px">愛心用完了。回去關卡練習，再來挑戰！</div>'}
     <div class="row" style="justify-content:center;margin-top:20px"><button class="btn primary lg" id="again">🔁 再挑戰</button><button class="btn lg" id="tomap">🗺️ 回地圖</button></div></div>`);
   $('#again').onclick = () => startBoss(G.w); $('#tomap').onclick = map;
