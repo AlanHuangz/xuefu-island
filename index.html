@@ -514,6 +514,13 @@ tr.weak td{background:#fff4f2}
 .rch.in{border-color:#6b4fc8;background:#f7f3ff}
 .rch.bad{border-color:var(--bad);background:#ffecea}
 
+/* ===== 輪流規則 ===== */
+.st.resting { opacity: .55; filter: grayscale(.6); }
+.st .restmsg { position: absolute; left: 6px; right: 6px; bottom: 6px; background: #23323f; color: #fff; border-radius: 10px; font-size: 14px; font-weight: 700; padding: 3px 6px; z-index: 2; }
+.st.rec { box-shadow: 0 0 0 5px rgba(245,183,0,.6), 0 6px 0 rgba(0,0,0,.08); }
+.recline { background: #fff6dc; border: 3px solid #ffe08a; border-radius: 16px; padding: 8px 12px; margin: 6px 0 10px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pulse { animation: pulse .5s 3; }
+
 /* ===== 遊戲：剛好滿版，不用捲動 ===== */
 html.ingame, html.ingame body { overflow: hidden; height: 100%; overscroll-behavior: none; }
 .gfull { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #0b2233; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -3195,6 +3202,43 @@ function gamePlane(st, M) {
 }
 
 // =========================================================
+// 輪流規則：不要一直做同一個島
+// 1. 同一個島最多連玩 2 輪，之後要先去別的島玩 2 輪
+// 2. 同一科最多連做 3 輪，之後要換另一科（數學 ↔ 國語）
+// 3. 全部過關的島，一天只能複習 1 輪
+// 都被擋住時（沒有別的島可以去）就不擋。老師派的關卡、測試列的「直接玩」不受限制。
+// =========================================================
+const SAME_MAX = 2, REST_AFTER = 2, SUBJ_MAX = 3;
+function todayRounds() { const d = todayStr(); return D.log.filter(l => l.d === d && !String(l.st).startsWith('boss')).map(l => l.st); }
+function islandRest(id, list) {
+  let p = -1;
+  for (let i = list.length - 1; i >= SAME_MAX - 1; i--) { if (list.slice(i - SAME_MAX + 1, i + 1).every(x => x === id)) { p = i; break; } }
+  if (p < 0) return 0;
+  const after = list.length - 1 - p; return after < REST_AFTER ? REST_AFTER - after : 0;
+}
+function reviewDone(id) { const d = todayStr(); return (D.stars[id] || 0) >= levelsOf(id) && D.log.some(l => l.d === d && l.st === id && l.rev); }
+function blockOf(id, noSubj) {
+  const list = todayRounds(), n = islandRest(id, list);
+  if (n) return { k: 'rest', txt: `😴 休息中：先去別的島玩 ${n} 輪` };
+  if (reviewDone(id)) return { k: 'rev', txt: '✅ 今天複習過了，明天再來' };
+  if (!noSubj && STATIONS[id]) {
+    const sj = STATIONS[id].subj, tail = list.slice(-SUBJ_MAX);
+    if (tail.length === SUBJ_MAX && tail.every(x => STATIONS[x] && STATIONS[x].subj === sj) && openStations().some(s => STATIONS[s.id].subj !== sj && !blockOf(s.id, true)))
+      return { k: 'subj', txt: sj === 'ma' ? '🔄 先去做一輪國語島' : '🔄 先去做一輪數學島' };
+  }
+  return null;
+}
+function blocked(id) { return openStations().some(s => !blockOf(s.id)) ? blockOf(id) : null; }
+function recommend(exclude) {
+  const list = todayRounds(), last = list[list.length - 1], lastSj = last && STATIONS[last] ? STATIONS[last].subj : null;
+  const cand = openStations().filter(s => s.id !== exclude && !blocked(s.id));
+  if (!cand.length) return null;
+  const score = s => { const L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0); return (lastSj && STATIONS[s.id].subj === lastSj ? 10 : 0) + (n >= L ? 5 : n / L) + (list.includes(s.id) ? 1 : 0) + Math.random() * .3; };
+  return cand.sort((a, b) => score(a) - score(b))[0];
+}
+function blockMsg(bk) { return bk.k === 'rest' ? '這個島連玩兩輪了，換個島換換腦袋！' : bk.k === 'rev' ? '這個島今天已經複習過了！' : bk.txt.includes('國語') ? '數學已經連做 3 輪了，換國語島吧！' : '國語已經連做 3 輪了，換數學島吧！'; }
+
+// =========================================================
 // 學生版：各自闖關；畫面即時鏡像給老師版，老師可以接手操作、在畫面上寫字
 // =========================================================
 const app = $('#app');
@@ -3402,10 +3446,10 @@ window.addEventListener('hashchange', () => { const s = hashSeat(); if (s && s !
 function openStations() { const cw = curWeek(), ua = unlockAll(); return PLAN.stations.filter(s => ua || s.w <= cw); }
 function bossUnlocked() { return unlockAll() || openStations().some(s => (D.stars[s.id] || 0) >= 1); }
 function todayStars() { if (D.today.d !== todayStr()) D.today = { d: todayStr(), stars: 0, chest: false }; return D.today.stars; }
-function stCard(s) {
-  const S = STATIONS[s.id], L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0), st = D.stats[s.id], cw = curWeek();
-  const tag = s.ch ? '<span class="ch">挑戰</span>' : (s.w === cw && cw > 1 && !unlockAll()) ? '<span class="ch" style="background:#e2493b">🆕 新開</span>' : '';
-  return `<button class="st subj-${S.subj} ${n >= L ? 'done' : ''}" data-st="${s.id}">${tag}${(D.fail[s.id] || 0) >= 1 && n < L ? '<span class="ch" style="background:#2fa84f;left:8px;right:auto">有範例</span>' : ''}<div class="em">${S.em}</div><div class="nm">${S.name}</div><div class="sk">${n >= L ? '🏅 全部過關！可以再練' : `第 ${n + 1} 關：${LEVELS[s.id] ? LEVELS[s.id][n] : ''}`}</div><div class="lvbar">${Array.from({ length: L }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>${st ? `<div class="sk" style="min-height:0">答對率 ${Math.round(st.r / Math.max(1, st.t) * 100)}%</div>` : ''}</button>`;
+function stCard(s, recId) {
+  const S = STATIONS[s.id], L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0), st = D.stats[s.id], cw = curWeek(), bk = blocked(s.id);
+  const tag = recId === s.id ? '<span class="ch" style="background:#f5b700;color:#4a3500">👉 推薦</span>' : s.ch ? '<span class="ch">挑戰</span>' : (s.w === cw && cw > 1 && !unlockAll()) ? '<span class="ch" style="background:#e2493b">🆕 新開</span>' : '';
+  return `<button class="st subj-${S.subj} ${n >= L ? 'done' : ''} ${bk ? 'resting' : ''} ${recId === s.id ? 'rec' : ''}" data-st="${s.id}">${bk ? `<span class="restmsg">${bk.txt}</span>` : ''}${tag}${(D.fail[s.id] || 0) >= 1 && n < L ? '<span class="ch" style="background:#2fa84f;left:8px;right:auto">有範例</span>' : ''}<div class="em">${S.em}</div><div class="nm">${S.name}</div><div class="sk">${n >= L ? '🏅 全部過關！可以再練' : `第 ${n + 1} 關：${LEVELS[s.id] ? LEVELS[s.id][n] : ''}`}</div><div class="lvbar">${Array.from({ length: L }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>${st ? `<div class="sk" style="min-height:0">答對率 ${Math.round(st.r / Math.max(1, st.t) * 100)}%</div>` : ''}</button>`;
 }
 function map() {
   stopQ(); live({ scr: 'map', st: null, qid: null, inp: null, mode: null, stuck: false });
@@ -3420,16 +3464,23 @@ function map() {
     <div class="goal card"><div><b>今天的目標：過 ${TODAY_GOAL} 關（拿 ${TODAY_GOAL} 顆星星）</b>，就能打開寶箱！數學、國語都可以。</div>
     <div class="goalrow">${Array.from({ length: TODAY_GOAL }, (_, i) => `<span class="gs ${i < ts ? 'on' : ''}">⭐</span>`).join('')}<span class="chest ${D.today.chest ? 'open' : ''}">${D.today.chest ? '🎁 打開了！' : '🧰'}</span></div></div>
     <div class="wkline">📅 第 ${cw} 週（${wk.date}）：${wk.theme}</div>`;
+  const recS = recommend(), subjBk = open.map(s => blocked(s.id)).find(b => b && b.k === 'subj');
+  if (recS) html += `<div class="recline">${subjBk ? `<b>${subjBk.txt.replace('🔄 ', '🔄 數學、國語輪流：')}</b>　` : ''}下一個推薦：<button class="btn sm gold" id="recgo">👉 ${STATIONS[recS.id].em} ${STATIONS[recS.id].name}</button><span class="muted" style="font-size:16px">　同一個島最多連玩 2 輪，數學、國語要輪流喔！</span></div>`;
   for (const [sj, lab] of [['ma', '🔢 數學島'], ['zh', '📖 國語島']]) {
     const list = open.filter(s => STATIONS[s.id].subj === sj);
-    html += `<div class="island now"><div class="ih"><b>${lab}</b><span class="tag">${list.length} 個島</span></div><div class="stations">${list.map(stCard).join('')}</div></div>`;
+    html += `<div class="island now"><div class="ih"><b>${lab}</b><span class="tag">${list.length} 個島</span></div><div class="stations">${list.map(s => stCard(s, recS && recS.id)).join('')}</div></div>`;
   }
   const bu = bossUnlocked(), won = D.boss[cw], big = cw >= 6;
   html += `<div class="island"><div class="ih"><b>👑 頭目</b></div><div class="stations"><button class="st boss ${won ? 'won' : ''}" data-boss="${cw}" ${bu ? '' : 'disabled'} style="${bu ? '' : 'opacity:.55'}"><div class="em">${big ? PLAN.boss.em + '👑' : PLAN.boss.em}</div><div class="nm">${big ? '大頭目 ' : ''}${PLAN.boss.name}</div><div class="sk">${bu ? '開放的島，題目混在一起！' : '先在任何一個島過 1 關'}</div><div class="stars">${won ? '🏆 這週打敗了！' : ''}</div></button></div></div>`;
   if (later.length) html += `<div class="later">🔒 之後會開的島：${later.map(s => `<span class="tag">第 ${s.w} 週・${STATIONS[s.id].em} ${STATIONS[s.id].name}</span>`).join('')}</div>`;
   html += `<div style="text-align:center;margin-top:24px"><button class="btn sm" id="tbtn">⚙️ 設定（老師）</button></div>`;
   render(html);
-  app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sTap(); startRound(b.dataset.st); });
+  app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+    const bk = blocked(b.dataset.st);
+    if (bk) { sBad(); toast(blockMsg(bk)); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); const r = $('#recgo'); if (r) { r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); } return; }
+    sTap(); startRound(b.dataset.st);
+  });
+  if ($('#recgo')) $('#recgo').onclick = () => { sTap(); startRound(recS.id); };
   app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { sTap(); startBoss(+b.dataset.boss); });
   $('#arcb').onclick = () => { sTap(); arcade(); };
   $('#stk').onclick = stickerBook; $('#rep').onclick = () => todayReport(); $('#tbtn').onclick = localSettings;
@@ -3940,13 +3991,14 @@ function roundEnd() {
   D.coins += G.coins;
   const st = D.stats[G.st] = D.stats[G.st] || { r: 0, t: 0 }; st.r += right; st.t += tot;
   const sec = Math.round((Date.now() - G.t0) / 1000);
-  D.log.push({ d: todayStr(), st: G.st, r: right, t: tot, star: gotStar ? D.stars[G.st] : 0, sec });
+  D.log.push({ d: todayStr(), st: G.st, r: right, t: tot, star: gotStar ? D.stars[G.st] : 0, sec, rev: before >= L || undefined });
   save(); ev({ k: 'round', st: G.st, lv: G.lv, r: right, t: tot, star: D.stars[G.st] || 0, got: gotStar, sec, pushed: G.pushed, fail: D.fail[G.st] });
   live({ scr: 'result', qid: null, inp: null, res: { r: right, t: tot, star: D.stars[G.st] || 0 }, stuck: false });
   const S = STATIONS[G.st], n = Math.min(L, D.stars[G.st] || 0);
   // 連兩輪沒過：建議先去別的島
+  const bk = blocked(G.st), rec = recommend(G.st);
   let other = null;
-  if (D.fail[G.st] >= 2) other = PLAN.stations.find(s => s.id !== G.st && s.w <= curWeek() && (D.stars[s.id] || 0) < levelsOf(s.id) && (D.fail[s.id] || 0) < 2);
+  if (D.fail[G.st] >= 2 || bk) other = rec;
   if (gotStar) { sStar(); confetti(); }
   render(`<div class="card result" style="margin-top:20px"><div style="font-size:24px;font-weight:900">${S.em} ${S.name}</div>
     <div style="font-size:20px" class="muted">第 ${G.lv + 1} 關・${(LEVELS[G.st] || [])[G.lv] || ''}</div>
@@ -3957,9 +4009,9 @@ function roundEnd() {
         : `<div style="font-size:22px">${right / tot >= .6 ? '差一點點！' : '這關要多練習一下，'}答對 ${passNeed(tot)} 題就過關。${other ? '' : '下一輪會先給你看一題範例 💪'}</div>`}
     ${tix}${tix && arcadeOpen() ? '<div class="muted">可以去 🎡 遊樂場玩一次小遊戲</div>' : ''}
     ${chest ? `<div class="chestpop">🎁 今天的 ${TODAY_GOAL} 顆星星收集完成！寶箱裡有：<span style="font-size:60px">${chest}</span> 和 30 🪙</div>` : ''}
-    ${other ? `<div class="hintbox" style="text-align:left">這一關有點難，<b>先去「${STATIONS[other.id].em} ${STATIONS[other.id].name}」</b>拿星星，等一下再回來挑戰，或按 🙋 請老師來幫你。</div>` : ''}
-    <div class="row" style="justify-content:center;margin-top:20px">${other ? `<button class="btn primary lg" id="go2">➜ 去${STATIONS[other.id].name}</button><button class="btn lg" id="again">🔁 再試一次</button>` : `<button class="btn primary lg" id="again">${gotStar && n < L ? '➜ 下一關' : '🔁 再玩一輪'}</button>`}<button class="btn lg" id="tomap">🗺️ 回地圖</button>${(D.tickets || 0) > 0 && arcadeOpen() ? `<button class="btn lg gold" id="toarc">🎡 遊樂場（${D.tickets} 張券）</button>` : ''}</div></div>`);
-  $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map; if ($('#toarc')) $('#toarc').onclick = arcade;
+    ${other ? `<div class="hintbox" style="text-align:left">${bk ? blockMsg(bk) + '先去' : '這一關有點難，先去'}<b>「${STATIONS[other.id].em} ${STATIONS[other.id].name}」</b>${bk ? '玩一輪吧！' : '拿星星，等一下再回來挑戰，或按 🙋 請老師來幫你。'}</div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:20px">${other ? `<button class="btn primary lg" id="go2">➜ 去${STATIONS[other.id].name}</button>${bk ? '' : '<button class="btn lg" id="again">🔁 再試一次</button>'}` : bk ? '' : `<button class="btn primary lg" id="again">${gotStar && n < L ? '➜ 下一關' : '🔁 再玩一輪'}</button>`}<button class="btn lg" id="tomap">🗺️ 回地圖</button>${(D.tickets || 0) > 0 && arcadeOpen() ? `<button class="btn lg gold" id="toarc">🎡 遊樂場（${D.tickets} 張券）</button>` : ''}</div></div>`);
+  if ($('#again')) $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map; if ($('#toarc')) $('#toarc').onclick = arcade;
   if (other) $('#go2').onclick = () => startRound(other.id);
 }
 function drawSticker() {
