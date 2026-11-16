@@ -483,6 +483,36 @@ tr.weak td{background:#fff4f2}
 .hole .mpop{position:absolute;top:8%;font-size:28px;font-weight:900;opacity:0;pointer-events:none}
 .hole .mpop.go{animation:mpop .6s}
 @keyframes mpop{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+
+/* ===== 地圖：數學／國語兩區、之後會開的島、測試列 ===== */
+.wkline{font-weight:900;font-size:20px;margin:14px 4px 6px;color:var(--sea2)}
+.later{margin-top:14px;line-height:2.1;color:var(--muted);font-size:17px}
+.later .tag{margin-right:6px}
+.testbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#efe9ff;border:3px dashed #6b4fc8;border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:17px}
+.testbar select{font:inherit;font-size:17px;padding:6px;border-radius:10px;border:2px solid #c9bdf2;max-width:100%}
+/* ===== 相反詞配對 ===== */
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.mcard{background:#fff;border-radius:16px;min-height:78px;font-size:32px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.13);border:3px solid var(--line)}
+.mcard.sel{border-color:var(--sea);background:#e3f4ff;transform:translateY(-3px)}
+.mcard.ok{border-color:var(--ok);background:#e9f9ec;color:var(--ok2);opacity:.75}
+.mcard.bad{border-color:var(--bad);background:#ffecea;animation:shake .35s}
+/* ===== 句子積木 ===== */
+.sbline{min-height:84px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;border:3px dashed #c9b88f;border-radius:18px;padding:10px;background:#fffdf6;margin-bottom:12px}
+.sbpool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:70px}
+.sblk{background:#fff;border-radius:14px;padding:12px 18px;font-size:28px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.13);border:3px solid #f4a261}
+.sblk.on{border-color:var(--sea);background:#eef7ff}
+.sblk:active{transform:translateY(3px)}
+/* ===== 部首家族 ===== */
+.rads{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+.radb{background:#fff;border-radius:18px;padding:8px 16px;border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;min-width:130px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.radb .kai{font-family:var(--kai);font-size:46px;line-height:1.1}
+.radb small{font-size:15px;color:var(--muted)}
+.radb.on{border-color:#6b4fc8;background:#f2edff}
+.rchars{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rch{position:relative;width:78px;height:84px;background:#fff;border-radius:16px;font-family:var(--kai);font-size:46px;box-shadow:0 4px 0 rgba(0,0,0,.13);border:3px solid var(--line)}
+.rch small{position:absolute;right:4px;bottom:2px;font-size:16px;color:#6b4fc8;font-family:var(--kai)}
+.rch.in{border-color:#6b4fc8;background:#f7f3ff}
+.rch.bad{border-color:var(--bad);background:#ffecea}
 </style>
 </head>
 <body class="student">
@@ -509,6 +539,8 @@ const $ = s => document.querySelector(s);
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const _decks = {}; // 抽題不重複：整副抽完才重新洗牌
+function deckPick(k, arr) { let d = _decks[k]; if (!d || !d.length) d = _decks[k] = shuffle(arr.map((_, i) => i)); return arr[d.pop()]; }
 const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const stripHtml = s => String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
@@ -1088,7 +1120,7 @@ const GEN = {
   write(opt = {}) {
     const focus = opt.focus || [];
     const pool = WRITE_BANK.filter(w => focus.includes(w.a));
-    const w = (pool.length && Math.random() < .55) ? pick(pool) : pick(WRITE_BANK);
+    const w = (pool.length && Math.random() < .55) ? pick(pool) : deckPick('WRITE', WRITE_BANK);
     const sent = w.s.replace('＿', `<span style="color:#c0392b">（${w.z}）</span>`);
     const choices = shuffle([w.a, ...w.o]).map(c => ({ t: `<span class="kai">${c}</span>`, v: c }));
     return {
@@ -1099,7 +1131,7 @@ const GEN = {
     };
   },
   zhuyin() {
-    const q = pick(ZHUYIN_BANK);
+    const q = deckPick('ZHUYIN', ZHUYIN_BANK);
     const sent = q.s.replace(/「(.)」/, '「<b style="color:#c0392b;font-size:34px">$1</b>」');
     return {
       text: `${sent}<br><span style="font-size:20px" class="muted">「　」裡的字要念哪一個注音？</span>`, say: '括號裡的字，要念哪一個注音？請自己讀讀看句子。',
@@ -1108,7 +1140,7 @@ const GEN = {
     };
   },
   homo() {
-    const q = pick(HOMO_BANK);
+    const q = deckPick('HOMO', HOMO_BANK);
     const opts = shuffle([q.a, ...q.o]).map(x => ({ t: `<span class="kai" style="font-size:38px">${x}</span>`, v: x }));
     return {
       text: q.s.replace(/□/g, '<span style="display:inline-block;width:46px;height:46px;border:3px solid #c0392b;border-radius:8px;vertical-align:middle"></span>') + '<br><span style="font-size:20px" class="muted">□ 裡依序填入哪一組字？</span>',
@@ -1116,14 +1148,14 @@ const GEN = {
     };
   },
   word() {
-    const q = pick(WORD_BANK);
+    const q = deckPick('WORD', WORD_BANK);
     return {
       text: q.s, type: 'choice', choices: shuffle([q.a, ...q.o]).map(x => ({ t: x, v: x })), answer: q.a,
       hint: '把每個答案放進句子裡念一次，哪一個最通順？', explain: `答案是「${q.a}」。${q.tip || ''}`
     };
   },
   sent() {
-    const q = pick(SENT_BANK);
+    const q = deckPick('SENT', SENT_BANK);
     return {
       text: `<div class="passage" style="text-indent:0;margin-bottom:10px">${q.s}</div>${q.q}`, say: q.s + q.q,
       type: 'choice', choices: shuffle([q.a, ...q.o]).map(x => ({ t: x, v: x })), answer: q.a,
@@ -1131,7 +1163,7 @@ const GEN = {
     };
   },
   order() {
-    const q = pick(ORDER_BANK);
+    const q = deckPick('ORDER', ORDER_BANK);
     const labels = ['甲', '乙', '丙', '丁'];
     const items = shuffle(q.map((s, i) => ({ s, i })));
     return {
@@ -1141,7 +1173,7 @@ const GEN = {
     };
   },
   punct() {
-    const q = pick(PUNCT_BANK);
+    const q = deckPick('PUNCT', PUNCT_BANK);
     const pool = uniq([q.a, ...shuffle(['，', '。', '：', '？', '！', '、']).filter(x => x !== q.a)]).slice(0, 4);
     return {
       text: q.s.replace('□', '<span style="display:inline-block;width:46px;height:46px;border:3px solid #c0392b;border-radius:8px;vertical-align:middle"></span>') + '<br><span style="font-size:20px" class="muted">□ 裡填哪一個標點符號？</span>',
@@ -1445,6 +1477,9 @@ function diagnose(q, g) {
     case 'sent': return '句子意思（關聯詞）理解錯';
     case 'order': return '句子先後順序判斷錯';
     case 'punct': return `標點：選了「${g.v}」`;
+    case 'measure': return '量詞用錯';
+    case 'antonym': return '相反詞不熟';
+    case 'radical': return '部首（字的意思分類）不熟';
     case 'read': return q.ev < 0 ? '閱讀：要統整全文、數數量的題目' : '閱讀：找不到文中的訊息';
   }
   return '';
@@ -1454,7 +1489,7 @@ function diagnose(q, g) {
 // 連線：經 PeerJS 信令伺服器轉送（學校網路 P2P 不通，沿用 301線上教室的做法）
 // =========================================================
 const PREFIX = 'xuefu1-wk-';
-const CODE = (new URLSearchParams(location.search).get('c') || 'xf301').replace(/[^a-z0-9]/gi, '');
+const CODE = (new URLSearchParams(location.search).get('c') || (new URLSearchParams(location.search).has('test') ? 'xftest' : 'xf301')).replace(/[^a-z0-9]/gi, '');
 function relay(p, dst, obj) { try { if (p && p.socket && !p.disconnected && !p.destroyed) p.socket.send({ type: 'CANDIDATE', dst, payload: { candidate: { candidate: '', sdpMid: '0', sdpMLineIndex: 0 }, type: 'data', connectionId: 'dc_xuefu', xf: obj } }); } catch (e) { } }
 let _bigV = 0;
 function sendBig(p, dst, head, obj) {
@@ -1845,6 +1880,153 @@ PUNCT_BANK.push(
   { s: '書包裡有課本□鉛筆盒和水壺。', a: '、', tip: '一樣一樣列出來，中間用頓號。' },
   { s: '天黑了□小鳥都飛回家了。', a: '，', tip: '話還沒說完，停一下用逗號。' },
   { s: '我最喜歡的季節是夏天□', a: '。', tip: '一句話說完了，用句號。' },
+);
+
+// =========================================================
+// 國語新島：量詞商店、相反詞翹翹板、句子積木、部首家族
+// =========================================================
+Object.assign(STATIONS, {
+  measure: { name: '量詞商店', em: '🛍️', subj: 'zh', skill: '一（頭）牛、一（本）書', code: '字詞應用' },
+  antonym: { name: '相反詞翹翹板', em: '🌗', subj: 'zh', skill: '意思相反的詞', code: '字詞應用' },
+  build: { name: '句子積木', em: '🧩', subj: 'zh', skill: '把詞語排成通順的句子', code: '句段閱讀' },
+  radical: { name: '部首家族', em: '🏠', subj: 'zh', skill: '看部首猜意思', code: '字詞認識' },
+});
+Object.assign(LEVELS, {
+  measure: ['三選一', '四選一', '反過來想'],
+  antonym: ['配對 4 對', '配對 5 對', '句子裡的相反詞'],
+  build: ['三塊積木', '四塊積木', '有連接詞的句子'],
+  radical: ['兩個部首分一分', '三個部首分一分', '這個字的部首是？'],
+});
+Object.assign(RSIZE, { antonym: 3, radical: 3, build: 4 });
+const MEASURE_BANK = [
+  { n: '牛', m: '頭', em: '🐄' }, { n: '馬', m: '匹', em: '🐎' }, { n: '小鳥', m: '隻', em: '🐦' }, { n: '魚', m: '條', alt: ['尾'], em: '🐟' },
+  { n: '書', m: '本', em: '📕' }, { n: '鉛筆', m: '枝', alt: ['支'], em: '✏️' }, { n: '紙', m: '張', em: '📄' }, { n: '花', m: '朵', em: '🌸' },
+  { n: '樹', m: '棵', em: '🌳' }, { n: '汽車', m: '輛', alt: ['台'], em: '🚗' }, { n: '山', m: '座', em: '⛰️' }, { n: '衣服', m: '件', em: '👕' },
+  { n: '鞋子', m: '雙', em: '👟' }, { n: '雨傘', m: '把', em: '☂️' }, { n: '葉子', m: '片', em: '🍃' }, { n: '飛機', m: '架', alt: ['台'], em: '✈️' },
+  { n: '船', m: '艘', alt: ['條'], em: '⛵' }, { n: '燈', m: '盞', alt: ['個'], em: '💡' }, { n: '帽子', m: '頂', em: '🧢' }, { n: '水', m: '杯', alt: ['瓶', '碗'], em: '🥛' },
+  { n: '信', m: '封', em: '✉️' }, { n: '歌', m: '首', em: '🎵' }, { n: '路', m: '條', em: '🛣️' }, { n: '桌子', m: '張', em: '🪑' },
+  { n: '橋', m: '座', em: '🌉' }, { n: '門', m: '扇', alt: ['道'], em: '🚪' }, { n: '蛋糕', m: '塊', alt: ['個'], em: '🍰' }, { n: '蘋果', m: '顆', alt: ['個'], em: '🍎' },
+];
+const ANT_PAIRS = [['大', '小'], ['高', '矮'], ['長', '短'], ['快', '慢'], ['多', '少'], ['胖', '瘦'], ['冷', '熱'], ['黑', '白'], ['上', '下'], ['前', '後'], ['開', '關'], ['哭', '笑'], ['輕', '重'], ['新', '舊'], ['早', '晚'], ['遠', '近'], ['乾', '濕'], ['深', '淺'], ['安靜', '熱鬧'], ['乾淨', '骯髒'], ['勇敢', '膽小'], ['高興', '難過'], ['開始', '結束'], ['容易', '困難'], ['安全', '危險'], ['出發', '到達']];
+const ANT_SENT = [
+  { s: '這條繩子好長。', w: '長', a: '短', o: ['高', '胖'] }, { s: '弟弟跑得很快。', w: '快', a: '慢', o: ['遠', '高'] }, { s: '今天天氣好熱。', w: '熱', a: '冷', o: ['晴', '乾'] },
+  { s: '這個箱子很重。', w: '重', a: '輕', o: ['大', '新'] }, { s: '我家離學校很近。', w: '近', a: '遠', o: ['快', '早'] }, { s: '教室裡好安靜。', w: '安靜', a: '熱鬧', o: ['乾淨', '高興'] },
+  { s: '哥哥今天很早起床。', w: '早', a: '晚', o: ['快', '慢'] }, { s: '這件衣服是新的。', w: '新', a: '舊', o: ['大', '乾'] }, { s: '妹妹看起來很高興。', w: '高興', a: '難過', o: ['勇敢', '開心'] },
+  { s: '這一題好容易。', w: '容易', a: '困難', o: ['簡單', '安全'] }, { s: '河水很深。', w: '深', a: '淺', o: ['長', '冷'] }, { s: '小貓很勇敢。', w: '勇敢', a: '膽小', o: ['安靜', '高興'] },
+];
+// 句子積木：parts 是正確順序；alt 是其他也通順的排法（用 parts 的編號）
+const BUILD_BANK = [
+  [['弟弟', '在公園', '玩溜滑梯。'], ['媽媽', '在廚房', '煮晚餐。'], ['小鳥', '在樹上', '唱歌。'], ['我們', '一起', '去上學。'], ['哥哥', '用毛筆', '寫書法。'], ['小魚', '在水裡', '游來游去。'], ['爸爸', '開車', '去上班。'], ['妹妹', '把玩具', '收好了。'], ['老師', '在黑板上', '寫字。'], ['小狗', '對著我', '搖尾巴。']].map(p => ({ parts: p })),
+  [{ parts: ['星期天', '我和爸爸', '到海邊', '撿貝殼。'], alt: [[1, 0, 2, 3]] }, { parts: ['下課後，', '同學們', '在操場上', '跳繩。'] }, { parts: ['小白兔', '開心的', '吃著', '紅蘿蔔。'] }, { parts: ['奶奶', '戴上眼鏡', '慢慢的', '看報紙。'] },
+    { parts: ['天空中', '有一道', '美麗的', '彩虹。'] }, { parts: ['我把', '畫好的圖', '送給', '媽媽。'] }, { parts: ['樹上的', '蘋果', '又大', '又紅。'] }, { parts: ['小明', '每天早上', '都會', '跑步。'], alt: [[1, 0, 2, 3]] }],
+  [{ parts: ['因為', '下大雨，', '所以', '運動會延期了。'] }, { parts: ['雖然', '很累，', '弟弟', '還是把功課寫完了。'] }, { parts: ['如果', '明天放晴，', '我們', '就去爬山。'] }, { parts: ['姐姐', '一邊聽音樂，', '一邊', '畫圖。'] },
+    { parts: ['小美', '先洗手，', '才', '吃點心。'] }, { parts: ['他', '不但會游泳，', '而且', '游得很快。'] }, { parts: ['只要', '每天練習，', '你', '就會進步。'] }],
+];
+const RADICALS = [
+  { r: '氵', nm: '水', mean: '和水有關', cs: '河海湖洗流池汗泳' }, { r: '木', nm: '木', mean: '和樹木有關', cs: '林樹橋桌椅板枝桃' },
+  { r: '扌', nm: '手', mean: '和手的動作有關', cs: '打拍推拉抱提找掃' }, { r: '口', nm: '口', mean: '和嘴巴有關', cs: '吃喝唱叫吹哭吵' },
+  { r: '艹', nm: '草', mean: '和植物有關', cs: '花草菜茶葉苗芽' }, { r: '亻', nm: '人', mean: '和人有關', cs: '你他們住休作信' },
+  { r: '言', nm: '言', mean: '和說話有關', cs: '說話讀語請謝記' }, { r: '日', nm: '日', mean: '和太陽、時間有關', cs: '明晴時早晚星昨' },
+  { r: '忄', nm: '心', mean: '和心情有關', cs: '快慢情怕忙懂' }, { r: '糹', nm: '糸', mean: '和線、布有關', cs: '紅線紙綠給細練' },
+  { r: '足', nm: '足', mean: '和腳的動作有關', cs: '跑跳路踢跟' }, { r: '目', nm: '目', mean: '和眼睛有關', cs: '眼睛看睡眨盯' },
+];
+const radLabel = R => `${R.r}（${R.nm}部）`;
+Object.assign(GEN, {
+  measure(opt = {}) {
+    const lv = opt.lv || 0, it = deckPick('MEASURE', MEASURE_BANK), ok = x => x.m !== it.m && !(it.alt || []).includes(x.m) && !(x.alt || []).includes(it.m);
+    if (lv < 2) {
+      const wrong = shuffle(uniq(MEASURE_BANK.filter(ok).map(x => x.m))).slice(0, lv === 0 ? 2 : 3);
+      return {
+        text: `<span style="font-size:60px">${it.em}</span><br><span class="big">一（　）${it.n}</span><br><span class="muted" style="font-size:20px">括號裡要填哪一個量詞？</span>`, type: 'choice',
+        choices: shuffle([it.m, ...wrong]).map(x => ({ t: `<span class="kai" style="font-size:40px">${x}</span>`, v: x })), answer: it.m, wantT: `一${it.m}${it.n}`,
+        hint: '想想這個東西的樣子：長長的用「條」、扁扁薄薄的用「張」、一粒一粒的用「顆」，把每個答案放進去念念看。', explain: `我們說「一<b>${it.m}</b>${it.n}」。`
+      };
+    }
+    const pool = MEASURE_BANK.filter(x => x.m === it.m || (x.alt || []).includes(it.m)), wrongs = shuffle(MEASURE_BANK.filter(x => !pool.includes(x) && ok(x))).slice(0, 2);
+    return {
+      text: `哪一個可以說「一<b style="color:#c0392b;font-size:34px">${it.m}</b>……」？`, type: 'choice', choices: shuffle([it, ...wrongs]).map(x => ({ t: `${x.em} ${x.n}`, v: x.n })), answer: it.n, wantT: `一${it.m}${it.n}`,
+      hint: `把每一個東西放進去念念看：一${it.m}……`, explain: `可以說「一${it.m}${it.n}」。` + wrongs.map(x => `「${x.n}」要說一${x.m}${x.n}。`).join('')
+    };
+  },
+  antonym(opt = {}) {
+    const lv = opt.lv || 0;
+    if (lv < 2) {
+      const pairs = shuffle(ANT_PAIRS).slice(0, lv === 0 ? 4 : 5);
+      return {
+        type: 'tool', tool: 'match', pairs, text: '把意思<b>相反</b>的兩個詞配成一對：<br><span class="muted" style="font-size:20px">先點一個詞，再點它的相反詞。</span>', wantT: '全部配對正確',
+        hint: '想一想：「大」的相反是「小」，那這個詞的相反是什麼？', explain: pairs.map(p => `${p[0]} ↔ ${p[1]}`).join('、')
+      };
+    }
+    const q = deckPick('ANT', ANT_SENT);
+    return {
+      text: `${q.s.replace(q.w, `<b style="color:#c0392b">${q.w}</b>`)}<br>「${q.w}」的<b>相反詞</b>是哪一個？`, type: 'choice', choices: shuffle([q.a, ...q.o]).map(x => ({ t: x, v: x })), answer: q.a, wantT: q.a,
+      hint: '相反詞是意思完全反過來的詞。把答案放進句子念念看，意思是不是反過來了？', explain: `「${q.w}」的相反詞是「<b>${q.a}</b>」：${q.s.replace(q.w, q.a)}`
+    };
+  },
+  build(opt = {}) {
+    const lv = Math.min(2, opt.lv || 0), b = deckPick('BUILD' + lv, BUILD_BANK[lv]);
+    const answers = [b.parts.join('')].concat((b.alt || []).map(ix => ix.map(i => b.parts[i]).join('')));
+    return {
+      type: 'tool', tool: 'sentbuild', parts: b.parts, answers, text: '把句子積木排一排，變成通順的句子。<br><span class="muted" style="font-size:20px">依照順序點下面的積木；點上面排好的積木可以拿回來。</span>', wantT: b.parts.join(''),
+      hint: lv === 2 ? '找找成對的小幫手：因為…所以、雖然…還是、如果…就、一邊…一邊、先…才。' : '先找「誰」，再找「在哪裡、怎麼樣」，最後是「做什麼」。有句號的積木放最後。', explain: `通順的句子：<b>${b.parts.join('')}</b>`
+    };
+  },
+  radical(opt = {}) {
+    const lv = opt.lv || 0;
+    if (lv < 2) {
+      const rs = shuffle(RADICALS).slice(0, lv === 0 ? 2 : 3), chars = shuffle(rs.flatMap((R, k) => shuffle(R.cs.split('')).slice(0, 3).map(c => ({ c, k }))));
+      return {
+        type: 'tool', tool: 'sortr', rads: rs.map(R => ({ r: R.r, nm: R.nm, mean: R.mean })), chars, text: '把字送回它的<b>部首</b>家：<br><span class="muted" style="font-size:20px">先點上面的部首，再點屬於它的字。</span>', wantT: '全部分對',
+        hint: '看字的左邊或上面：有「氵」的字和水有關，有「扌」的和手有關……', explain: rs.map(R => `${radLabel(R)}：${R.mean}`).join('；')
+      };
+    }
+    const R = pick(RADICALS), c = pick(R.cs.split('')), others = shuffle(RADICALS.filter(x => x !== R)).slice(0, 2);
+    return {
+      text: `<span class="kai" style="font-size:90px">${c}</span><br>這個字的部首是哪一個？`, type: 'choice', choices: shuffle([R, ...others]).map(x => ({ t: `<span class="kai" style="font-size:40px">${x.r}</span> <span style="font-size:18px">${x.nm}部</span>`, v: x.r })), answer: R.r, wantT: radLabel(R),
+      hint: '看看字的左邊或上面是哪一個部件，再想一想字的意思。', explain: `「${c}」的部首是 <b>${radLabel(R)}</b>，${R.mean}。`
+    };
+  },
+});
+
+// =========================================================
+// 路線：每週「加開」新的島，前面的島都還在（可以一直重複練）
+// 每一週數學、國語差不多各半
+// =========================================================
+const ZH_ALL = ['write', 'homo', 'sent', 'measure', 'word', 'antonym', 'build', 'read', 'zhuyin', 'order', 'punct', 'radical'];
+PLANS[4] = {
+  boss: { em: '🐙', name: '章魚大王' }, stations: [
+    { id: 'clock', w: 1 }, { id: 'place', w: 1 }, { id: 'vert', w: 1 }, { id: 'money', w: 1 },
+    { id: 'write', w: 1, focus: ['聽', '步'] }, { id: 'read', w: 1 }, { id: 'measure', w: 1 }, { id: 'build', w: 1 },
+    { id: 'inverse', w: 2 }, { id: 'est', w: 2 }, { id: 'sent', w: 2 }, { id: 'antonym', w: 2 },
+    { id: 'twomul', w: 3 }, { id: 'ruler', w: 3 }, { id: 'homo', w: 3 }, { id: 'radical', w: 3 },
+    { id: 'perim', w: 4 }, { id: 'word', w: 4 }, { id: 'zhuyin', w: 4 }, { id: 'order', w: 4 }, { id: 'punct', w: 4 },
+  ]
+};
+PLANS[6] = {
+  boss: { em: '🦖', name: '恐龍船長' }, stations: [
+    { id: 'clock', w: 1 }, { id: 'place', w: 1 }, { id: 'vert', w: 1 }, { id: 'tt', w: 1 },
+    { id: 'write', w: 1, focus: ['慢', '線', '臉', '聽', '步'] }, { id: 'homo', w: 1 }, { id: 'zhuyin', w: 1 }, { id: 'measure', w: 1 },
+    { id: 'money', w: 2 }, { id: 'est', w: 2 }, { id: 'word', w: 2 }, { id: 'radical', w: 2 },
+    { id: 'two', w: 3 }, { id: 'twomul', w: 3 }, { id: 'order', w: 3 }, { id: 'punct', w: 3 },
+    { id: 'inout', w: 4 }, { id: 'sent', w: 4 }, { id: 'read', w: 4 }, { id: 'antonym', w: 4 }, { id: 'build', w: 4 },
+  ]
+};
+PLANS[7] = {
+  boss: { em: '🐲', name: '雲端飛龍' }, stations: [
+    { id: 'clock', w: 1 }, { id: 'mulmean', w: 1 }, { id: 'vert', w: 1 }, { id: 'money', w: 1, ch: true },
+    { id: 'sent', w: 1 }, { id: 'write', w: 1, focus: ['線'] }, { id: 'build', w: 1 }, { id: 'read', w: 1 },
+    { id: 'unit', w: 2 }, { id: 'capacity', w: 2 }, { id: 'homo', w: 2 }, { id: 'antonym', w: 2 },
+    { id: 'twomul', w: 3, ch: true }, { id: 'perim', w: 3, ch: true }, { id: 'measure', w: 3 }, { id: 'word', w: 3 },
+    { id: 'zhuyin', w: 4 }, { id: 'order', w: 4 }, { id: 'punct', w: 4 }, { id: 'radical', w: 4 },
+  ]
+};
+WEEKS.splice(0, WEEKS.length,
+  { n: 1, date: '11/16', theme: '開島：數學 4 島、國語 4 島' },
+  { n: 2, date: '11/23', theme: '再開 4 個新島' },
+  { n: 3, date: '11/30', theme: '再開 4 個新島' },
+  { n: 4, date: '12/7', theme: '全部的島都開了' },
+  { n: 5, date: '12/14', theme: '自由練習、補星星' },
+  { n: 6, date: '12/21', theme: '總複習大頭目' },
 );
 
 
@@ -2427,6 +2609,76 @@ TOOLS.classify = (A, q) => {
 };
 
 // =========================================================
+// 國語的動手教具：相反詞配對、句子積木、部首分家
+// =========================================================
+// 🌗 相反詞配對：點一個，再點它的相反詞
+TOOLS.match = (A, q) => {
+  const cards = shuffle(q.pairs.flatMap((p, k) => [{ w: p[0], k }, { w: p[1], k }])), done = new Set();
+  let sel = -1, bad = [];
+  const draw = () => {
+    A.innerHTML = `<div class="mcards">${cards.map((c, i) => `<button class="mcard ${done.has(c.k) ? 'ok' : ''} ${sel === i ? 'sel' : ''} ${bad.includes(i) ? 'bad' : ''}" data-i="${i}" ${done.has(c.k) ? 'disabled' : ''}>${c.w}</button>`).join('')}</div>
+      <div class="muted" style="text-align:center">配好了 ${done.size} / ${q.pairs.length} 對</div>`;
+    A.querySelectorAll('.mcard').forEach(b => b.onclick = () => tap(+b.dataset.i));
+    inp({ done: done.size });
+  };
+  const tap = i => {
+    if (busy() || done.has(cards[i].k)) return;
+    bad = [];
+    if (sel < 0 || sel === i) { sel = sel === i ? -1 : i; sTap(); return draw(); }
+    const a = cards[sel], b = cards[i];
+    if (a.k === b.k) { done.add(a.k); sel = -1; tone([660, 880], .08, 'triangle', .08); P(`配對 ${a.w} ↔ ${b.w} ✔`); draw(); if (done.size === q.pairs.length) toolFinish('🎉 全部配對成功！'); return; }
+    stageMiss(`把「${a.w}」和「${b.w}」當成相反詞`); bad = [sel, i]; sel = -1; draw(); fbSay('這兩個不是相反詞喔，再找找看', 'bad');
+  };
+  draw();
+};
+
+// 🧩 句子積木：照順序點積木
+TOOLS.sentbuild = (A, q) => {
+  const pool = shuffle(q.parts.map((p, i) => ({ p, i })));
+  if (pool.map(x => x.i).join() === q.parts.map((_, i) => i).join() && pool.length > 1) pool.push(pool.shift());
+  let seq = [];
+  const draw = () => {
+    A.innerHTML = `<div class="sbline">${seq.length ? seq.map((k, n) => `<button class="sblk on" data-r="${n}">${pool[k].p}</button>`).join('') : '<span class="muted">點下面的積木，排在這裡</span>'}</div>
+      <div class="sbpool">${pool.map((x, k) => seq.includes(k) ? '' : `<button class="sblk" data-k="${k}">${x.p}</button>`).join('')}</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="sbclr">全部拿回來</button><button class="btn ok lg" id="sbgo" ${seq.length < pool.length ? 'disabled' : ''}>✔ 排好了</button></div>`;
+    A.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); seq.push(+b.dataset.k); draw(); });
+    A.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (busy()) return; seq.splice(+b.dataset.r, 1); draw(); });
+    $('#sbclr').onclick = () => { if (busy()) return; seq = []; draw(); };
+    $('#sbgo').onclick = () => {
+      if (busy()) return;
+      const s = seq.map(k => pool[k].p).join(''), ok = q.answers.includes(s);
+      P(`排成「${s}」`);
+      const r = answered(ok, { txt: s, tag: '句子的順序（語序）排錯' });
+      if (r === 'retry') setTimeout(guard(() => { seq = []; draw(); }), 900);
+    };
+    inp({ seq: seq.slice() });
+  };
+  draw();
+};
+
+// 🏠 部首家族：先選部首，再點字
+TOOLS.sortr = (A, q) => {
+  const put = q.chars.map(() => -1); let cur = 0, bad = [];
+  const draw = () => {
+    A.innerHTML = `<div class="rads">${q.rads.map((R, k) => `<button class="radb ${cur === k ? 'on' : ''}" data-r="${k}"><span class="kai">${R.r}</span><small>${R.nm}部・${R.mean}</small></button>`).join('')}</div>
+      <div class="rchars">${q.chars.map((c, i) => `<button class="rch ${put[i] >= 0 ? 'in' : ''} ${bad.includes(i) ? 'bad' : ''}" data-i="${i}">${c.c}${put[i] >= 0 ? `<small>${q.rads[put[i]].r}</small>` : ''}</button>`).join('')}</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ok lg" id="rgo">✔ 分好了</button></div>`;
+    A.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); cur = +b.dataset.r; draw(); });
+    A.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const i = +b.dataset.i; put[i] = put[i] === cur ? -1 : cur; bad = bad.filter(x => x !== i); P(`分了 ${put.filter(x => x >= 0).length} / ${put.length} 個字`, 'put'); draw(); });
+    $('#rgo').onclick = () => {
+      if (busy()) return;
+      if (put.some(x => x < 0)) { toast('還有字沒有分喔'); return; }
+      bad = q.chars.map((c, i) => put[i] === c.k ? -1 : i).filter(i => i >= 0);
+      if (!bad.length) return toolFinish('🎉 每個字都回到自己的家了！');
+      const i = bad[0]; stageMiss(`「${q.chars[i].c}」的部首認錯（放到 ${q.rads[put[i]].r}）`);
+      fbSay(`有 ${bad.length} 個字放錯家了（紅框），看看字的左邊或上面`, 'bad'); draw();
+    };
+    inp({ put: put.slice() });
+  };
+  draw();
+};
+
+// =========================================================
 // 🎡 遊樂場：闖關拿遊戲券，一張券玩一次小遊戲（60 秒）
 // 過一關 1 張、開寶箱 1 張、打敗頭目 2 張、本週關卡全破 3 張
 // =========================================================
@@ -2649,7 +2901,8 @@ const app = $('#app');
 let SEAT = null, PLAN = null, D = null;
 
 function hashSeat() { const m = location.hash.match(/(\d+)/); const n = m ? +m[1] : 0; return PLANS[n] ? n : null; }
-function KEYS() { return 'xuefuIsland.seat' + SEAT; }
+const TEST = new URLSearchParams(location.search).has('test');
+function KEYS() { return 'xuefuIsland.' + (TEST ? 'test.' : '') + 'seat' + SEAT; }
 function loadD() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEYS()) || 'null'); } catch (e) { }
   d = d || {};
@@ -2662,7 +2915,7 @@ function loadD() {
 function save() { try { localStorage.setItem(KEYS(), JSON.stringify(D)); } catch (e) { } }
 // 老師版設定優先，其次這台平板的設定
 function curWeek() { const q = new URLSearchParams(location.search).get('w'); if (q && +q >= 1 && +q <= 6) return +q; const w = D.t.wk || D.local.week; return w && w !== 'auto' ? +w : autoWeek(); }
-function unlockAll() { return D.t.ua != null ? !!D.t.ua : !!D.local.ua; }
+function unlockAll() { return TEST || (D.t.ua != null ? !!D.t.ua : !!D.local.ua); }
 const TODAY_GOAL = 3;
 
 let SK = 0; // 畫面編號：換畫面時老師的紅筆會清掉
@@ -2813,7 +3066,7 @@ new ResizeObserver(() => inkDraw()).observe(app);
 // ---------- 上方連線列 ----------
 function netBar() {
   if (!SEAT) return '';
-  return `<div class="netbar"><span class="seatbadge">${SEAT} 號</span><span id="netst" class="netst"></span><span id="lightb"></span><span id="clsb"></span><span style="flex:1"></span><button class="btn sm" id="helpb">🙋 我需要老師</button></div>`;
+  return `<div class="netbar"><span class="seatbadge">${SEAT} 號</span>${TEST ? '<span class="seatbadge" style="background:#6b4fc8">🧪 測試</span>' : ''}<span id="netst" class="netst"></span><span id="lightb"></span><span id="clsb"></span><span style="flex:1"></span><button class="btn sm" id="helpb">🙋 我需要老師</button></div>`;
 }
 function bindNet() {
   const h = $('#helpb');
@@ -2841,48 +3094,60 @@ function pickSeat() {
   <div class="teams">${SEATS.map(n => `<button class="team" style="background:var(--sea)" data-s="${n}"><div class="em" style="font-size:72px;font-weight:900">${n}</div><div class="nm">${n} 號</div></button>`).join('')}</div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { location.hash = b.dataset.s; });
 }
-function applyReset(r) { if (!r || !r.id || D.seen.rst === r.id) return false; try { localStorage.removeItem(KEYS()); } catch (e) { } D = loadD(); D.seen.rst = r.id; save(); return true; }
+function applyReset(r) { if (TEST || !r || !r.id || D.seen.rst === r.id) return false; try { localStorage.removeItem(KEYS()); } catch (e) { } D = loadD(); D.seen.rst = r.id; save(); return true; }
 function enter(seat) { SEAT = seat; PLAN = PLANS[seat]; D = loadD(); applyReset(RESETS[seat]); TID = PREFIX + CODE; if (!peer) newPeer(); else hello(); map(); }
 window.addEventListener('hashchange', () => { const s = hashSeat(); if (s && s !== SEAT) enter(s); });
 
 // ---------- 地圖 ----------
-function bossUnlocked(w) {
-  if (unlockAll()) return true; if (w > curWeek()) return false;
-  if (w === 6) return true;
-  return PLAN.stations.filter(s => s.w === w).some(s => (D.stars[s.id] || 0) >= 1);
-}
+function openStations() { const cw = curWeek(), ua = unlockAll(); return PLAN.stations.filter(s => ua || s.w <= cw); }
+function bossUnlocked() { return unlockAll() || openStations().some(s => (D.stars[s.id] || 0) >= 1); }
 function todayStars() { if (D.today.d !== todayStr()) D.today = { d: todayStr(), stars: 0, chest: false }; return D.today.stars; }
+function stCard(s) {
+  const S = STATIONS[s.id], L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0), st = D.stats[s.id], cw = curWeek();
+  const tag = s.ch ? '<span class="ch">挑戰</span>' : (s.w === cw && cw > 1 && !unlockAll()) ? '<span class="ch" style="background:#e2493b">🆕 新開</span>' : '';
+  return `<button class="st subj-${S.subj} ${n >= L ? 'done' : ''}" data-st="${s.id}">${tag}${(D.fail[s.id] || 0) >= 1 && n < L ? '<span class="ch" style="background:#2fa84f;left:8px;right:auto">有範例</span>' : ''}<div class="em">${S.em}</div><div class="nm">${S.name}</div><div class="sk">${n >= L ? '🏅 全部過關！可以再練' : `第 ${n + 1} 關：${LEVELS[s.id] ? LEVELS[s.id][n] : ''}`}</div><div class="lvbar">${Array.from({ length: L }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>${st ? `<div class="sk" style="min-height:0">答對率 ${Math.round(st.r / Math.max(1, st.t) * 100)}%</div>` : ''}</button>`;
+}
 function map() {
   stopQ(); live({ scr: 'map', st: null, qid: null, inp: null, mode: null, stuck: false });
-  const cw = curWeek(), total = PLAN.stations.reduce((s, x) => s + levelsOf(x.id), 0), got = PLAN.stations.reduce((s, x) => s + Math.min(levelsOf(x.id), D.stars[x.id] || 0), 0);
-  const ts = todayStars();
+  const cw = curWeek(), open = openStations(), later = PLAN.stations.filter(s => !open.includes(s));
+  const total = PLAN.stations.reduce((s, x) => s + levelsOf(x.id), 0), got = PLAN.stations.reduce((s, x) => s + Math.min(levelsOf(x.id), D.stars[x.id] || 0), 0);
+  const ts = todayStars(), wk = WEEKS[cw - 1] || WEEKS[0];
   let html = `<div class="top"><div class="title"><span style="font-size:36px">🏝️</span>${SEAT} 號的闖關島</div>
     <span class="pill">⭐ ${got}/${total}</span><span class="pill">🪙 ${D.coins}</span><button class="btn sm ${arcadeOpen() ? 'gold' : ''}" id="arcb">🎡 遊樂場 🎟️ ${D.tickets || 0}</button>
     <button class="btn sm" id="stk">🎒 貼紙 ${uniq(D.stickers).length}/${STICKERS.length}</button>
     <button class="btn sm" id="rep">📋 今天成績單</button></div>
-    <div class="goal card"><div><b>今天的目標：過 ${TODAY_GOAL} 關（拿 ${TODAY_GOAL} 顆星星）</b>，就能打開寶箱！</div>
+    ${TEST ? testBar() : ''}
+    <div class="goal card"><div><b>今天的目標：過 ${TODAY_GOAL} 關（拿 ${TODAY_GOAL} 顆星星）</b>，就能打開寶箱！數學、國語都可以。</div>
     <div class="goalrow">${Array.from({ length: TODAY_GOAL }, (_, i) => `<span class="gs ${i < ts ? 'on' : ''}">⭐</span>`).join('')}<span class="chest ${D.today.chest ? 'open' : ''}">${D.today.chest ? '🎁 打開了！' : '🧰'}</span></div></div>
-    <div class="weeks">`;
-  for (const wk of WEEKS) {
-    const sts = wk.n === 6 ? [] : PLAN.stations.filter(s => s.w === wk.n);
-    const locked = wk.n > cw && !unlockAll();
-    html += `<div class="island ${wk.n === cw ? 'now' : ''} ${locked ? 'locked' : ''}"><div class="ih"><b>第 ${wk.n} 週</b><span class="tag">${wk.date}（一）</span><span class="tag">${wk.theme}</span>${wk.n === cw ? '<span class="tag now">⭐ 今天的任務</span>' : ''}</div>`;
-    if (locked) html += `<div class="lockmsg">🔒 ${wk.date} 才會打開喔！</div>`;
-    html += `<div class="stations">`;
-    for (const s of sts) {
-      const S = STATIONS[s.id], L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0), st = D.stats[s.id];
-      html += `<button class="st subj-${S.subj} ${n >= L ? 'done' : ''}" data-st="${s.id}" ${locked ? 'disabled' : ''}>${s.ch ? '<span class="ch">挑戰</span>' : ''}${(D.fail[s.id] || 0) >= 1 && n < L ? '<span class="ch" style="background:#2fa84f;left:8px;right:auto">有範例</span>' : ''}<div class="em">${S.em}</div><div class="nm">${S.name}</div><div class="sk">${n >= L ? '🏅 全部過關！可以再練' : `第 ${n + 1} 關：${LEVELS[s.id] ? LEVELS[s.id][n] : ''}`}</div><div class="lvbar">${Array.from({ length: L }, (_, i) => `<i class="${i < n ? 'on' : i === n ? 'cur' : ''}"></i>`).join('')}</div>${st ? `<div class="sk" style="min-height:0">答對率 ${Math.round(st.r / Math.max(1, st.t) * 100)}%</div>` : ''}</button>`;
-    }
-    const bu = bossUnlocked(wk.n) && !locked, won = D.boss[wk.n];
-    html += `<button class="st boss ${won ? 'won' : ''}" data-boss="${wk.n}" ${bu ? '' : 'disabled'} style="${bu ? '' : 'opacity:.55'}"><div class="em">${wk.n === 6 ? PLAN.boss.em + '👑' : PLAN.boss.em}</div><div class="nm">${wk.n === 6 ? '大頭目 ' + PLAN.boss.name : '本週頭目'}</div><div class="sk">${bu ? (wk.n === 6 ? '全部的關卡混在一起！' : '本週的題目混在一起') : '先在本週拿到 1 顆星'}</div><div class="stars">${won ? '🏆 打敗了！' : ''}</div></button>`;
-    html += `</div></div>`;
+    <div class="wkline">📅 第 ${cw} 週（${wk.date}）：${wk.theme}</div>`;
+  for (const [sj, lab] of [['ma', '🔢 數學島'], ['zh', '📖 國語島']]) {
+    const list = open.filter(s => STATIONS[s.id].subj === sj);
+    html += `<div class="island now"><div class="ih"><b>${lab}</b><span class="tag">${list.length} 個島</span></div><div class="stations">${list.map(stCard).join('')}</div></div>`;
   }
-  html += `</div><div style="text-align:center;margin-top:24px"><button class="btn sm" id="tbtn">⚙️ 設定（老師）</button></div>`;
+  const bu = bossUnlocked(), won = D.boss[cw], big = cw >= 6;
+  html += `<div class="island"><div class="ih"><b>👑 頭目</b></div><div class="stations"><button class="st boss ${won ? 'won' : ''}" data-boss="${cw}" ${bu ? '' : 'disabled'} style="${bu ? '' : 'opacity:.55'}"><div class="em">${big ? PLAN.boss.em + '👑' : PLAN.boss.em}</div><div class="nm">${big ? '大頭目 ' : ''}${PLAN.boss.name}</div><div class="sk">${bu ? '開放的島，題目混在一起！' : '先在任何一個島過 1 關'}</div><div class="stars">${won ? '🏆 這週打敗了！' : ''}</div></button></div></div>`;
+  if (later.length) html += `<div class="later">🔒 之後會開的島：${later.map(s => `<span class="tag">第 ${s.w} 週・${STATIONS[s.id].em} ${STATIONS[s.id].name}</span>`).join('')}</div>`;
+  html += `<div style="text-align:center;margin-top:24px"><button class="btn sm" id="tbtn">⚙️ 設定（老師）</button></div>`;
   render(html);
   app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { sTap(); startRound(b.dataset.st); });
   app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { sTap(); startBoss(+b.dataset.boss); });
   $('#arcb').onclick = () => { sTap(); arcade(); };
   $('#stk').onclick = stickerBook; $('#rep').onclick = () => todayReport(); $('#tbtn').onclick = localSettings;
+  if (TEST) bindTestBar();
+}
+// ---------- 🧪 測試模式（網址加 ?test=1）：紀錄另外存，不影響孩子 ----------
+function testBar() {
+  return `<div class="testbar"><b>🧪 測試模式</b>（紀錄另外存，不會影響孩子）
+    <select id="tst">${PLAN.stations.map(s => `<option value="${s.id}">${STATIONS[s.id].em} ${STATIONS[s.id].name}</option>`).join('')}</select>
+    <select id="tlv"></select><button class="btn sm ok" id="tgo">▶ 直接玩</button>
+    <button class="btn sm" id="ttk">🎟️ 遊戲券 +5</button><button class="btn sm" id="tcl">🧹 清除測試紀錄</button></div>`;
+}
+function bindTestBar() {
+  const fill = () => { const id = $('#tst').value; $('#tlv').innerHTML = (LEVELS[id] || ['第 1 關']).map((n, i) => `<option value="${i}">第 ${i + 1} 關・${n}</option>`).join(''); };
+  $('#tst').onchange = fill; fill();
+  $('#tgo').onclick = () => startRound($('#tst').value, false, +$('#tlv').value);
+  $('#ttk').onclick = () => { D.tickets = (D.tickets || 0) + 5; save(); map(); };
+  $('#tcl').onclick = () => { if (!confirm('清除這一號的測試紀錄？')) return; try { localStorage.removeItem(KEYS()); } catch (e) { } D = loadD(); map(); };
 }
 
 // ---------- 出題 ----------
@@ -2901,7 +3166,7 @@ function readQs(pis, onlyEv) {
   }
   return qs;
 }
-function startRound(stId, pushed) {
+function startRound(stId, pushed, forceLv) {
   let qs = [];
   if (stId === 'read') {
     const used = D.readUsed || [];
@@ -2910,19 +3175,18 @@ function startRound(stId, pushed) {
     const p2 = shuffle(pool).slice(0, 2); D.readUsed = (D.readUsed || []).concat(p2); save();
     qs = readQs(p2);
   } else {
-    const lv = curLv(stId);
+    const lv = forceLv != null ? forceLv : curLv(stId);
     for (let i = 0; i < roundSize(stId); i++) qs.push(makeQ(stId, lv));
     // 上一輪沒過：先看一題範例（不計分），再開始
     if ((D.fail[stId] || 0) >= 1 && (D.stars[stId] || 0) < levelsOf(stId)) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
     G = { mode: 'round', st: stId, lv, qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
     return showQ();
   }
-  G = { mode: 'round', st: stId, lv: curLv(stId), qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
+  G = { mode: 'round', st: stId, lv: forceLv != null ? forceLv : curLv(stId), qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
   showQ();
 }
 function startBoss(w, pushed) {
-  let ids = (w === 6 ? PLAN.stations : PLAN.stations.filter(s => s.w === w)).map(s => s.id);
-  if (!unlockAll()) ids = ids.filter(id => PLAN.stations.find(s => s.id === id).w <= curWeek());
+  let ids = openStations().map(s => s.id);
   if (!ids.length) ids = PLAN.stations.filter(s => s.w === 1).map(s => s.id);
   const n = w === 6 ? 10 : 6, qs = [];
   for (let i = 0; i < n; i++) { const id = ids[i % ids.length]; if (id === 'read') qs.push(readQs([ri(0, READ_BANK.length - 1)], true)[0]); else qs.push(makeQ(id, ri(0, Math.min(levelsOf(id) - 1, D.stars[id] || 0)))); }
