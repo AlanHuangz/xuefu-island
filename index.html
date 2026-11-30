@@ -175,12 +175,12 @@ h2{font-size:26px;margin:0 0 10px}
 table.rep{width:100%;border-collapse:collapse;font-size:18px;background:#fff;border-radius:12px;overflow:hidden}
 table.rep th,table.rep td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
 table.rep th{background:var(--soft)}
-.modal{position:fixed;inset:0;background:rgba(20,40,60,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,40,60,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .card{max-width:560px;width:100%;max-height:90vh;overflow:auto}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:60}
 select,input[type=text],input[type=password]{font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid var(--line)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:40;overflow:hidden}
 .confetti i{position:absolute;top:-30px;font-size:30px;animation:fall 1.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (max-width:600px){
@@ -202,7 +202,7 @@ select,input[type=text],input[type=password]{font:inherit;font-size:20px;padding
 .scwrap{position:relative;margin-top:8px}
 .scwrap canvas{width:100%;aspect-ratio:8/3;background:#fffef8;border:2px solid #e5dcc3;border-radius:14px;touch-action:none;display:block}
 .sccl{position:absolute;right:8px;top:8px}
-.freeze{position:fixed;inset:0;background:rgba(27,111,168,.94);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;z-index:80}
+.freeze{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,111,168,.94);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;z-index:80}
 .tmsg{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#fff;border:4px solid var(--gold);border-radius:22px;padding:14px 24px;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.2);text-align:center;max-width:92vw}
 
 /* ===== 老師版 ===== */
@@ -300,7 +300,7 @@ tr.weak td{background:#fff4f2}
 
 /* ===== 老師接手、紅筆（學生端） ===== */
 .inkcv{position:absolute;pointer-events:none;z-index:65}
-.ctlbar{position:fixed;inset:0;z-index:66;background:transparent}
+.ctlbar{position:fixed;top:0;right:0;bottom:0;left:0;z-index:66;background:transparent}
 .ctlmsg{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#e2493b;color:#fff;font-weight:900;font-size:20px;border-radius:999px;padding:8px 20px;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap}
 .tpress{outline:5px solid #e2493b !important;outline-offset:2px}
 
@@ -523,17 +523,17 @@ tr.weak td{background:#fff4f2}
 
 /* ===== 遊戲：剛好滿版，不用捲動 ===== */
 html.ingame, html.ingame body { overflow: hidden; height: 100%; overscroll-behavior: none; }
-.gfull { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #0b2233; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.gfull { position: fixed; top:0;right:0;bottom:0;left:0; z-index: 45; display: flex; flex-direction: column; background: #0b2233; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .ghud { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #13344d; color: #fff; flex: 0 0 auto; overflow: hidden; }
 .ghud .gnm { font-weight: 900; font-size: 20px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ghud .gp { background: #fff; color: #23323f; border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 18px; white-space: nowrap; }
 .ghud .gcb { background: #ffd166; }
 .gstage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; border-radius: 0; box-shadow: none; background: #000; -webkit-user-select: none; user-select: none; }
-.gcv { position: absolute; inset: 0; display: block; }
-.gintro { position: absolute; inset: 0; z-index: 3; background: rgba(10, 30, 50, .84); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
+.gcv { position: absolute; top:0;right:0;bottom:0;left:0; display: block; }
+.gintro { position: absolute; top:0;right:0;bottom:0;left:0; z-index: 3; background: rgba(10, 30, 50, .84); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
 .gidesc { font-size: 22px; max-width: 640px; line-height: 1.6; }
 /* 地鼠：九個洞剛好塞滿畫面 */
-.moles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2.5vmin; padding: 3vmin; background: linear-gradient(#9ed36a, #6fb34a); }
+.moles { position: absolute; top:0;right:0;bottom:0;left:0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2.5vmin; padding: 3vmin; background: linear-gradient(#9ed36a, #6fb34a); }
 .moles.fever { background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb, #ff9a9e); background-size: 300% 300%; animation: feverbg 1.2s linear infinite; }
 @keyframes feverbg { 0% { background-position: 0 0 } 100% { background-position: 100% 100% } }
 .moles .hole { aspect-ratio: auto; min-height: 0; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; touch-action: none; background: radial-gradient(ellipse at 50% 70%, #5b3a1e 0 55%, #7a5230 56% 100%); }
@@ -547,7 +547,7 @@ html.ingame, html.ingame body { overflow: hidden; height: 100%; overscroll-behav
 .mirapp .gfull { position: relative; height: 560px; }
 .ghud .btn { color: #23323f; flex: 0 0 auto; }
 /* ===== 大家來找碴 ===== */
-.spot { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 8px; padding: 8px; background: #fdf6e3; }
+.spot { position: absolute; top:0;right:0;bottom:0;left:0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 8px; padding: 8px; background: #fdf6e3; }
 @media (orientation: portrait) { .spot { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr auto; } }
 .spp { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: #fff; border-radius: 14px; padding: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
 .splab { font-weight: 900; font-size: 17px; text-align: center; color: #5f6f7c; }
@@ -560,6 +560,59 @@ html.ingame, html.ingame body { overflow: hidden; height: 100%; overscroll-behav
 .spfly { position: fixed; z-index: 47; transform: translate(-50%, -100%); font-size: 26px; font-weight: 900; color: #2fa84f; pointer-events: none; animation: spfly .8s forwards; -webkit-text-stroke: 1px #fff; }
 .spfly.bad { color: #6b4fc8; }
 @keyframes spfly { to { transform: translate(-50%, -220%); opacity: 0 } }
+
+/* ===== 動力系統：寶箱路、幸運題、衝刺時間、我的小島 ===== */
+.goal.road{display:block}
+.road .rtxt{font-size:19px;line-height:1.45}
+.road .rtxt .big{font-size:26px;color:#c0392b}
+.road .rtxt .muted{font-size:15px}
+.rbar{position:relative;height:18px;background:#e7eef3;border-radius:999px;margin:30px 22px 26px}
+.rbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#f5b700,#ff8a3d)}
+.rmark{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.rmark .rem{font-size:34px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.rmark .rn{font-size:14px;font-weight:900;color:var(--muted);margin-top:2px;position:absolute;top:100%}
+.rmark.open .rem{font-size:26px}
+.chestpop.road{display:flex;align-items:center;gap:12px;text-align:left;animation:popin .5s}
+.chestpop.road .cem{font-size:64px;line-height:1}
+.chestpop.road .cgot{font-size:26px;margin-top:4px}
+@keyframes popin{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.tag.lucky{display:inline-block;margin-bottom:6px;background:#fff1c9;color:#8a5a00;font-weight:900;animation:luckglow 1.6s infinite}
+@keyframes luckglow{0%,100%{box-shadow:0 0 0 0 rgba(245,183,0,.0)}50%{box-shadow:0 0 0 6px rgba(245,183,0,.35)}}
+.luckpop{display:block;margin-top:6px;font-size:22px;font-weight:900;color:#8a5a00;background:#fff1c9;border-radius:12px;padding:6px 12px;animation:popin .45s}
+.rush{display:inline-block;background:linear-gradient(90deg,#ff5a36,#ff9f1a);color:#fff;font-weight:900;border-radius:999px;padding:4px 12px;font-size:16px;animation:luckglow 1.2s infinite}
+/* 地圖上的存錢目標 */
+.wantline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;text-align:left;background:#fff;border-radius:16px;padding:10px 16px;margin-bottom:14px;box-shadow:0 3px 0 rgba(0,0,0,.08);border:3px solid #ffe08a}
+.wantline .wl1{font-weight:900;font-size:20px}
+.wantline .wl2{flex:1;min-width:220px}
+.wbar{display:inline-block;vertical-align:middle;width:140px;height:14px;background:#eee;border-radius:999px;overflow:hidden;margin:0 6px}
+.wbar i{display:block;height:100%;background:var(--gold)}
+.wantafter{margin-top:8px;font-size:19px}
+/* 小島畫面 */
+.isle{position:relative;width:100%;padding-top:58%;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#9fdcff 0%,#c9ecff 30%,#3fb2e0 30%,#1f8cc4 100%)}
+.isea{position:absolute;left:0;right:0;bottom:0;top:30%;background:repeating-linear-gradient(170deg,rgba(255,255,255,.0) 0 26px,rgba(255,255,255,.18) 26px 30px)}
+.iland{position:absolute;left:10%;right:10%;top:31%;bottom:13%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8fd16a 0%,#6cbf4b 55%,#e9d39a 72%,#f3e2b0 100%)}
+.isun{position:absolute;right:3%;top:2%;font-size:40px}
+.iit,.islot{position:absolute;transform:translate(-50%,-50%);font-size:42px;line-height:1;padding:4px;border-radius:14px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.iit.big{font-size:62px}
+.iit.z-sea{animation:bob 3s ease-in-out infinite}
+.iit.z-sky{animation:bob 4s ease-in-out infinite}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+.iit.sel{background:rgba(255,255,255,.75);box-shadow:0 0 0 4px var(--gold)}
+.islot{width:46px;height:46px;border:4px dashed #fff;background:rgba(255,255,255,.35);animation:luckglow 1.2s infinite}
+.ihint{margin-top:8px;font-size:18px;color:var(--muted)}
+.ibuy{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:4px solid var(--gold);animation:popin .3s}
+.ishop{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ishopi{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:8px 4px;border:3px solid transparent}
+.ishopi .ie{font-size:40px;line-height:1.1}
+.ishopi .in{font-weight:700;font-size:17px}
+.ishopi .ip{font-size:16px;color:var(--muted)}
+.ishopi.can{border-color:#9be3ad;background:#effbf2}
+.ishopi.can .ip{color:var(--ok2);font-weight:900}
+.ishopi.own{opacity:.55}
+.ishopi.want{border-color:var(--gold);background:#fff8dc}
+.ishopi .iw{position:absolute;top:-10px;right:-4px;background:var(--gold);color:#4a3500;font-size:13px;font-weight:900;border-radius:999px;padding:1px 7px}
+.ishopi.lock .ie{filter:grayscale(1);opacity:.6}
+@media (max-width:700px){.iit{font-size:30px}.iit.big{font-size:44px}.islot{width:34px;height:34px}}
 </style>
 </head>
 <body class="student">
@@ -2091,7 +2144,7 @@ function P(msg, key) {
   L.push({ m: msg, n: 1 }); if (L.length > 30) L.shift();
 }
 function procText() { return G && G.proc && G.proc.length ? G.proc.map(x => x.m + (x.n > 1 ? ` ×${x.n}` : '')).join('；') : undefined; }
-function snapAns() { const a = $('#ans'); if (!a) return undefined; const c = a.cloneNode(true); c.querySelectorAll('.pad').forEach(x => x.remove()); const h = c.innerHTML; return h.length > 40000 ? undefined : h; }
+function snapAns() { const a = $('#ans'); if (!a) return undefined; const c = a.cloneNode(true); c.querySelectorAll('.pad').forEach(x => x.remove()); const h = c.innerHTML; return h.length > 12000 ? undefined : h; }
 function stageMiss(tag) { G.smiss = (G.smiss || 0) + 1; (G.stags = G.stags || []).push(tag); sBad(); P('✘ ' + tag); G.combo = 0; live({ fb: 'step' }); }
 function fbSay(html, cls = '') { const f = $('#fb'); if (f) { f.className = 'fb ' + cls; f.innerHTML = html; } }
 function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -2769,13 +2822,21 @@ function startGame(id) {
   GM = { id, score: 0, t: 0, dur: g.dur, hearts: id === 'mole' || id === 'spot' ? null : 3, last: performance.now(), liveT: 0, started: false };
   const me = GM, impl = { mole: gameMole, run: gameRun, snake: gameSnake, jet: gameJet, plane: gamePlane, spot: gameSpot }[id](st, GM);
   me.cleanup = impl.cleanup; me.impl = impl;
-  $('#gquit').onclick = () => { if (!me.started || confirm('要離開嗎？這張券就用掉了喔。')) { stopGame(); arcade(); } };
-  $('#gstart').onclick = e => { e.stopPropagation(); me.started = true; me.last = performance.now(); $('#gintro').remove(); sTap(); };
-  const loop = now => {
+  $('#gquit').onclick = () => {
+    if (!me.started) { D.tickets = (D.tickets || 0) + 1; save(); toast('還沒開始，券退給你了'); stopGame(); return arcade(); }
+    if (confirm('要離開嗎？這張券就用掉了喔。')) { stopGame(); arcade(); }
+  };
+  const go = e => { if (e) e.stopPropagation(); if (me.started || me.dead) return; me.started = true; me.last = performance.now(); const gi = $('#gintro'); if (gi) gi.remove(); sTap(); };
+  $('#gstart').onclick = go; $('#gintro').onclick = go;
+  setTimeout(go, 8000);   // 8 秒沒按也自動開始
+  const loop = () => {
     if (GM !== me || me.dead) return;
-    let dt = Math.min(40, now - me.last); me.last = now;
-    if (freezeOn || ctlOn || !me.started) dt = 0;
-    me.t += dt; impl.tick(dt);
+    const now = performance.now();
+    let el = Math.max(0, Math.min(250, now - me.last)); me.last = now;
+    if (freezeOn || ctlOn || !me.started) el = 0;
+    // 畫面比較慢的平板：把經過的時間切成小段一段一段算，遊戲速度不會變慢
+    if (!el) impl.tick(0);
+    while (el > 0) { const dt = Math.min(33, el); el -= dt; me.t += dt; impl.tick(el > 0 ? dt : dt); if (me.dead) return; }
     const s = $('#gsc'); if (s) s.textContent = me.score + ' 分';
     const tm = $('#gtm'); if (tm) tm.textContent = '⏱ ' + Math.max(0, Math.ceil((me.dur - me.t) / 1000));
     const hp = $('#ghp'); if (hp) { if (me.hearts === null) hp.style.display = 'none'; else hp.textContent = '❤️'.repeat(Math.max(0, me.hearts)) + '🤍'.repeat(Math.max(0, 3 - me.hearts)); }
@@ -3288,7 +3349,8 @@ function gameSpot(st, M) {
 // 都被擋住時（沒有別的島可以去）就不擋。老師派的關卡、測試列的「直接玩」不受限制。
 // =========================================================
 const SAME_MAX = 2, REST_AFTER = 2, SUBJ_MAX = 3;
-function todayRounds() { const d = todayStr(); return D.log.filter(l => l.d === d && !String(l.st).startsWith('boss')).map(l => l.st); }
+let _trKey = '', _trVal = [];
+function todayRounds() { const d = todayStr(), key = d + ':' + D.log.length; if (key !== _trKey) { _trKey = key; _trVal = D.log.filter(l => l.d === d && !String(l.st).startsWith('boss')).map(l => l.st); } return _trVal; }
 function islandRest(id, list) {
   let p = -1;
   for (let i = list.length - 1; i >= SAME_MAX - 1; i--) { if (list.slice(i - SAME_MAX + 1, i + 1).every(x => x === id)) { p = i; break; } }
@@ -3318,6 +3380,190 @@ function recommend(exclude) {
 function blockMsg(bk) { return bk.k === 'rest' ? '這個島連玩兩輪了，換個島換換腦袋！' : bk.k === 'rev' ? '這個島今天已經複習過了！' : bk.txt.includes('國語') ? '數學已經連做 3 輪了，換國語島吧！' : '國語已經連做 3 輪了，換數學島吧！'; }
 
 // =========================================================
+// 🔋 動力系統（2026-11-30）：讓孩子玩到後面還有東西可以追
+// 1. 今天的寶箱路：看「今天答對幾題」一路開寶箱，越後面越大；開完 4 個以後每 10 題再一個小禮物
+//    （複習、沒過關的那一輪，答對的題目也都算）
+// 2. 🎁 幸運題：每輪有 1 題（衝刺時間 2 題），第一次就答對有驚喜
+// 3. 🔥 衝刺時間：老師版按下去 10 分鐘，金幣 ×2
+// 4. 🏝️ 我的小島：金幣終於有用了，買東西擺在自己的島上；可以選一樣「存錢目標」
+// 5. 全破的島複習時打破自己最快紀錄 +20 🪙
+// 畫面都放在 #app 裡面，老師的鏡像和接手操作都看得到、按得到。
+// =========================================================
+const ROAD = [
+  { n: 5, em: '🥉', name: '銅寶箱', coins: 20, tix: 1, stk: 1 },
+  { n: 12, em: '🥈', name: '銀寶箱', coins: 40, tix: 1, stk: 1 },
+  { n: 20, em: '🥇', name: '金寶箱', coins: 70, tix: 2, item: 'gold' },
+  { n: 30, em: '💎', name: '彩虹寶箱', coins: 120, tix: 3, item: 'rainbow' },
+];
+const ROAD_MORE = 10; // 開完彩虹寶箱以後，每再答對 10 題開一個小禮物
+function roadNext(ok, opened) {
+  if (opened < ROAD.length) return Object.assign({ k: opened }, ROAD[opened]);
+  const last = ROAD[ROAD.length - 1].n, extra = opened - ROAD.length + 1;
+  return { k: opened, n: last + extra * ROAD_MORE, em: '🎁', name: '小禮物', coins: 30, tix: 0, stk: 1 };
+}
+function todayOk() { todayStars(); return D.today.ok || 0; }
+function countOk() { todayStars(); D.today.ok = (D.today.ok || 0) + 1; }
+// 答對題數到了就開寶箱（一次可能開不只一個）；回傳要顯示的 HTML
+function roadOpen() {
+  todayStars(); D.today.road = D.today.road || 0;
+  let html = '';
+  while (true) {
+    const c = roadNext(D.today.ok || 0, D.today.road);
+    if ((D.today.ok || 0) < c.n) break;
+    D.today.road++;
+    const got = [];
+    D.coins += c.coins; got.push(`${c.coins} 🪙`);
+    if (c.tix) { D.tickets = (D.tickets || 0) + c.tix; got.push(`🎟️ ×${c.tix}`); }
+    if (c.stk) got.push(drawSticker());
+    if (c.item) { const it = isleGift(c.item); got.push(it ? `${it.em} ${it.name}（已經放到你的小島）` : '50 🪙'); if (!it) D.coins += 50; }
+    ev({ k: 'chest', name: c.name, ok: D.today.ok });
+    html += `<div class="chestpop road"><span class="cem">${c.em}</span><div><div>答對 ${c.n} 題，打開了<b>${c.name}</b>！</div><div class="cgot">${got.join('　')}</div></div></div>`;
+  }
+  if (html) { sStar(); confetti(); }
+  return html;
+}
+function roadCard() {
+  const ok = todayOk(), op = D.today.road || 0, nx = roadNext(ok, op);
+  const max = Math.max(ROAD[ROAD.length - 1].n, nx.n);
+  const marks = ROAD.map((c, k) => `<span class="rmark ${k < op ? 'open' : ''}" style="left:${c.n / max * 100}%"><span class="rem">${k < op ? '✅' : c.em}</span><span class="rn">${c.n}</span></span>`).join('')
+    + (op >= ROAD.length ? `<span class="rmark" style="left:100%"><span class="rem">🎁</span><span class="rn">${nx.n}</span></span>` : '');
+  return `<div class="goal card road"><div class="rtxt"><b>今天的寶箱路：已經答對 ${ok} 題</b>　再答對 <b class="big">${nx.n - ok}</b> 題就能打開 ${nx.em} ${nx.name}！<span class="muted">（每一輪答對的都算，越後面的寶箱越大）</span></div>
+    <div class="rbar"><i style="width:${Math.min(100, ok / max * 100)}%"></i>${marks}</div></div>`;
+}
+
+// ---------- 🔥 衝刺時間（老師版開，剩下幾毫秒跟著指令一起送）----------
+let RUSH_END = 0;
+function rushOn() { return RUSH_END > Date.now(); }
+function setRush(ms) {
+  const was = rushOn();
+  RUSH_END = ms > 0 ? Date.now() + ms : 0;
+  if (!was && rushOn()) { tone([523, 659, 784, 1047], .1, 'triangle', .12); toast('🔥 衝刺時間開始！答對的金幣 ×2'); }
+  updRush();
+}
+function updRush() {
+  const b = $('#rushb'); if (!b) return;
+  if (!rushOn()) { b.innerHTML = ''; return; }
+  const s = Math.ceil((RUSH_END - Date.now()) / 1000);
+  b.innerHTML = `<span class="rush">🔥 衝刺時間 金幣×2　${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</span>`;
+}
+setInterval(() => { if (RUSH_END) { if (!rushOn()) RUSH_END = 0; updRush(); } }, 1000);
+
+// ---------- 🎁 幸運題 ----------
+function markLucky(qs) {
+  const idx = qs.map((q, k) => q.extra || q.demo ? -1 : k).filter(k => k >= 0);
+  shuffle(idx).slice(0, rushOn() ? 2 : 1).forEach(k => { qs[k].lucky = true; });
+}
+function luckyGift() {
+  const r = Math.random();
+  if (r < .2) { D.tickets = (D.tickets || 0) + 1; return '🎟️ 遊戲券 +1'; }
+  if (r < .45) { const s = drawSticker(); return `貼紙 ${s}`; }
+  const c = pick([15, 20, 25, 30]); G.coins += c; return `+${c} 🪙`;
+}
+
+// ---------- 🏝️ 我的小島 ----------
+// z：放在哪裡（land 島上、sea 海裡、sky 天空）；big：大一點；p：價錢（0＝只有寶箱會開到）
+const ISLE_ITEMS = [
+  { id: 'tulip', em: '🌷', name: '鬱金香', p: 30, z: 'land' },
+  { id: 'mush', em: '🍄', name: '香菇', p: 30, z: 'land' },
+  { id: 'sunf', em: '🌻', name: '向日葵', p: 30, z: 'land' },
+  { id: 'cact', em: '🌵', name: '仙人掌', p: 40, z: 'land' },
+  { id: 'rock', em: '🪨', name: '大石頭', p: 40, z: 'land' },
+  { id: 'palm', em: '🌴', name: '椰子樹', p: 60, z: 'land', big: 1 },
+  { id: 'tree', em: '🌳', name: '大樹', p: 60, z: 'land', big: 1 },
+  { id: 'crab', em: '🦀', name: '螃蟹', p: 60, z: 'land' },
+  { id: 'turt', em: '🐢', name: '烏龜', p: 80, z: 'land' },
+  { id: 'chick', em: '🐔', name: '雞', p: 90, z: 'land' },
+  { id: 'rabbit', em: '🐇', name: '兔子', p: 90, z: 'land' },
+  { id: 'fish', em: '🐠', name: '熱帶魚', p: 90, z: 'sea' },
+  { id: 'duck', em: '🦆', name: '鴨子', p: 100, z: 'sea' },
+  { id: 'umb', em: '⛱️', name: '海灘陽傘', p: 120, z: 'land', big: 1 },
+  { id: 'cloud', em: '☁️', name: '白雲', p: 60, z: 'sky' },
+  { id: 'balloon', em: '🎈', name: '氣球', p: 80, z: 'sky' },
+  { id: 'parrot', em: '🦜', name: '鸚鵡', p: 150, z: 'sky' },
+  { id: 'tent', em: '🏕️', name: '帳篷', p: 180, z: 'land', big: 1 },
+  { id: 'cow', em: '🐄', name: '乳牛', p: 180, z: 'land', big: 1 },
+  { id: 'whale', em: '🐳', name: '鯨魚', p: 200, z: 'sea', big: 1 },
+  { id: 'canoe', em: '🛶', name: '獨木舟', p: 200, z: 'sea', big: 1 },
+  { id: 'fount', em: '⛲', name: '噴水池', p: 250, z: 'land', big: 1 },
+  { id: 'house', em: '🏠', name: '小木屋', p: 300, z: 'land', big: 1 },
+  { id: 'sail', em: '⛵', name: '帆船', p: 300, z: 'sea', big: 1 },
+  { id: 'kite', em: '🪁', name: '風箏', p: 150, z: 'sky' },
+  { id: 'merry', em: '🎠', name: '旋轉木馬', p: 400, z: 'land', big: 1 },
+  { id: 'wheel', em: '🎡', name: '摩天輪', p: 500, z: 'land', big: 1 },
+  { id: 'castle', em: '🏰', name: '城堡', p: 600, z: 'land', big: 1 },
+  { id: 'peacock', em: '🦚', name: '孔雀', p: 0, z: 'land', pool: 'gold' },
+  { id: 'deer', em: '🦌', name: '小鹿', p: 0, z: 'land', pool: 'gold' },
+  { id: 'swan', em: '🦢', name: '天鵝', p: 0, z: 'sea', pool: 'gold' },
+  { id: 'unicorn', em: '🦄', name: '獨角獸', p: 0, z: 'land', pool: 'rainbow', big: 1 },
+  { id: 'dragon', em: '🐉', name: '小龍', p: 0, z: 'sky', pool: 'rainbow', big: 1 },
+  { id: 'rainbow', em: '🌈', name: '彩虹', p: 0, z: 'sky', pool: 'rainbow', big: 1 },
+];
+const ITEM = Object.fromEntries(ISLE_ITEMS.map(x => [x.id, x]));
+// 每個格子的位置（%）：天空在上、島在中間、海在旁邊和下面
+const SLOTS = {
+  sky: [[8, 11], [22, 7], [38, 13], [62, 9], [78, 14], [92, 8]],
+  land: [[28, 41], [40, 40], [52, 40], [64, 41], [75, 44], [17, 52], [29, 53], [41, 52], [53, 53], [65, 52], [79, 55], [17, 65], [30, 66], [42, 65], [54, 66], [66, 65], [80, 66], [27, 77], [39, 78], [51, 78], [63, 77], [73, 75]],
+  sea: [[5, 45], [94, 40], [5, 70], [95, 68], [12, 91], [30, 93], [50, 93], [70, 93], [88, 91]],
+};
+function isleD() { D.isle = D.isle || { own: {}, want: null }; D.isle.own = D.isle.own || {}; return D.isle; }
+function freeSlot(z) { const used = new Set(Object.values(isleD().own)), free = SLOTS[z].map((_, i) => z + ':' + i).filter(k => !used.has(k)); return free.length ? pick(free) : null; }
+function isleAdd(id) { const it = ITEM[id], I = isleD(); if (I.own[id]) return false; const s = freeSlot(it.z) || (it.z + ':x' + Object.keys(I.own).length); I.own[id] = s; if (I.want === id) I.want = null; return true; }
+function isleGift(pool) { const I = isleD(), c = ISLE_ITEMS.filter(x => x.pool === pool && !I.own[x.id]); if (!c.length) return null; const it = pick(c); isleAdd(it.id); return it; }
+function wantItem() { const I = isleD(); if (I.want && ITEM[I.want] && !I.own[I.want]) return ITEM[I.want]; return ISLE_ITEMS.filter(x => x.p && !I.own[x.id]).sort((a, b) => a.p - b.p)[0] || null; }
+// 地圖上的「存錢目標」
+function wantLine() {
+  const w = wantItem(), n = Object.keys(isleD().own).length;
+  const tail = w ? (D.coins >= w.p ? `<b style="color:var(--ok2)">🪙 夠買 ${w.em} ${w.name} 了！</b>` : `存錢目標 ${w.em} ${w.name}：<span class="wbar"><i style="width:${Math.min(100, D.coins / w.p * 100)}%"></i></span> 還差 <b>${w.p - D.coins}</b> 🪙`) : '🏆 商店的東西都買齊了！';
+  return `<button class="wantline" id="isleb"><span class="wl1">🏝️ 我的小島（${n} 樣）</span><span class="wl2">${tail}</span><span class="btn sm gold">去看看 ➜</span></button>`;
+}
+function isleScene(selId) {
+  const I = isleD(), selZ = selId ? ITEM[selId].z : null, used = new Set(Object.values(I.own));
+  let h = '<div class="isle"><div class="isea"></div><div class="iland"></div><div class="isun">☀️</div>';
+  for (const id in I.own) {
+    const it = ITEM[id]; if (!it) continue;
+    const [z, k] = I.own[id].split(':'), p = SLOTS[z][+k];
+    if (!p) continue;
+    h += `<button class="iit ${it.big ? 'big' : ''} ${selId === id ? 'sel' : ''} z-${z}" data-it="${id}" style="left:${p[0]}%;top:${p[1]}%">${it.em}</button>`;
+  }
+  if (selZ) SLOTS[selZ].forEach((p, k) => { if (!used.has(selZ + ':' + k)) h += `<button class="islot" data-slot="${selZ}:${k}" style="left:${p[0]}%;top:${p[1]}%"></button>`; });
+  return h + '</div>';
+}
+let ISEL = null, IBUY = null;
+function myIsle() {
+  live({ scr: 'isle', st: null, qid: null, inp: null });
+  const I = isleD(), w = wantItem();
+  const shop = ISLE_ITEMS.filter(x => x.p).sort((a, b) => a.p - b.p);
+  const chestOnly = ISLE_ITEMS.filter(x => !x.p);
+  const buy = IBUY && ITEM[IBUY];
+  render(`<div class="top"><button class="btn sm" id="tomap">← 地圖</button><div class="title">🏝️ ${SEAT} 號的小島</div><span class="pill big">🪙 ${D.coins}</span></div>
+    <div class="card" style="padding:10px">${isleScene(ISEL)}
+      <div class="ihint">${ISEL ? `要把 ${ITEM[ISEL].em} 搬到哪裡？點一個<b>亮亮的圈圈</b>。<button class="btn sm" id="iselx">取消</button>` : '點島上的東西，可以把它搬家。'}</div></div>
+    ${buy ? `<div class="card ibuy"><span style="font-size:60px">${buy.em}</span><div style="flex:1"><div style="font-size:24px;font-weight:900">${buy.name}</div><div>${D.coins >= buy.p ? `要用 <b>${buy.p}</b> 🪙 買下來嗎？` : `要 ${buy.p} 🪙，你還差 <b>${buy.p - D.coins}</b> 🪙。`}</div></div>
+      ${D.coins >= buy.p ? '<button class="btn primary lg" id="ibuyok">🛒 買！</button>' : ''}<button class="btn lg ${D.coins >= buy.p ? '' : 'gold'}" id="iwant">${I.want === buy.id ? '⭐ 已經是存錢目標' : '⭐ 設成存錢目標'}</button><button class="btn lg" id="ibuyx">先不要</button></div>` : ''}
+    <div class="card"><div style="font-weight:900;margin-bottom:8px">🛒 小島商店　<span class="muted" style="font-weight:400;font-size:17px">答對題目、開寶箱都會拿到金幣。點一樣東西看看。</span></div>
+      <div class="ishop">${shop.map(x => { const own = I.own[x.id]; return `<button class="ishopi ${own ? 'own' : D.coins >= x.p ? 'can' : ''} ${w && w.id === x.id ? 'want' : ''}" data-buy="${x.id}" ${own ? 'disabled' : ''}><span class="ie">${x.em}</span><span class="in">${x.name}</span><span class="ip">${own ? '✅ 有了' : x.p + ' 🪙'}</span>${w && w.id === x.id && !own ? '<span class="iw">⭐ 目標</span>' : ''}</button>`; }).join('')}</div>
+      <div style="font-weight:900;margin:14px 0 8px">🔒 只有寶箱才開得到</div>
+      <div class="ishop">${chestOnly.map(x => `<div class="ishopi ${I.own[x.id] ? 'own' : 'lock'}"><span class="ie">${I.own[x.id] ? x.em : '❔'}</span><span class="in">${I.own[x.id] ? x.name : '？？？'}</span><span class="ip">${x.pool === 'gold' ? '🥇 金寶箱' : '💎 彩虹寶箱'}</span></div>`).join('')}</div></div>`);
+  $('#tomap').onclick = () => { ISEL = IBUY = null; map(); };
+  app.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { sTap(); ISEL = ISEL === b.dataset.it ? null : b.dataset.it; IBUY = null; myIsle(); });
+  app.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { if (!ISEL) return; isleD().own[ISEL] = b.dataset.slot; ISEL = null; save(); sTap(); myIsle(); });
+  app.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { sTap(); IBUY = b.dataset.buy; ISEL = null; myIsle(); });
+  if ($('#iselx')) $('#iselx').onclick = () => { ISEL = null; myIsle(); };
+  if ($('#ibuyx')) $('#ibuyx').onclick = () => { IBUY = null; myIsle(); };
+  if ($('#iwant')) $('#iwant').onclick = () => { isleD().want = IBUY; save(); toast('⭐ 存錢目標：' + ITEM[IBUY].em + ' ' + ITEM[IBUY].name); IBUY = null; myIsle(); };
+  if ($('#ibuyok')) $('#ibuyok').onclick = () => {
+    const it = ITEM[IBUY]; if (!it || D.coins < it.p || isleD().own[it.id]) return;
+    D.coins -= it.p; isleAdd(it.id); save(); ev({ k: 'buy', item: it.name, em: it.em, p: it.p, left: D.coins });
+    sStar(); confetti(); toast(`買到了 ${it.em} ${it.name}！已經放到島上`); IBUY = null; myIsle();
+  };
+}
+// 結算畫面上的一行：離存錢目標還差多少
+function wantAfter() {
+  const w = wantItem(); if (!w) return '';
+  return D.coins >= w.p ? `<div class="wantafter">🏝️ 你的金幣夠買 ${w.em} ${w.name} 了！<button class="btn sm gold" id="toisle">去買</button></div>` : `<div class="wantafter">🏝️ 離 ${w.em} ${w.name} 還差 <b>${w.p - D.coins}</b> 🪙</div>`;
+}
+
+// =========================================================
 // 學生版：各自闖關；畫面即時鏡像給老師版，老師可以接手操作、在畫面上寫字
 // =========================================================
 const app = $('#app');
@@ -3330,10 +3576,22 @@ function loadD() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEYS()) || 'null'); } catch (e) { }
   d = d || {};
   d.stars = d.stars || {}; d.stats = d.stats || {}; d.coins = d.coins || 0; d.stickers = d.stickers || []; d.log = d.log || []; d.boss = d.boss || {};
-  d.pending = d.pending || []; d.t = d.t || {}; d.local = d.local || { week: 'auto', ua: false }; d.seen = d.seen || {};
+  d.pending = slimPending((d.pending || []).map(slimEv)); d.t = d.t || {}; d.local = d.local || { week: 'auto', ua: false }; d.seen = d.seen || {};
   d.tickets = d.tickets || 0; d.best = d.best || {}; d.weekBonus = d.weekBonus || {};
-  d.fail = d.fail || {}; d.today = d.today && d.today.d === todayStr() ? d.today : { d: todayStr(), stars: 0, chest: false };
+  d.fail = d.fail || {}; d.today = d.today && d.today.d === todayStr() ? d.today : { d: todayStr(), stars: 0, chest: false, ok: 0, road: 0 };
+  d.isle = d.isle || { own: {}, want: null }; d.rec = d.rec || {};
   return d;
+}
+// 紀錄裡比較大的附件（當時畫面、題目圖）只留最近幾筆，避免平板存不下、網路塞車（作答結果本身都保留）
+function slimEv(e) {
+  if (e.snap && e.snap.length > 12000) delete e.snap;
+  if (e.q) { if (e.q.fig && e.q.fig.length > 6000) delete e.q.fig; if (JSON.stringify(e.q).length > 10000) delete e.q; }
+  return e;
+}
+function slimPending(list) {
+  let heavy = 0;
+  for (let i = list.length - 1; i >= 0; i--) { const e = list[i]; if (e.snap || e.q || e.sc || e.tr) { heavy++; if (heavy > 8) { delete e.snap; delete e.q; delete e.sc; delete e.tr; delete e.g; } } }
+  return list;
 }
 function save() { try { localStorage.setItem(KEYS(), JSON.stringify(D)); } catch (e) { } }
 // 老師版設定優先，其次這台平板的設定
@@ -3373,7 +3631,7 @@ function newPeer() {
 function hello() { lastSend = Date.now(); relay(peer, TID, { t: 'hello', seat: SEAT }); }
 function sendLive() {
   lastSend = Date.now(); liveDirty = false;
-  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, prog: { stars: D.stars, coins: D.coins, boss: D.boss, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
+  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, prog: { stars: D.stars, coins: D.coins, boss: D.boss, isle: D.isle, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
 }
 // 畫面鏡像：整個畫面的 HTML（題目圖另外傳一次，省流量）
 let domLast = '', domV = 0, domT = 0;
@@ -3394,18 +3652,18 @@ function qWire(q) { const o = {}; for (const k in q) if (typeof q[k] !== 'functi
 function ev(e) {
   e.id = SEAT + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
   e.time = Date.now(); e.day = todayStr();
-  D.pending.push(e); if (D.pending.length > 400) D.pending.splice(0, D.pending.length - 400);
+  D.pending.push(slimEv(e)); if (D.pending.length > 400) D.pending.splice(0, D.pending.length - 400); slimPending(D.pending);
   save(); flushEv();
 }
 let flushT = 0;
-function flushEv() { if (!linked()) return; flushT = Date.now(); D.pending.slice(0, 6).forEach(e => tx({ t: 'ev', v: e.id }, e)); }
+function flushEv() { if (!linked()) return; flushT = Date.now(); D.pending.slice(0, 3).forEach(e => tx({ t: 'ev', v: e.id }, e)); }
 setInterval(() => {
   if (!SEAT) return;
   const now = Date.now();
   if (!linked()) { if (now - lastSend > 3000) hello(); updNet(); return; }
-  if (now - domT > 300) sendDOM(now - domT > 8000);
+  if (now - domT > (LIVE.scr === 'game' ? 1500 : 400)) sendDOM(now - domT > 8000);
   if ((liveDirty && now - lastSend > 350) || now - lastSend > 4000) sendLive();
-  if (D.pending.length && now - flushT > 3000) flushEv();
+  if (D.pending.length && now - flushT > 4000) flushEv();
 }, 150);
 setInterval(() => dropLost(peer), 5000);
 
@@ -3416,11 +3674,14 @@ function applyCmd(c) {
   const t = D.t; let changed = false;
   if (c.arc !== undefined && t.arc !== c.arc) { t.arc = c.arc; changed = true; if (LIVE.scr === 'arcade') arcade(); }
   for (const k of ['wk', 'ua']) if (c[k] !== undefined && t[k] !== c[k]) { t[k] = c[k]; changed = true; }
-  if (Array.isArray(c.ack) && c.ack.length) { const s = new Set(c.ack); D.pending = D.pending.filter(e => !s.has(e.id)); changed = true; }
-  if (c.prog && c.prog.n > (D.log.length || 0) && !D.seen.restored) { Object.assign(D, { stars: c.prog.stars || {}, coins: c.prog.coins || 0, boss: c.prog.boss || {} }); D.seen.restored = 1; changed = true; toast('已從老師那邊取回進度'); if (LIVE.scr === 'map') map(); }
+  let acked = false;
+  if (Array.isArray(c.ack) && c.ack.length) { const s = new Set(c.ack); const n0 = D.pending.length; D.pending = D.pending.filter(e => !s.has(e.id)); acked = D.pending.length !== n0; }
+  if (acked && !changed) save();
+  if (c.prog && c.prog.n > (D.log.length || 0) && !D.seen.restored) { Object.assign(D, { stars: c.prog.stars || {}, coins: c.prog.coins || 0, boss: c.prog.boss || {}, isle: c.prog.isle || D.isle }); D.seen.restored = 1; changed = true; toast('已從老師那邊取回進度'); if (LIVE.scr === 'map') map(); }
   if (changed) save();
   setFreeze(!!c.fz); setLight(c.light || null); setCtl(!!c.ctl);
   if (c.cls) { CLS = c.cls; updCls(); }
+  if (c.rush !== undefined) setRush(c.rush);
   if (c.hq !== undefined && c.hq !== HQ) { HQ = c.hq; updHelp(); }
   if (c.msg && c.msg.id && D.seen.msg !== c.msg.id) { D.seen.msg = c.msg.id; save(); showTeacherMsg(c.msg.text); }
   if (c.hc && D.seen.hc !== c.hc) { D.seen.hc = c.hc; save(); live({ help: 0 }); updHelp(); }
@@ -3489,12 +3750,12 @@ new ResizeObserver(() => inkDraw()).observe(app);
 // ---------- 上方連線列 ----------
 function netBar() {
   if (!SEAT) return '';
-  return `<div class="netbar"><span class="seatbadge">${SEAT} 號</span>${TEST ? '<span class="seatbadge" style="background:#6b4fc8">🧪 測試</span>' : ''}<span id="netst" class="netst"></span><span id="lightb"></span><span id="clsb"></span><span style="flex:1"></span><button class="btn sm" id="helpb">🙋 我需要老師</button></div>`;
+  return `<div class="netbar"><span class="seatbadge">${SEAT} 號</span>${TEST ? '<span class="seatbadge" style="background:#6b4fc8">🧪 測試</span>' : ''}<span id="netst" class="netst"></span><span id="lightb"></span><span id="clsb"></span><span id="rushb"></span><span style="flex:1"></span><button class="btn sm" id="helpb">🙋 我需要老師</button></div>`;
 }
 function bindNet() {
   const h = $('#helpb');
   if (h) h.onclick = () => { if (ctlOn) return; live({ help: LIVE.help ? 0 : Date.now() }); updHelp(); if (LIVE.help) ev({ k: 'help', st: LIVE.st }); sendLive(); };
-  updNet(); updHelp(); updCls();
+  updNet(); updHelp(); updCls(); updRush();
 }
 function updHelp() {
   const h = $('#helpb'); if (!h) return; h.classList.toggle('gold', !!LIVE.help);
@@ -3524,7 +3785,7 @@ window.addEventListener('hashchange', () => { const s = hashSeat(); if (s && s !
 // ---------- 地圖 ----------
 function openStations() { const cw = curWeek(), ua = unlockAll(); return PLAN.stations.filter(s => ua || s.w <= cw); }
 function bossUnlocked() { return unlockAll() || openStations().some(s => (D.stars[s.id] || 0) >= 1); }
-function todayStars() { if (D.today.d !== todayStr()) D.today = { d: todayStr(), stars: 0, chest: false }; return D.today.stars; }
+function todayStars() { if (D.today.d !== todayStr()) D.today = { d: todayStr(), stars: 0, chest: false, ok: 0, road: 0 }; return D.today.stars; }
 function stCard(s, recId) {
   const S = STATIONS[s.id], L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0), st = D.stats[s.id], cw = curWeek(), bk = blocked(s.id);
   const tag = recId === s.id ? '<span class="ch" style="background:#f5b700;color:#4a3500">👉 推薦</span>' : s.ch ? '<span class="ch">挑戰</span>' : (s.w === cw && cw > 1 && !unlockAll()) ? '<span class="ch" style="background:#e2493b">🆕 新開</span>' : '';
@@ -3540,8 +3801,7 @@ function map() {
     <button class="btn sm" id="stk">🎒 貼紙 ${uniq(D.stickers).length}/${STICKERS.length}</button>
     <button class="btn sm" id="rep">📋 今天成績單</button></div>
     ${TEST ? testBar() : ''}
-    <div class="goal card"><div><b>今天的目標：過 ${TODAY_GOAL} 關（拿 ${TODAY_GOAL} 顆星星）</b>，就能打開寶箱！數學、國語都可以。</div>
-    <div class="goalrow">${Array.from({ length: TODAY_GOAL }, (_, i) => `<span class="gs ${i < ts ? 'on' : ''}">⭐</span>`).join('')}<span class="chest ${D.today.chest ? 'open' : ''}">${D.today.chest ? '🎁 打開了！' : '🧰'}</span></div></div>
+    ${roadCard()}${wantLine()}
     <div class="wkline">📅 第 ${cw} 週（${wk.date}）：${wk.theme}</div>`;
   const recS = recommend(), subjBk = open.map(s => blocked(s.id)).find(b => b && b.k === 'subj');
   if (recS) html += `<div class="recline">${subjBk ? `<b>${subjBk.txt.replace('🔄 ', '🔄 數學、國語輪流：')}</b>　` : ''}下一個推薦：<button class="btn sm gold" id="recgo">👉 ${STATIONS[recS.id].em} ${STATIONS[recS.id].name}</button><span class="muted" style="font-size:16px">　同一個島最多連玩 2 輪，數學、國語要輪流喔！</span></div>`;
@@ -3562,6 +3822,7 @@ function map() {
   if ($('#recgo')) $('#recgo').onclick = () => { sTap(); startRound(recS.id); };
   app.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { sTap(); startBoss(+b.dataset.boss); });
   $('#arcb').onclick = () => { sTap(); arcade(); };
+  $('#isleb').onclick = () => { sTap(); myIsle(); };
   $('#stk').onclick = stickerBook; $('#rep').onclick = () => todayReport(); $('#tbtn').onclick = localSettings;
   if (TEST) bindTestBar();
 }
@@ -3603,11 +3864,12 @@ function startRound(stId, pushed, forceLv) {
     let pool = READ_BANK.map((_, i) => i).filter(i => !used.includes(i));
     if (pool.length < 2) { pool = READ_BANK.map((_, i) => i); D.readUsed = []; }
     const p2 = shuffle(pool).slice(0, 2); D.readUsed = (D.readUsed || []).concat(p2); save();
-    qs = readQs(p2);
+    qs = readQs(p2); markLucky(qs);
   } else {
     const lv = forceLv != null ? forceLv : curLv(stId);
     for (let i = 0; i < roundSize(stId); i++) qs.push(makeQ(stId, lv));
     // 上一輪沒過：先看一題範例（不計分），再開始
+    markLucky(qs);
     if ((D.fail[stId] || 0) >= 1 && (D.stars[stId] || 0) < levelsOf(stId)) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
     G = { mode: 'round', st: stId, lv, qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
     return showQ();
@@ -3644,7 +3906,8 @@ function showQ() {
   }
   const auto = needAutoHint();
   const tagHTML = q.demo ? '<div class="tag" style="display:inline-block;margin-bottom:6px;background:#e3f7e8;color:#21803a">👀 先看一題範例（不計分）</div>'
-    : q.extra ? '<div class="tag" style="display:inline-block;margin-bottom:6px;background:#efe9ff;color:#6b4fc8">再練一題（不計分）</div>' : '';
+    : q.extra ? '<div class="tag" style="display:inline-block;margin-bottom:6px;background:#efe9ff;color:#6b4fc8">再練一題（不計分）</div>'
+    : q.lucky ? '<div class="tag lucky">🎁 幸運題：第一次就答對有驚喜！</div>' : '';
   render(`${head}${passage}<div class="qcard">${tagHTML}<div class="qtext">${q.text}</div>${q.fig ? `<div class="qfig">${q.fig}</div>` : ''}
     <div class="hintbox" id="hint" style="${auto && !q.demo ? '' : 'display:none'}"><b>💡 小提示：</b>${q.hint || ''}</div></div>
     <div class="ans" id="ans"></div><div class="fb" id="fb"></div><div id="exp"></div>`);
@@ -3699,10 +3962,13 @@ const busy = () => G.locked || freezeOn;
 function gainRight(q) {
   const first = G.attempt === 0 && !q.extra;
   if (first) G.first[G.i] = true;
-  let pts = q.extra ? 0 : (G.attempt === 0 ? 10 : 4), combo = '';
+  let pts = q.extra ? 0 : (G.attempt === 0 ? 10 : 4), combo = '', luck = '';
+  if (!q.extra && !q.demo) countOk();
   if (first) { G.combo++; if (G.combo >= 3) { pts += 5; combo = ` 🔥 連對 ${G.combo} 題 +5`; } } else if (!q.extra) G.combo = 0;
+  const x2 = pts && rushOn(); if (x2) { pts *= 2; combo = combo.replace('+5', '+10'); }
   G.coins += pts;
-  return (pts ? ` +${pts} 🪙` : '') + combo;
+  if (first && q.lucky) { luck = `<div class="luckpop">🎁 幸運驚喜：${luckyGift()}</div>`; tone([880, 1175, 1397], .09, 'triangle', .12); }
+  return (pts ? ` +${pts} 🪙${x2 ? '（🔥×2）' : ''}` : '') + combo + luck;
 }
 function bossHit() { if (G.mode !== 'boss') return; G.hp = Math.max(0, G.hp - 1); const i = app.querySelector('.hp i'); if (i) i.style.width = (G.hp / G.hpMax * 100) + '%'; const b = $('#bem'); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } }
 
@@ -4062,12 +4328,15 @@ function roundEnd() {
   let tix = '';
   if (pass && before < L && G.lv === before) {
     D.stars[G.st] = before + 1; gotStar = true; sticker = drawSticker(); todayStars(); D.today.stars++; tix += giveTickets(1, '過一關');
-    if (D.today.stars >= TODAY_GOAL && !D.today.chest) { D.today.chest = true; chest = drawSticker(); D.coins += 30; tix += giveTickets(1, '開寶箱'); }
     const cw = curWeek(), wst = PLAN.stations.filter(s => s.w === cw);
     if (wst.length && wst.every(s => (D.stars[s.id] || 0) >= levelsOf(s.id)) && !D.weekBonus[cw]) { D.weekBonus[cw] = 1; tix += giveTickets(3, '這週的關卡全部過完！'); }
   }
   D.fail[G.st] = pass ? 0 : (D.fail[G.st] || 0) + 1;
+  // 全破的島複習：打破自己最快的紀錄 +20
+  const secR = Math.round((Date.now() - G.t0) / 1000); let recMsg = '';
+  if (pass && before >= L && right === tot) { const r0 = D.rec[G.st]; if (!r0 || secR < r0) { D.rec[G.st] = secR; if (r0) { G.coins += 20; recMsg = `<div class="luckpop">⏱️ 打破自己的紀錄！${fmtS(r0)} → ${fmtS(secR)}　+20 🪙</div>`; } } }
   D.coins += G.coins;
+  const road = roadOpen();
   const st = D.stats[G.st] = D.stats[G.st] || { r: 0, t: 0 }; st.r += right; st.t += tot;
   const sec = Math.round((Date.now() - G.t0) / 1000);
   D.log.push({ d: todayStr(), st: G.st, r: right, t: tot, star: gotStar ? D.stars[G.st] : 0, sec, rev: before >= L || undefined });
@@ -4087,10 +4356,10 @@ function roundEnd() {
       : pass ? '<div style="font-size:22px">複習得很棒！</div>'
         : `<div style="font-size:22px">${right / tot >= .6 ? '差一點點！' : '這關要多練習一下，'}答對 ${passNeed(tot)} 題就過關。${other ? '' : '下一輪會先給你看一題範例 💪'}</div>`}
     ${tix}${tix && arcadeOpen() ? '<div class="muted">可以去 🎡 遊樂場玩一次小遊戲</div>' : ''}
-    ${chest ? `<div class="chestpop">🎁 今天的 ${TODAY_GOAL} 顆星星收集完成！寶箱裡有：<span style="font-size:60px">${chest}</span> 和 30 🪙</div>` : ''}
+    ${recMsg}${road}${road ? '' : `<div class="muted" style="margin-top:6px">寶箱路：今天答對 ${todayOk()} 題，再 ${roadNext(todayOk(), D.today.road || 0).n - todayOk()} 題開 ${roadNext(todayOk(), D.today.road || 0).em}</div>`}${wantAfter()}
     ${other ? `<div class="hintbox" style="text-align:left">${bk ? blockMsg(bk) + '先去' : '這一關有點難，先去'}<b>「${STATIONS[other.id].em} ${STATIONS[other.id].name}」</b>${bk ? '玩一輪吧！' : '拿星星，等一下再回來挑戰，或按 🙋 請老師來幫你。'}</div>` : ''}
     <div class="row" style="justify-content:center;margin-top:20px">${other ? `<button class="btn primary lg" id="go2">➜ 去${STATIONS[other.id].name}</button>${bk ? '' : '<button class="btn lg" id="again">🔁 再試一次</button>'}` : bk ? '' : `<button class="btn primary lg" id="again">${gotStar && n < L ? '➜ 下一關' : '🔁 再玩一輪'}</button>`}<button class="btn lg" id="tomap">🗺️ 回地圖</button>${(D.tickets || 0) > 0 && arcadeOpen() ? `<button class="btn lg gold" id="toarc">🎡 遊樂場（${D.tickets} 張券）</button>` : ''}</div></div>`);
-  if ($('#again')) $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map; if ($('#toarc')) $('#toarc').onclick = arcade;
+  if ($('#again')) $('#again').onclick = () => startRound(G.st); $('#tomap').onclick = map; if ($('#toarc')) $('#toarc').onclick = arcade; if ($('#toisle')) $('#toisle').onclick = myIsle;
   if (other) $('#go2').onclick = () => startRound(other.id);
 }
 function drawSticker() {
@@ -4104,6 +4373,7 @@ function bossEnd(win) {
   D.coins += G.coins; let sticker = null;
   let tix = '';
   if (win) { if (!D.boss[G.w]) sticker = drawSticker(); D.boss[G.w] = (D.boss[G.w] || 0) + 1; sStar(); confetti(); tix = giveTickets(2, '打敗頭目'); }
+  const road = roadOpen();
   const sec = Math.round((Date.now() - G.t0) / 1000);
   D.log.push({ d: todayStr(), st: 'boss' + G.w, r: right, t: tot, star: win ? 1 : 0, sec });
   save(); ev({ k: 'round', st: 'boss' + G.w, r: right, t: tot, win, sec, pushed: G.pushed });
@@ -4111,10 +4381,10 @@ function bossEnd(win) {
   render(`<div class="card result" style="margin-top:20px"><div class="bigstar">${win ? '🏆' : PLAN.boss.em}</div>
     <div class="score">${win ? `打敗${PLAN.boss.name}了！` : `${PLAN.boss.name}還沒倒下…`}</div>
     <div style="font-size:22px">第一次就答對 ${right} / ${tot}　🪙 +${G.coins}</div>
-    ${sticker ? `<div style="margin-top:10px">得到一張貼紙：</div><div class="sticker-pop">${sticker}</div>` : ''}${tix}
+    ${sticker ? `<div style="margin-top:10px">得到一張貼紙：</div><div class="sticker-pop">${sticker}</div>` : ''}${tix}${road}${wantAfter()}
     ${win ? '' : '<div style="font-size:22px;margin-top:8px">愛心用完了。回去關卡練習，再來挑戰！</div>'}
     <div class="row" style="justify-content:center;margin-top:20px"><button class="btn primary lg" id="again">🔁 再挑戰</button><button class="btn lg" id="tomap">🗺️ 回地圖</button></div></div>`);
-  $('#again').onclick = () => startBoss(G.w); $('#tomap').onclick = map;
+  $('#again').onclick = () => startBoss(G.w); $('#tomap').onclick = map; if ($('#toisle')) $('#toisle').onclick = myIsle;
 }
 function confetti() {
   const c = document.createElement('div'); c.className = 'confetti';
@@ -4129,6 +4399,7 @@ function stickerBook() {
   <p class="muted">每拿到一顆星星、打敗頭目、打開今天的寶箱，就能得到貼紙。聽說有一種很稀有的「小鹿」貼紙喔！</p></div>`);
   $('#tomap').onclick = map;
 }
+function fmtS(s) { return s >= 60 ? `${Math.floor(s / 60)} 分 ${s % 60} 秒` : `${s} 秒`; }
 function stationLabel(id) { if (id.startsWith('boss')) return `👑 第 ${id.slice(4)} 週頭目`; const S = STATIONS[id]; return S ? `${S.em} ${S.name}` : id; }
 function todayReport() {
   live({ scr: 'map' });
