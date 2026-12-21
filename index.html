@@ -226,6 +226,37 @@ body.teacher #app{max-width:none;padding:10px 14px 40px}
 .lb{font-size:20px;border-radius:10px;padding:2px 5px;opacity:.45}
 .lb.on{opacity:1;background:var(--soft);outline:2px solid var(--line)}
 .tstat{font-size:14.5px;min-height:42px;line-height:1.5}
+.tlearn{display:flex;gap:5px;flex-wrap:wrap;padding:5px 7px;background:#f4f8fb;border:1px solid #dbe6f0;border-radius:10px;font-size:12.5px}
+.lp{background:#fff;border:1px solid #d5e2ee;border-radius:999px;padding:1px 8px;color:#2c3e50;white-space:nowrap}
+.lp.ok{background:#e7f8ec;border-color:#96d9a8;color:#1b6a32}
+.lp.mid{background:#fff8e1;border-color:#f0cf70;color:#8a5a00}
+.lp.ng{background:#ffecea;border-color:#f1a7a0;color:#a82419}
+.ov-class-bar{display:flex;gap:12px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);font-size:15.5px}
+.ov-class-bar b{font-size:21px;margin:0 3px}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;align-items:start}
+.ov-card{padding:14px !important;display:flex;flex-direction:column;gap:10px}
+.ov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ov-now{background:#f5f9fc;border-radius:10px;padding:6px 10px;font-size:13.5px;border:1px solid #e1ebf3}
+.ov-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ov-kpi{background:#f4f8fb;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.ov-kpi small{font-size:12px;color:var(--muted);font-weight:700}
+.ov-kpi b{font-size:22px;line-height:1.15}
+.ov-kpi b.mid{color:#b87400}
+.ov-kpi span{font-size:12px;color:#4a5d70}
+.ov-pbar{height:7px;background:#dfe7ef;border-radius:999px;overflow:hidden;margin-top:3px}
+.ov-pbar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.ov-sec{display:flex;flex-direction:column;gap:5px}
+.ov-sttl{font-weight:900;font-size:14px;color:#273b4f;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov-st{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:9px;background:#fff4f2;border:1px solid #f4cbc5;font-size:13.5px}
+.ov-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ov-good-tag{background:#e7f8ec;color:#1f6b33;border:1px solid #a8dfb8;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700}
+.ov-dq{display:flex;flex-direction:column;gap:4px}
+.ov-dqi{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 8px;border-radius:8px;background:#f7f9fb;border:1px solid #e2eaf0}
+.ov-dqi.done{background:#fff8e1;border-color:#ebd078}
+.ov-dqi.got{background:#e9f9ee;border-color:#a2ddb3;color:#1f6b33}
+.ov-det summary{cursor:pointer;font-weight:900;font-size:14px;color:var(--sea2);padding:4px 0}
+table.rep.ov-tbl{font-size:13.5px;margin-top:6px}
+table.rep.ov-tbl th,table.rep.ov-tbl td{padding:5px 6px}
 .tstat .bad,.bad{color:var(--bad)}.good{color:var(--ok)}
 .mdots{display:flex;gap:3px;margin-top:2px}
 .md{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:#fff;margin-right:2px;vertical-align:middle}
@@ -933,6 +964,9 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .w-title b{display:block;font-size:46px;font-weight:900;color:#fff4d6;letter-spacing:4px;text-shadow:0 0 18px rgba(255,180,60,.75),0 4px 10px #000;font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif}
 @keyframes wTitle{0%{opacity:0;transform:translate(-50%,-40%) scale(1.25);filter:blur(6px)}15%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
 @media (max-width:900px){.tut-card:not(.modal){bottom:150px;width:calc(100% - 28px);min-width:0}.tut-owl img{width:70px;height:70px}}
+.g-pick{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--r-muted)}
+.g-pick button{font:inherit;font-size:16px;font-weight:900;padding:6px 16px;border-radius:999px;border:2px solid #5e4b3c;background:#231b2e;color:#e8dfc8;cursor:pointer}
+.g-pick button.on{border-color:#ffd24c;background:linear-gradient(180deg,#6b4a12,#3d2a0c);color:#ffe699;box-shadow:0 0 12px rgba(255,210,76,.4)}
 </style>
 </head>
 <body class="student">
@@ -3913,8 +3947,12 @@ function gearArtSVG(it, size = 54) {
 // =========================================================
 // 🛡️ 暗黑英雄立繪 SVG（支援全部武器、太古神武雙符文光環、重肩甲）
 // =========================================================
-function heroPortraitSVG(clsId, eq, size = 160) {
-  if (typeof artOk === 'function' && artOk('hero_' + clsId)) return artImgTag('hero_' + clsId, size, 'hero-pt');
+function heroPortraitSVG(clsId, eq, size = 160, g) {
+  if (typeof heroArtRaw === 'function' && typeof artImgTag === 'function') {
+    const want = heroArtRaw(clsId, g), base = 'hero_' + (CLASSES[clsId] ? clsId : 'barb');
+    if (typeof ART_NAMES !== 'undefined' && ART_NAMES.includes(want)) return artImgTag(want, size, 'hero-pt', want !== base ? base : '');
+  }
+  if (typeof artOk === 'function' && artOk(heroArt(clsId, g))) return artImgTag(heroArt(clsId, g), size, 'hero-pt');
   const C = CLASSES[clsId] || CLASSES.barb;
   eq = eq || {};
   const wpn = eq.weapon, shd = eq.shield, hlm = eq.helm, arm = eq.armor;
@@ -4053,6 +4091,7 @@ function monsterSVG(id, size = 110) {
 // =========================================================
 const ART_NAMES = [
   'hero_barb', 'hero_archer', 'hero_mage', 'hero_paladin',
+  'hero_barb_f', 'hero_archer_f', 'hero_mage_f', 'hero_paladin_f',
   'mon_slime', 'mon_goblin', 'mon_crab', 'mon_imp', 'mon_golem', 'mon_sprout', 'mon_skelly', 'mon_wolf', 'mon_octo', 'mon_knight', 'mon_hydra', 'mon_diablo',
   'bld_workshop', 'bld_academy', 'bld_tower',
   'prop_tree', 'prop_rock', 'prop_cactus', 'prop_brazier', 'prop_campfire', 'prop_portal', 'prop_altar', 'prop_shrine',
@@ -4076,6 +4115,16 @@ const ART_FACE = { mon_wolf: -1 };
   });
 })();
 function artOk(n) { return !!ART[n]; }
+// 英雄圖：女生版（_f）有圖就用，沒有就先用男生版
+function heroGender() { return (typeof D !== 'undefined' && D && D.rpg && D.rpg.gender) || 'm'; }
+function heroArtRaw(cls, g) {
+  const base = 'hero_' + (CLASSES[cls] ? cls : 'barb');
+  return (g || heroGender()) === 'f' ? base + '_f' : base;
+}
+function heroArt(cls, g) {
+  const base = 'hero_' + (CLASSES[cls] ? cls : 'barb');
+  return (g || heroGender()) === 'f' && ART[base + '_f'] ? base + '_f' : base;
+}
 const CAN_FILTER = (() => { try { const c = document.createElement('canvas').getContext('2d'); return 'filter' in c; } catch (e) { return false; } })();
 
 // 腳底在 (x, y)，高度 h；opt：dir（1/-1 想朝哪邊）、alpha、flash、gray、rot、sx、sy
@@ -4117,9 +4166,10 @@ function drawGlow(ctx, x, y, r, col, a = 0.45) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
-// HTML 立繪（職業選擇、圖鑑、戰鬥畫面用）
-function artImgTag(name, size, cls = '') {
-  return `<img class="art-pt ${cls}" src="${ART_BASE}${name}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain">`;
+// HTML 立繪（職業選擇、圖鑑、戰鬥畫面用；若目標圖載入失敗自動退回備援圖）
+function artImgTag(name, size, cls = '', fb = '') {
+  const fbAttr = fb ? ` onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${ART_BASE}${fb}.webp';}"` : '';
+  return `<img class="art-pt ${cls}" src="${ART_BASE}${name}.webp" alt="" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain"${fbAttr}>`;
 }
 
 // 推薦聖殿每 8 秒才重新算一次（原本每一幀都抽，箭頭會跳來跳去）
@@ -4534,6 +4584,7 @@ function rpgD() {
   }
   const R = D.rpg;
   R.act = R.act || 1;
+  R.gender = R.gender || 'm';
   if (R.stam == null) R.stam = STAM_START;
   if (R.trials == null) R.trials = Array.isArray(D.log) ? D.log.length : 0;
   R.sk = R.sk || {};
@@ -4942,33 +4993,37 @@ function unequipSlot(slotKey) {
 // =========================================================
 function openClassSelect(firstTime) {
   stopWorld(); setRpgLock(true);
-  live({ scr: 'rpg', st: null, qid: null, inp: null });
+  live({ scr: 'rpg', rtab: 'class', st: null, qid: null, inp: null });
   const R = rpgD();
+  const isF = R.gender === 'f', gTxt = isF ? '👧 女生版' : '👦 男生版';
   render(`<div class="rpg-wrap">
     <div class="rpg-top">
       ${firstTime ? '' : '<button class="btn sm rpg" id="backw">← 回冒險世界</button>'}
-      <div class="title">🔥 暗黑學扶島・選擇你的英雄職業（${SEAT} 號）</div>
-      <span class="rpg-muted">不同職業會拿到專屬武器與獨特大招，隨時可以免費轉職！</span>
+      <div class="title">🔥 暗黑學扶島・選擇英雄與性別（${SEAT} 號）</div>
+      <div class="g-pick"><span>我的角色是：</span>
+        <button class="${!isF ? 'on' : ''}" data-g="m">👦 男生</button>
+        <button class="${isF ? 'on' : ''}" data-g="f">👧 女生</button></div>
     </div>
     <div class="cls-grid">${CLASS_LIST.map(cid => {
       const C = CLASSES[cid], previewEq = makeStarterGear(cid), cur = R.cls === cid;
       return `<button class="cls-card ${cur ? 'on' : ''}" data-pick-cls="${cid}">
         <div>
           <div style="font-size:24px;font-weight:900;color:${C.color}">${C.em} ${C.name}</div>
-          <div class="rpg-muted" style="font-size:13px">${C.title}</div>
+          <div class="rpg-muted" style="font-size:13px">${C.title}・${gTxt}</div>
         </div>
-        ${heroPortraitSVG(cid, cur ? R.eq : previewEq, 150)}
+        ${heroPortraitSVG(cid, cur ? R.eq : previewEq, 150, R.gender || 'm')}
         <div style="text-align:left;width:100%;font-size:13.5px;line-height:1.45;background:rgba(0,0,0,.35);padding:8px;border-radius:10px">
           <div>🗡️ 專屬武器：<b style="color:#ffd24c">${C.weaponType}</b></div>
           <div>🛡️ 專屬副手：<b style="color:#9ad1ff">${C.offType}</b></div>
           <div>✨ 必殺大招：<b style="color:#ffbe6b">${C.skillName}</b></div>
           <div class="rpg-muted" style="font-size:12.5px;margin-top:3px">${C.desc}</div>
         </div>
-        <div class="btn sm rpg ${cur ? 'gold2' : 'fire'}" style="width:100%;margin-top:6px">${cur ? '✅ 目前職業（進入世界）' : `選擇 ${C.name} 出發！`}</div>
+        <div class="btn sm rpg ${cur ? 'gold2' : 'fire'}" style="width:100%;margin-top:6px">${cur ? `✅ 目前職業（${gTxt}・進入世界）` : `選擇 ${gTxt} ${C.name}！`}</div>
       </button>`;
     }).join('')}</div>
   </div>`);
   if ($('#backw')) $('#backw').onclick = () => openWorld(LAST_ZONE);
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { sTap(); R.gender = b.dataset.g; save(); live({ gender: R.gender }); openClassSelect(firstTime); });
   app.querySelectorAll('[data-pick-cls]').forEach(b => b.onclick = () => {
     const cid = b.dataset.pickCls;
     const changed = R.cls && R.cls !== cid;
@@ -5000,7 +5055,7 @@ function openRPG(tab) {
   stopWorld(); setRpgLock(true);
   if (tab) RPG_TAB = tab;
   if (RPG_TAB === 'class') return openClassSelect(false);
-  live({ scr: RPG_TAB === 'dex' ? 'dex' : 'rpg', st: null, qid: null, inp: null });
+  live({ scr: RPG_TAB === 'dex' ? 'dex' : 'rpg', rtab: RPG_TAB, st: null, qid: null, inp: null });
   const R = rpgD(), ts = totalStats(), C = heroClass();
   let body = '';
 
@@ -5037,8 +5092,9 @@ function openRPG(tab) {
 
     body = `<div class="diablo-inv">
       <div class="d-doll-panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
           <b style="color:${C.color};font-size:17px">${C.em} Lv.${R.lv} ${C.name}</b>
+          <button class="btn sm rpg" id="togGen" title="按一下切換男生／女生外觀" style="padding:2px 8px;font-size:12.5px">${R.gender === 'f' ? '👧 女生' : '👦 男生'} ⇄</button>
           <span style="font-size:14px;color:#ffd24c;font-weight:900">戰力 ${ts.power}</span>
         </div>
         <div class="d-doll-stage">
@@ -5151,7 +5207,7 @@ function openRPG(tab) {
     <div class="rpg-tabs">
       <button class="${RPG_TAB === 'bag' ? 'on' : ''}" data-rtab="bag">🎒 暗黑背包</button>
       <button class="${RPG_TAB === 'skills' ? 'on' : ''}" data-rtab="skills">🔥 技能樹${spFreeTab ? `<span class="sp-badge">+${spFreeTab}</span>` : ''}</button>
-      <button data-rtab="class">🎭 切換職業</button>
+      <button data-rtab="class">🎭 職業／男女</button>
       <button class="${RPG_TAB === 'dex' ? 'on' : ''}" data-rtab="dex">📖 怪獸圖鑑</button>
       <button class="${RPG_TAB === 'quests' ? 'on' : ''}" data-rtab="quests">📜 任務與目標${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? '<span class="sp-badge">!</span>' : ''}</button>
     </div>
@@ -5159,6 +5215,7 @@ function openRPG(tab) {
   </div>`);
 
   $('#toworld').onclick = () => { RPG_SEL = null; openWorld(LAST_ZONE); };
+  if ($('#togGen')) $('#togGen').onclick = () => { sTap(); R.gender = R.gender === 'f' ? 'm' : 'f'; save(); live({ gender: R.gender }); toast(R.gender === 'f' ? '👧 已換成女生版角色！' : '👦 已換成男生版角色！'); openRPG('bag'); };
   app.querySelectorAll('[data-rtab]').forEach(b => b.onclick = () => { sTap(); openRPG(b.dataset.rtab); });
   if ($('#skReset')) $('#skReset').onclick = () => { resetSkills(); openRPG('skills'); };
   app.querySelectorAll('[data-sk-up]').forEach(b => b.onclick = () => { if (upgradeSkill(b.dataset.skUp)) openRPG('skills'); });
@@ -5465,7 +5522,7 @@ function partyPacket() {
   const R = rpgD();
   return {
     seat: SEAT, zone: W.zone.id, x: Math.round(W.p.x), y: Math.round(W.p.y), dir: W.p.dir,
-    cls: R.cls || 'barb', lv: R.lv, dead: !!R.dead, slash: W.p.slashT > 0 ? 1 : 0,
+    cls: R.cls || 'barb', g: R.gender || 'm', lv: R.lv, dead: !!R.dead, slash: W.p.slashT > 0 ? 1 : 0,
     wRar: R.eq.weapon ? R.eq.weapon.rar : 'common', wSt: R.eq.weapon ? R.eq.weapon.style : 'sword', wEl: R.eq.weapon ? R.eq.weapon.elem : null,
     aRar: R.eq.armor ? R.eq.armor.rar : 'common', hSt: R.eq.helm ? R.eq.helm.style : null, hRar: R.eq.helm ? R.eq.helm.rar : 'common',
     sSt: R.eq.shield ? R.eq.shield.style : null, sRar: R.eq.shield ? R.eq.shield.rar : 'common',
@@ -5603,11 +5660,11 @@ function openWorld(zoneId) {
   const actObj = ACTS[VIEW_ACT - 1];
   const spFree = freeSkillPoints();
 
-  live({ scr: 'world', zone: z.name, st: null, qid: null, inp: null, mode: null, stuck: false });
+  live({ scr: 'world', zone: z.name, zoneId: z.id, safe: !!z.safe, rtab: null, st: null, qid: null, inp: null, mode: null, stuck: false });
 
   render(`<div class="world-shell">
     <div class="w-top">
-      <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${C.name} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
+      <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${C.name}${R.gender === 'f' ? '👧' : '👦'} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
       <span class="w-cycle-pill">📜 試煉 ${cyc.fullSt}/${cyc.stations}・印記 ${R.trials || 0}</span>
       <span class="w-cycle-pill" id="wStam" style="color:${(R.stam || 0) <= 2 ? '#ff7b7b' : '#7fd6ff'}" title="在聖殿答對題目補體力；荒野打倒 1 隻魔物用 1 點">⚡ 體力 ${R.stam || 0}</span>
       <span class="w-cycle-pill" style="color:#ffd24c">🪙 ${D.coins}</span>
@@ -5616,7 +5673,7 @@ function openWorld(zoneId) {
         ${!z.safe ? '<button class="btn sm rpg" id="wTP" title="暗黑回城卷軸（快速鍵 T）">📜 回城</button>' : ''}
         <button class="btn sm rpg gold2" id="wBag">🎒 背包</button>
         <button class="btn sm rpg ${spFree ? 'fire' : ''}" id="wSk" title="暗黑三系技能樹（快速鍵 U）">🔥 技能樹${spFree ? `<span class="sp-badge">+${spFree}</span>` : ''}</button>
-        <button class="btn sm rpg" id="wCls">🎭 職業</button>
+        <button class="btn sm rpg" id="wCls">🎭 職業/男女</button>
         <button class="btn sm rpg" id="wDex">📖 圖鑑(${Object.keys(R.dex).length}/${MONSTERS.length})</button>
         <button class="btn sm rpg ${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? 'fire' : ''}" id="wQst">📜 任務${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? '<span class="sp-badge">!</span>' : ''}</button>
         <button class="btn sm rpg" id="wTut" title="再看一次新手教學">🦉</button>
@@ -6873,7 +6930,7 @@ function drawHero2D(ctx, p, clsId, eq, dead, label) {
   } else if (hasLeg) { ctx.strokeStyle = 'rgba(255,140,36,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 6, 30, 14, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (p.shield > 0) { ctx.strokeStyle = 'rgba(126,232,250,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -18, 32, 0, Math.PI * 2); ctx.stroke(); }
 
-  const hn = 'hero_' + (CLASSES[clsId] ? clsId : 'barb');
+  const hn = heroArt(clsId, p.g);
   if (artOk(hn)) {
     const fy = dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1;
     const sl = p.slashT > 0 ? Math.sin(Math.min(1, 1 - p.slashT / 0.24) * Math.PI) : 0;
@@ -6969,7 +7026,7 @@ function drawPeerHero2D(ctx, o) {
     weapon: { rar: o.wRar, style: o.wSt, elem: o.wEl }, armor: { rar: o.aRar },
     helm: o.hSt ? { style: o.hSt, rar: o.hRar } : null, shield: o.sSt ? { style: o.sSt, rar: o.sRar } : null,
   };
-  drawHero2D(ctx, { x: o.rx, y: o.ry, dir: o.dir || 1, walkT: W.t * 5, slashT: o.slash ? 0.12 : 0, shield: 0, hitT: 0 }, o.cls, fakeEq, o.dead, `🤝 ${o.seat}號 ${CLASSES[o.cls].name}`);
+  drawHero2D(ctx, { x: o.rx, y: o.ry, dir: o.dir || 1, walkT: W.t * 5, slashT: o.slash ? 0.12 : 0, shield: 0, hitT: 0, g: o.g || 'm' }, o.cls, fakeEq, o.dead, `🤝 ${o.seat}號 ${CLASSES[o.cls].name}`);
 }
 
 function drawPet2D(ctx, x, y, monId) {
@@ -7189,9 +7246,28 @@ function newPeer() {
   p.on('error', err => { if (peer !== p) return; if (['network', 'server-error', 'socket-error', 'socket-closed', 'unavailable-id', 'browser-incompatible'].includes(err.type)) setTimeout(() => { if (peer === p) newPeer(); }, 5000); });
 }
 function hello() { lastSend = Date.now(); relay(peer, TID, { t: 'hello', seat: SEAT }); }
+let LAST_ANS_T = 0;
+function learnSummary() {
+  try {
+    const R = typeof rpgD === 'function' ? rpgD() : (D.rpg || {});
+    const dq = R.cls && typeof dailyQ === 'function' ? dailyQ() : null;
+    const g = R.cls && typeof mainGoal === 'function' ? mainGoal() : null;
+    const cyc = R.cls && typeof cycleProgress === 'function' ? cycleProgress() : null;
+    return {
+      cls: R.cls || null, gender: R.gender || 'm', lv: R.lv || 1, act: R.act || 1,
+      trials: R.trials || 0, stam: R.stam != null ? R.stam : 0, dead: !!R.dead,
+      kills: R.kills || 0, caps: R.caps || 0, dex: Object.keys(R.dex || {}).length,
+      tutDone: !!R.tutDone, tut: R.tut || 0, lastAns: LAST_ANS_T || 0,
+      todayOk: D.today ? (D.today.ok || 0) : 0,
+      dq: dq ? { done: dq.list.filter(q => q.cur >= q.need).length, got: dq.list.filter(q => q.got).length, tot: dq.list.length, chest: !!dq.chest, list: dq.list.map(q => ({ em: q.em, txt: q.txt, cur: q.cur, need: q.need, got: !!q.got })) } : null,
+      goal: g ? { em: g.em, title: g.title, cur: g.cur, need: g.need, lvBar: !!g.lvBar } : null,
+      cyc: cyc ? { num: cyc.num, fullSt: cyc.fullSt, stations: cyc.stations } : null,
+    };
+  } catch (e) { return null; }
+}
 function sendLive() {
   lastSend = Date.now(); liveDirty = false;
-  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
+  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, learn: learnSummary(), prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
 }
 // 畫面鏡像：整個畫面的 HTML（題目圖另外傳一次，省流量）
 let domLast = '', domV = 0, domT = 0;
@@ -7216,6 +7292,7 @@ function sendQ(q) { if (peer && SEAT) tx({ t: 'q' }, { qid: q.qid, q: qWire(q) }
 function qWire(q) { const o = {}; for (const k in q) if (typeof q[k] !== 'function') o[k] = q[k]; return o; }
 // 事件：存在平板上，老師版收到（ack）才刪掉；離線時累積，連上再補傳
 function ev(e) {
+  if (e.k === 'ans' || e.k === 'trace') LAST_ANS_T = Date.now();
   e.id = SEAT + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
   e.time = Date.now(); e.day = todayStr();
   D.pending.push(slimEv(e)); if (D.pending.length > 400) D.pending.splice(0, D.pending.length - 400); slimPending(D.pending);
