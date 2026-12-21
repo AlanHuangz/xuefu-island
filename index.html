@@ -257,6 +257,85 @@ body.teacher #app{max-width:none;padding:10px 14px 40px}
 .ov-det summary{cursor:pointer;font-weight:900;font-size:14px;color:var(--sea2);padding:4px 0}
 table.rep.ov-tbl{font-size:13.5px;margin-top:6px}
 table.rep.ov-tbl th,table.rep.ov-tbl td{padding:5px 6px}
+
+/* ===== 📊 教師端「學習掌控台」現代數據化後台 ===== */
+.dash-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.dash-seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-bottom:14px}
+.dc-card{padding:14px 16px !important;display:flex;flex-direction:column;gap:10px;border:2px solid #e2eaf2;box-shadow:0 4px 14px rgba(20,40,70,.05)}
+.dc-card.sel{border-color:#2b7de9}
+.dc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dc-prog{background:#f6f9fc;border:1px solid #e0eaf3;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+.dc-progh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#334155}
+.dc-progh b{font-size:17px}
+.segbar{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:flex}
+.segbar .sb-ok{background:#22c55e}
+.segbar .sb-mid{background:#f59e0b}
+.segbar .sb-ng{background:#ef4444}
+.dc-counts{display:flex;gap:5px;flex-wrap:wrap}
+.d-pill{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid transparent}
+.d-pill.st-ok{background:#e7f9ee;color:#166534;border-color:#bbf7d0}
+.d-pill.st-mid{background:#fef9e7;color:#92400e;border-color:#fde68a}
+.d-pill.st-ng{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.d-pill.st-none{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.dc-up{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.dc-foc{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:5px 9px}
+.dc-foc span{background:#fef3c7;border-radius:6px;padding:1px 6px;font-weight:900}
+.dc-sec{display:flex;flex-direction:column;gap:5px}
+.dc-sttl{font-size:13.5px;font-weight:900;color:#1e293b}
+.dc-prob{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;background:#fff7f6;border:1px solid #f7d2cd;border-radius:9px;padding:5px 8px}
+.dc-prob b{font-size:12px;color:#991b1b;white-space:nowrap}
+.dc-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:4px;border-top:1px dashed #e2e8f0}
+
+/* 全班能力掌握度矩陣（Heatmap） */
+.mx-wrap{padding:14px 16px !important}
+.mx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mx-filts{display:flex;gap:5px;flex-wrap:wrap}
+.mx-tbl{width:100%;border-collapse:separate;border-spacing:4px;font-size:14px}
+.mx-tbl th{background:#f1f5f9;padding:8px 10px;border-radius:8px;font-weight:900;color:#1e293b}
+.mx-grp td{background:#e2ecf5;color:#1e3a5f;font-weight:900;padding:6px 10px;border-radius:8px;font-size:14.5px}
+.mx-st{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px}
+.mx-st-n{font-size:14.5px;color:#0f172a}
+.mx-code{font-size:11.5px;color:#64748b;background:#e2e8f0;border-radius:6px;padding:1px 6px;margin-left:4px}
+.mx-st-c{font-size:12.5px;color:#475569;margin-top:2px}
+.mx-cell{border-radius:9px;padding:7px 8px;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s;border:1.5px solid transparent}
+.mx-cell:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.1)}
+.mx-cell.st-ok{background:#e7f9ee;border-color:#86efac;color:#14532d}
+.mx-cell.st-mid{background:#fef9e7;border-color:#fcd34d;color:#78350f}
+.mx-cell.st-ng{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.mx-cell.st-none{background:#f1f5f9;border-color:#e2e8f0;color:#64748b}
+.mx-cell.mx-na{background:#f8fafc;color:#cbd5e1;cursor:default}
+.mx-top{display:flex;justify-content:center;align-items:center;gap:4px;font-size:15px}
+.mx-sub{font-size:11.5px;opacity:.85;margin-top:1px}
+.mx-tr{font-size:11.5px;font-weight:900;margin-top:2px}
+.mx-tr.up{color:#15803d}
+.mx-tr.dn{color:#b91c1c}
+.mx-foc{font-size:13px}
+
+/* 四狀態速查清單 */
+.q4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.q4-col{border-radius:12px;padding:10px;border:1.5px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:7px}
+.q4-col.st-ng{background:#fff6f6;border-color:#fecaca}
+.q4-col.st-mid{background:#fffdf2;border-color:#fde68a}
+.q4-col.st-ok{background:#f3fcf6;border-color:#bbf7d0}
+.q4-hd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;padding-bottom:5px;border-bottom:1px solid rgba(0,0,0,.07)}
+.q4-it{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q4-in{flex:1;min-width:0;cursor:pointer}
+.q4-in b{display:block;font-size:14px;color:#0f172a}
+.q4-in small{display:block;font-size:12px;color:#475569;margin-top:1px}
+.q4-err{font-size:11.5px;color:#b91c1c;margin-top:2px;font-weight:700}
+.q4-btns{display:flex;gap:4px;flex:none}
+
+/* 單元診斷彈窗 */
+.cm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
+.cm-stats div{background:#f4f8fb;border:1px solid #dce6f0;border-radius:10px;padding:8px 10px;text-align:center}
+.cm-stats small{display:block;font-size:12px;color:#64748b;font-weight:700}
+.cm-stats b{font-size:20px}
+.cm-trend{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:8px 12px;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cm-delta.up{color:#15803d;font-weight:900}
+.cm-delta.dn{color:#b91c1c;font-weight:900}
+.cm-actions{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.cm-tags{display:flex;gap:6px;flex-wrap:wrap}
 .tstat .bad,.bad{color:var(--bad)}.good{color:var(--ok)}
 .mdots{display:flex;gap:3px;margin-top:2px}
 .md{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:#fff;margin-right:2px;vertical-align:middle}
@@ -967,6 +1046,54 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .g-pick{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;color:var(--r-muted)}
 .g-pick button{font:inherit;font-size:16px;font-weight:900;padding:6px 16px;border-radius:999px;border:2px solid #5e4b3c;background:#231b2e;color:#e8dfc8;cursor:pointer}
 .g-pick button.on{border-color:#ffd24c;background:linear-gradient(180deg,#6b4a12,#3d2a0c);color:#ffe699;box-shadow:0 0 12px rgba(255,210,76,.4)}
+
+/* ===== 🌱 內在酬賞：成長小鏡子、真實成長彈窗、成長手冊 ===== */
+.gr-mirror{margin-top:6px;padding:7px 11px;border-radius:12px;font-size:14.5px;line-height:1.45;background:rgba(40,68,54,.55);border:1.5px solid #4ba870;color:#dffbe8;text-align:left;width:100%}
+.gr-mirror.ok{background:rgba(30,86,52,.72);border-color:#6be38c;color:#ecfff2}
+.gm-overlay{position:fixed;inset:0;background:rgba(8,12,20,.76);display:flex;align-items:center;justify-content:center;z-index:95;padding:18px;animation:gmFade .25s ease-out}
+@keyframes gmFade{from{opacity:0}}
+.gm-card{background:linear-gradient(165deg,#fdfbf4,#eef7f0);color:#1f3328;border:3px solid #2fa84f;border-radius:22px;padding:24px 26px;max-width:540px;width:100%;text-align:center;box-shadow:0 18px 48px rgba(0,0,0,.55)}
+.gm-card.praise{background:linear-gradient(165deg,#fffdf5,#fff4dc);border-color:#e6a817;color:#3d2a05}
+.gm-card.coach{background:linear-gradient(165deg,#f6fcff,#eaf7f0);border-color:#2b8a6b;color:#15362b}
+.gm-badge{display:inline-block;background:#2fa84f;color:#fff;font-weight:900;font-size:15px;padding:4px 14px;border-radius:999px;margin-bottom:8px}
+.gm-card.praise .gm-badge{background:#d99200}
+.gm-card h2{margin:4px 0 10px;font-size:26px;line-height:1.3}
+.gm-body{font-size:18px;line-height:1.65;color:#274033}
+.gm-compare{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;background:#fff;border:1.5px solid #cce6d3;border-radius:14px;padding:10px 14px}
+.gm-col{flex:1;text-align:center}
+.gm-col small{display:block;font-size:13px;color:#5a6e63;font-weight:700}
+.gm-col b{display:block;font-size:28px;color:#475569;line-height:1.15}
+.gm-col.hi b{color:#1d8a3f}
+.gm-bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px}
+.gm-bar i{display:block;height:100%;border-radius:999px}
+.gm-arr{font-size:24px;font-weight:900;color:#2fa84f}
+.gbook{display:flex;flex-direction:column;gap:10px}
+.gb-hero{background:linear-gradient(155deg,#1d2e26,#151c24);border:2px solid #4d8a64;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.gb-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gb-box{background:rgba(255,255,255,.07);border:1.5px solid #41584c;border-radius:12px;padding:8px;text-align:center}
+.gb-box.ok{border-color:#4be37a;background:rgba(47,168,79,.16)}
+.gb-box.mid{border-color:#f0c44d;background:rgba(240,196,77,.14)}
+.gb-box small{display:block;font-size:12px;color:#c2d4c9}
+.gb-box b{display:block;font-size:28px;color:#fff;line-height:1.15}
+.gb-box.ok b{color:#7ef29d}
+.gb-box.mid b{color:#ffe082}
+.gb-box span{font-size:12px;color:#a9bdb2}
+.gb-spot{background:rgba(255,210,76,.13);border:1.5px solid #d4a63a;border-radius:10px;padding:8px 12px;font-size:14.5px;color:#fff3cc;line-height:1.45}
+.gb-praises{background:rgba(255,255,255,.06);border-radius:10px;padding:7px 11px;font-size:13.5px;color:#f5ebd6;display:flex;flex-direction:column;gap:4px}
+.gb-pitem{display:flex;justify-content:space-between;gap:8px;color:#ffe6a3}
+.gb-pitem small{color:#a8b5ad;white-space:nowrap}
+.gb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.gb-item{background:#1b1726;border:2px solid #4a4058;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.gb-item.st-ok{border-color:#3aa85c;background:linear-gradient(160deg,#162a1e,#161b22)}
+.gb-item.st-mid{border-color:#c99b2e;background:linear-gradient(160deg,#292316,#191622)}
+.gb-item.st-ng{border-color:#c9594a;background:linear-gradient(160deg,#2b1919,#191622)}
+.gb-ih{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px}
+.gb-st{font-size:12.5px;font-weight:900;white-space:nowrap}
+.gb-foc{background:#ffd24c;color:#2b1600;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900}
+.gb-can{font-size:13.5px;color:#dce6df;line-height:1.4}
+.gb-bot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
+.gb-tr{font-size:12.5px;color:#b2bec8;font-weight:700}
+.gb-tr.up{color:#7ef29d}
 </style>
 </head>
 <body class="student">
@@ -2739,6 +2866,285 @@ RADICALS.push(
   { r: '衤', nm: '衣', mean: '和衣服有關', cs: '衫褲裙袖被襪' }, { r: '辶', nm: '辵', mean: '和走路有關', cs: '近遠進還送過' },
 );
 
+// =========================================================
+// 🌱 能力成長軌跡、精熟度判讀與內在酬賞引擎（學生版＋老師版共用）
+// =========================================================
+
+// 每個單元的白話「我會……」能力描述（讓孩子與老師都一眼看懂學會了什麼）
+const CAN_DO = {
+  clock:    '我看得懂時鐘，也會算經過了幾小時',
+  place:    '我會把百、十、一拆開和合起來',
+  vert:     '我會一步一步算三位數的進位和借位直式',
+  est:      '我能看出一個數最接近哪個整百',
+  money:    '我會數錢、湊錢，也算得出來要找幾元',
+  two:      '我讀得懂兩步驟加減題，會分成兩步算',
+  twomul:   '我會先算加減，再用乘法算出全部',
+  inverse:  '我會用加減互逆找出神祕的 □',
+  ruler:    '我會把尺對齊，量出正確的公分數',
+  perim:    '我會沿著圖形外圍走一圈算出周長',
+  unit:     '我知道不同長度的單位量起來結果會不同',
+  capacity: '我會比較哪個杯子或水壺裝得比較多',
+  mulmean:  '我懂乘法就是「幾個一組、共有幾組」',
+  tt:       '九九乘法我越來越熟，算得又對又穩',
+  inout:    '我分得清楚圖形的內部、外部和周界',
+  write:    '我能找出正確的國字，而且一筆一畫描好',
+  zhuyin:   '我知道同一個字在不同詞語裡怎麼念',
+  homo:     '我分得清楚讀音一樣但意思不同的雙胞胎字',
+  word:     '我懂詞語的意思，會選最適合的詞放進句子',
+  sent:     '我讀完句子能抓出它真正想表達的意思',
+  order:    '我會看前後線索，把句子排成通順的順序',
+  punct:    '我懂得冒號、問號和頓號要放哪裡',
+  read:     '我能從短文裡找出線索回答問題',
+  measure:  '我會幫東西配上正確的量詞（一頭牛、一本書）',
+  antonym:  '我找得出意思相反的詞語',
+  build:    '我會把零散的詞語排成通順完整的句子',
+  radical:  '我會看部首猜出這個字和什麼有關',
+};
+
+// 依「答題歷史字串（1=對、0=錯）」計算最初基準答對率 vs 近期答對率與進步幅度
+function calcHistGrowth(hist, baseR, baseT) {
+  const s = typeof hist === 'string' ? hist : '';
+  const n = s.length;
+  if (!n) return { cnt: 0, acc: null, earlyAcc: null, recentAcc: null, delta: 0 };
+  let ok = 0;
+  for (let i = 0; i < n; i++) if (s[i] === '1') ok++;
+  const acc = Math.round(ok / n * 100);
+  // 近期看最後 5 題（未滿 5 題看全部）
+  const rSlice = s.slice(-Math.min(5, n));
+  let rOk = 0; for (let i = 0; i < rSlice.length; i++) if (rSlice[i] === '1') rOk++;
+  const recentAcc = Math.round(rOk / rSlice.length * 100);
+  let earlyAcc = null;
+  if (baseT && baseT >= 3 && n >= 6) {
+    earlyAcc = Math.round(baseR / baseT * 100);
+  } else if (n >= 6) {
+    const eLen = Math.min(5, Math.floor(n / 2));
+    const eSlice = s.slice(0, eLen);
+    let eOk = 0; for (let i = 0; i < eSlice.length; i++) if (eSlice[i] === '1') eOk++;
+    earlyAcc = Math.round(eOk / eLen * 100);
+  }
+  const delta = earlyAcc != null ? recentAcc - earlyAcc : 0;
+  return { cnt: n, ok, acc, earlyAcc, recentAcc, delta };
+}
+
+// 統一四段掌握度判定：unstarted（還沒做）、mastered（已精熟 OK）、struggling（還不行）、learning（練習中）
+function classifySkill(cnt, acc, recentAcc, stars, maxLv) {
+  if (!cnt && !stars) return 'unstarted';
+  const eff = recentAcc != null ? recentAcc : (acc != null ? acc : 0);
+  if ((maxLv && stars >= maxLv && (cnt < 3 || eff >= 75)) || (cnt >= 5 && eff >= 85) || (cnt >= 4 && acc >= 85)) return 'mastered';
+  if ((cnt >= 2 && eff < 60) || (cnt >= 3 && acc != null && acc < 60)) return 'struggling';
+  return 'learning';
+}
+
+const SKILL_STATE_META = {
+  mastered:  { key: 'mastered',  em: '✅', label: '已精熟 OK',   short: 'OK',   cls: 'st-ok' },
+  learning:  { key: 'learning',  em: '🟡', label: '練習中',      short: '還不熟', cls: 'st-mid' },
+  struggling:{ key: 'struggling',em: '🔴', label: '還不行・需補救', short: '卡關', cls: 'st-ng' },
+  unstarted: { key: 'unstarted', em: '⬜', label: '還沒做',      short: '未做', cls: 'st-none' },
+};
+
+// ---------- 學生端：成長紀錄與內在酬賞 ----------
+function growthStore() {
+  if (typeof D === 'undefined' || !D) return {};
+  D.growth = D.growth || {};
+  return D.growth;
+}
+
+// 記下一題第一次作答的真實表現（只記孩子自己做的正式題，不含範例／補練／老師代操作）
+function recordGrowth(stId, ok, tag) {
+  if (!stId || !STATIONS[stId]) return;
+  const gs = growthStore();
+  const g = gs[stId] = gs[stId] || { hist: '', tot: 0, ok: 0, baseR: 0, baseT: 0, tags: {}, masteredAt: 0, lastDeltaShown: 0 };
+  g.tot = (g.tot || 0) + 1;
+  if (ok) g.ok = (g.ok || 0) + 1;
+  // 鎖住前 5 題當作「一開始的起點」，未來做滿幾十題仍能對照最初的自己！
+  if ((g.baseT || 0) < 5) { g.baseT = (g.baseT || 0) + 1; if (ok) g.baseR = (g.baseR || 0) + 1; }
+  g.hist = ((g.hist || '') + (ok ? '1' : '0')).slice(-40);
+  if (!ok && tag) { g.tags = g.tags || {}; g.tags[tag] = (g.tags[tag] || 0) + 1; }
+}
+
+// 取得學生端某個單元的成長分析
+function studentSkillSnap(stId) {
+  const gs = growthStore(), g = gs[stId] || {};
+  const stStat = (D && D.stats && D.stats[stId]) || { r: 0, t: 0 };
+  const hg = calcHistGrowth(g.hist || '', g.baseR, g.baseT);
+  const cnt = Math.max(g.tot || 0, stStat.t || 0);
+  const ok = Math.max(g.ok || 0, stStat.r || 0);
+  const acc = hg.acc != null ? hg.acc : (cnt ? Math.round(ok / cnt * 100) : null);
+  const recentAcc = hg.recentAcc != null ? hg.recentAcc : acc;
+  const maxLv = typeof levelsOf === 'function' ? levelsOf(stId) : 3;
+  const stars = Math.min(maxLv, (D && D.stars && D.stars[stId]) || 0);
+  const state = classifySkill(cnt, acc, recentAcc, stars, maxLv);
+  return { id: stId, cnt, ok, acc, earlyAcc: hg.earlyAcc, recentAcc, delta: hg.delta, stars, maxLv, state, g };
+}
+
+// 檢查這一輪結束後，是否達到值得讓孩子看見的「內在成長里程碑」
+function checkGrowthMilestone(stId, roundRight, roundTot, wasCoach) {
+  if (typeof D === 'undefined' || !D || !STATIONS[stId]) return null;
+  const snap = studentSkillSnap(stId), g = snap.g;
+  const S = STATIONS[stId], can = CAN_DO[stId] || S.skill;
+
+  // 1) 老師派的「支架帶學」順利過關：肯定他「先看懂做法再靠自己做到」
+  if (wasCoach && roundTot && roundRight >= passNeed(roundTot)) {
+    return {
+      kind: 'coach',
+      badge: '🛟 靠自己搞懂了！',
+      title: `你真的把【${S.name}】想通了！`,
+      body: `剛剛你先看懂方法，再一步一步靠自己答對了 <b>${roundRight} / ${roundTot}</b> 題！<br>這表示「${can}」你做得到！`,
+      before: snap.earlyAcc, after: snap.recentAcc,
+    };
+  }
+
+  // 2) 首次練到「✅ 已精熟」且至少累積 5 題
+  if (snap.state === 'mastered' && snap.cnt >= 5 && !g.masteredAt) {
+    g.masteredAt = Date.now();
+    const diffTxt = snap.earlyAcc != null && snap.recentAcc > snap.earlyAcc
+      ? `你一開始答對率是 <b>${snap.earlyAcc}%</b>，現在最近表現已經拉高到 <b>${snap.recentAcc}%</b>（進步 <b>+${snap.recentAcc - snap.earlyAcc}%</b>）！`
+      : `你已經在這裡自己做完了 <b>${snap.cnt}</b> 題，而且最近表現穩穩維持在 <b>${snap.recentAcc}%</b>！`;
+    return {
+      kind: 'master',
+      badge: '🌟 真正學會一項本事！',
+      title: `你已經學會【${S.name}】了！`,
+      body: `「<b>${can}</b>」<br>${diffTxt}<br>這不是靠運氣，是你一次一次練習累積出來的能力！`,
+      before: snap.earlyAcc, after: snap.recentAcc,
+    };
+  }
+
+  // 3) 明顯進步突破（累積 >= 8 題，近期比一開始高 >= 20% 且近期 >= 75%，且還沒慶祝過這個高度）
+  if (snap.cnt >= 8 && snap.earlyAcc != null && snap.delta >= 20 && snap.recentAcc >= 75 && snap.recentAcc > (g.lastDeltaShown || 0) + 10) {
+    g.lastDeltaShown = snap.recentAcc;
+    return {
+      kind: 'improve',
+      badge: '📈 看見自己的進步！',
+      title: `你的【${S.name}】進步超多！`,
+      body: `以前一開始答對率是 <b>${snap.earlyAcc}%</b>，現在最近 5 題已經進步到 <b>${snap.recentAcc}%</b>（多了 <b>+${snap.delta}%</b>）！<br>原本覺得有點難的題目，現在你越來越有辦法自己想通了！`,
+      before: snap.earlyAcc, after: snap.recentAcc,
+    };
+  }
+
+  // 4) 全站累積總題數里程碑（每 15 題：15, 30, 45, 60... 讓孩子看見整體的自己）
+  const allStations = (typeof PLAN !== 'undefined' && PLAN) ? PLAN.stations.map(s => studentSkillSnap(s.id)) : [];
+  const totalQ = allStations.reduce((x, s) => x + s.cnt, 0);
+  D.seen = D.seen || {};
+  const nextMile = (D.seen.gMile || 0) + 15;
+  if (totalQ >= nextMile && totalQ >= 15) {
+    D.seen.gMile = Math.floor(totalQ / 15) * 15;
+    const masteredList = allStations.filter(s => s.state === 'mastered');
+    const bestUp = allStations.filter(s => s.earlyAcc != null && s.delta >= 10).sort((a, b) => b.delta - a.delta)[0];
+    let extra = masteredList.length ? `<br>✅ 你已經穩穩學會 <b>${masteredList.length}</b> 項能力：${masteredList.slice(0, 3).map(s => STATIONS[s.id].name).join('、')}${masteredList.length > 3 ? '…' : ''}` : '';
+    if (bestUp) extra += `<br>📈 進步最多的是 <b>${STATIONS[bestUp.id].name}</b>（${bestUp.earlyAcc}% → ${bestUp.recentAcc}%）！`;
+    return {
+      kind: 'total',
+      badge: '🌱 累積實力回顧',
+      title: `你已經靠自己完成 ${totalQ} 題挑戰！`,
+      body: `每一題都是你自己動腦想出來的。點右上角的「<b>🌱 成長</b>」可以隨時看你學會了哪些本事！${extra}`,
+      before: bestUp ? bestUp.earlyAcc : null, after: bestUp ? bestUp.recentAcc : null,
+    };
+  }
+  return null;
+}
+
+// 結算畫面中的「內在成長小鏡子」一段話
+function growthMirrorHTML(stId, right, tot, wasCoach) {
+  if (!stId || !STATIONS[stId]) return '';
+  const snap = studentSkillSnap(stId), S = STATIONS[stId], can = CAN_DO[stId] || S.skill;
+  if (wasCoach && tot && right >= passNeed(tot)) {
+    return `<div class="gr-mirror ok">🛟 <b>支架帶學過關！</b>先看方法再動手，你真的靠自己想通「${esc(S.name)}」了！</div>`;
+  }
+  if (snap.earlyAcc != null && snap.delta >= 15 && snap.cnt >= 6) {
+    return `<div class="gr-mirror ok">📈 <b>進步看得見：</b>你在「${esc(S.name)}」從一開始 <b>${snap.earlyAcc}%</b> → 現在 <b>${snap.recentAcc}%</b>（+${snap.delta}%）！</div>`;
+  }
+  if (snap.state === 'mastered') {
+    return `<div class="gr-mirror ok">✅ <b>你已經會了：</b>${esc(can)}（累積完成 ${snap.cnt} 題）</div>`;
+  }
+  if (tot && right < passNeed(tot)) {
+    return `<div class="gr-mirror">🌱 <b>大腦正在長大中：</b>這輪先想通了 ${right} 題，下次先看範例慢慢來，一定會越來越順！</div>`;
+  }
+  if (snap.cnt >= 3) {
+    return `<div class="gr-mirror">🌱 <b>實力累積中：</b>這個單元你已經練習了 ${snap.cnt} 題（近期答對率 ${snap.recentAcc}%），越練越穩！</div>`;
+  }
+  return '';
+}
+
+// 溫馨、不浮誇的「🌱 你的真實成長」內在酬賞彈窗
+function showGrowthMilestone(m) {
+  if (!m) return;
+  const bar = (m.before != null && m.after != null) ? `<div class="gm-compare">
+    <div class="gm-col"><small>一開始</small><b>${m.before}%</b><div class="gm-bar"><i style="width:${m.before}%;background:#94a3b8"></i></div></div>
+    <div class="gm-arr">➜</div>
+    <div class="gm-col hi"><small>現在的你</small><b>${m.after}%</b><div class="gm-bar"><i style="width:${m.after}%;background:#2fa84f"></i></div></div>
+  </div>` : '';
+  const ov = document.createElement('div');
+  ov.className = 'gm-overlay';
+  ov.innerHTML = `<div class="gm-card">
+    <div class="gm-badge">${m.badge}</div>
+    <h2>${m.title}</h2>
+    <div class="gm-body">${m.body}</div>
+    ${bar}
+    <button class="btn primary lg" id="gmOk" style="margin-top:14px">💪 我知道我可以做到！</button>
+  </div>`;
+  document.body.append(ov);
+  tone([523, 659, 784, 1047], .13, 'sine', .12);
+  ov.querySelector('#gmOk').onclick = () => { sGood(); ov.remove(); };
+}
+
+// 老師送來的「💌 具體肯定卡」
+function showPraiseCard(p) {
+  if (!p || !p.text) return;
+  const ov = document.createElement('div');
+  ov.className = 'gm-overlay';
+  ov.innerHTML = `<div class="gm-card praise">
+    <div class="gm-badge">💌 老師看見你的進步！</div>
+    <h2>${esc(p.title || '老師想跟你說：')}</h2>
+    <div class="gm-body" style="font-size:21px;line-height:1.65">${esc(p.text)}</div>
+    <button class="btn primary lg" id="prOk" style="margin-top:14px">😊 謝謝老師，我會繼續加油！</button>
+  </div>`;
+  document.body.append(ov);
+  tone([587, 740, 880, 1175], .12, 'triangle', .12);
+  ov.querySelector('#prOk').onclick = () => { sGood(); ov.remove(); };
+}
+
+// 學生端「🌱 我的成長手冊」（讓孩子看見自己已經會了什麼、進步了多少）
+function growthBookHTML() {
+  const snaps = PLAN.stations.map(s => studentSkillSnap(s.id));
+  const okList = snaps.filter(s => s.state === 'mastered');
+  const midList = snaps.filter(s => s.state === 'learning' || s.state === 'struggling');
+  const unList = snaps.filter(s => s.state === 'unstarted');
+  const totalQ = snaps.reduce((x, s) => x + s.cnt, 0);
+  const doneRate = snaps.length ? Math.round((snaps.length - unList.length) / snaps.length * 100) : 0;
+  const bestUp = snaps.filter(s => s.earlyAcc != null && s.delta >= 10).sort((a, b) => b.delta - a.delta)[0];
+  const focusIds = (D.t && Array.isArray(D.t.focus)) ? D.t.focus : [];
+  const praises = (D.praises || []).slice(-3).reverse();
+
+  const cardOf = s => {
+    const S = STATIONS[s.id], can = CAN_DO[s.id] || S.skill, isFocus = focusIds.includes(s.id);
+    const meta = SKILL_STATE_META[s.state];
+    const trend = s.earlyAcc != null && s.cnt >= 6
+      ? `<span class="gb-tr ${s.delta > 0 ? 'up' : ''}">一開始 ${s.earlyAcc}% ➜ 現在 ${s.recentAcc}%${s.delta > 0 ? ` (+${s.delta}%)` : ''}</span>`
+      : s.cnt ? `<span class="gb-tr">練了 ${s.cnt} 題・近期 ${s.recentAcc}%</span>` : '<span class="gb-tr">還沒探險過</span>';
+    return `<div class="gb-item ${meta.cls}">
+      <div class="gb-ih"><span>${S.em} <b>${S.name}</b>${isFocus ? ' <span class="gb-foc">🎯老師推薦先練</span>' : ''}</span><span class="gb-st">${meta.em} ${s.state === 'mastered' ? '我會了！' : s.state === 'unstarted' ? '還沒去過' : '練習中'}</span></div>
+      <div class="gb-can">${esc(can)}</div>
+      <div class="gb-bot">${trend}<button class="btn sm rpg ${isFocus ? 'gold2' : ''}" data-gb-go="${s.id}">${s.state === 'mastered' ? '再複習' : '去練習 ➜'}</button></div>
+    </div>`;
+  };
+
+  return `<div class="rpg-scroll"><div class="gbook">
+    <div class="gb-hero">
+      <div class="gb-sum">
+        <div class="gb-box ok"><small>我已經會了</small><b>${okList.length}</b><span>項能力</span></div>
+        <div class="gb-box mid"><small>正在變厲害</small><b>${midList.length}</b><span>項能力</span></div>
+        <div class="gb-box"><small>總共想通</small><b>${totalQ}</b><span>題練習</span></div>
+        <div class="gb-box"><small>島嶼探索</small><b>${doneRate}%</b><span>${snaps.length - unList.length}/${snaps.length} 單元</span></div>
+      </div>
+      ${bestUp ? `<div class="gb-spot">🏆 <b>你進步最明顯的能力：</b>${STATIONS[bestUp.id].em} <b>${STATIONS[bestUp.id].name}</b> — 從一開始 <b>${bestUp.earlyAcc}%</b> 進步到現在 <b>${bestUp.recentAcc}%</b>（+${bestUp.delta}%）！你真的做得到！</div>` : '<div class="gb-spot">🌱 每在聖殿多練習幾題，這裡就會記錄你的真實進步，讓你看見自己越來越厲害！</div>'}
+      ${praises.length ? `<div class="gb-praises"><b>💌 老師給你的肯定：</b>${praises.map(p => `<div class="gb-pitem">「${esc(p.text)}」<small>${p.day || ''}</small></div>`).join('')}</div>` : ''}
+    </div>
+    ${okList.length ? `<div class="q-sec-title">✅ 我已經會的能力（${okList.length} 項）</div><div class="gb-grid">${okList.map(cardOf).join('')}</div>` : ''}
+    ${midList.length ? `<div class="q-sec-title">🌱 我正在練習變強的能力（${midList.length} 項）</div><div class="gb-grid">${midList.map(cardOf).join('')}</div>` : ''}
+    ${unList.length ? `<div class="q-sec-title">🗺️ 還沒探險過的能力（${unList.length} 項）</div><div class="gb-grid">${unList.map(cardOf).join('')}</div>` : ''}
+  </div></div>`;
+}
+
 
 // =========================================================
 // 操作教具：每一關都在畫面上「動手做」——轉時鐘、拆積木、往上數錢、列式、一組一組數……
@@ -4313,6 +4719,13 @@ function bossZoneOf(act) { const zs = ACTS[act - 1].zones; return zs[zs.length -
 function mainGoal() {
   const R = rpgD(), act = Math.min(4, R.act || 1), bz = bossZoneOf(act), seal = ACT_SEALS[bz], trials = R.trials || 0;
   if (R.dead) return { em: '👻', title: '先復活！', txt: '到城鎮中央 ⚡ 復活祭壇答題復活', cur: 0, need: 1, go: 'altar' };
+  const focusIds = (D && D.t && Array.isArray(D.t.focus)) ? D.t.focus.filter(id => STATIONS[id]) : [];
+  if (focusIds.length) {
+    const fId = focusIds[0], fs = typeof studentSkillSnap === 'function' ? studentSkillSnap(fId) : null;
+    if (!fs || fs.state !== 'mastered') {
+      return { em: '🎯', title: `老師小目標：練熟${STATIONS[fId].name}`, txt: CAN_DO[fId] || STATIONS[fId].skill, cur: fs ? Math.min(100, fs.recentAcc || 0) : 0, need: 85, go: 'station' };
+    }
+  }
   if (act >= 4 && R.beatDiablo) {
     const dex = Object.keys(R.dex || {}).length;
     return { em: '🏆', title: '傳奇英雄：收集全部怪獸', txt: '到荒野用封印卡收服沒抓過的怪獸', cur: dex, need: MONSTERS.length, go: 'portal' };
@@ -5192,6 +5605,8 @@ function openRPG(tab) {
           <button class="btn sm rpg ${isPet ? 'gold2' : ''}" data-pet="${m.id}" style="width:100%;font-size:12.5px">${isPet ? '⭐ 跟隨出戰中' : '帶牠去荒野'}</button>
         </div>`;
       }).join('')}</div></div>`;
+  } else if (RPG_TAB === 'growth') {
+    body = growthBookHTML();
   } else {
     body = questsTabHTML();
   }
@@ -5210,6 +5625,7 @@ function openRPG(tab) {
       <button data-rtab="class">🎭 職業／男女</button>
       <button class="${RPG_TAB === 'dex' ? 'on' : ''}" data-rtab="dex">📖 怪獸圖鑑</button>
       <button class="${RPG_TAB === 'quests' ? 'on' : ''}" data-rtab="quests">📜 任務與目標${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? '<span class="sp-badge">!</span>' : ''}</button>
+      <button class="${RPG_TAB === 'growth' ? 'on' : ''}" data-rtab="growth">🌱 成長手冊</button>
     </div>
     <div class="rpg-body">${body}</div>
   </div>`);
@@ -5261,6 +5677,11 @@ function openRPG(tab) {
   });
   app.querySelectorAll('[data-go-st]').forEach(b => b.onclick = () => {
     const id = b.dataset.goSt, bk = blocked(id);
+    if (bk) { sBad(); toast(blockMsg(bk)); return; }
+    sTap(); startRound(id);
+  });
+  app.querySelectorAll('[data-gb-go]').forEach(b => b.onclick = () => {
+    const id = b.dataset.gbGo, bk = blocked(id);
     if (bk) { sBad(); toast(blockMsg(bk)); return; }
     sTap(); startRound(id);
   });
@@ -5677,7 +6098,7 @@ function openWorld(zoneId) {
         <button class="btn sm rpg" id="wDex">📖 圖鑑(${Object.keys(R.dex).length}/${MONSTERS.length})</button>
         <button class="btn sm rpg ${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? 'fire' : ''}" id="wQst">📜 任務${dqDoneCnt() > dailyQ().list.filter(q => q.got).length ? '<span class="sp-badge">!</span>' : ''}</button>
         <button class="btn sm rpg" id="wTut" title="再看一次新手教學">🦉</button>
-        <button class="btn sm rpg" id="wRep">📋</button>
+        <button class="btn sm rpg" id="wRep" title="看我學會了哪些能力、進步了多少">🌱 成長</button>
         <button class="btn sm rpg" id="wSet">⚙️</button>
       </div>
     </div>
@@ -5764,7 +6185,7 @@ function openWorld(zoneId) {
   $('#wGoal').onpointerdown = e => e.stopPropagation();
   $('#wTut').onclick = () => { sTap(); tutRestart(); openWorld(LAST_ZONE); };
   setTimeout(() => { const b = document.getElementById('wBan'); if (b) b.classList.add('fade'); }, 6000);
-  $('#wRep').onclick = () => { stopWorld(); setRpgLock(false); todayReport(); };
+  $('#wRep').onclick = () => { sTap(); openRPG('growth'); };
   $('#wSet').onclick = () => { stopWorld(); setRpgLock(false); localSettings(); };
   if ($('#wTP')) $('#wTP').onclick = () => castTownPortal();
   $('#wParty').onclick = () => { R.partyOn = !R.partyOn; save(); sTap(); toast(R.partyOn ? '🤝 已開啟連線組隊！' : '👤 已切換單人模式'); openWorld(zoneId); };
@@ -7157,6 +7578,8 @@ function drawMinimap(ctx, vw) {
 // 老師派的關卡、測試列的「直接玩」不受限制。
 // =========================================================
 function blockOf(id) {
+  // 老師指定的優先加強單元不受每輪 2 次鎖住限制
+  if (typeof D !== 'undefined' && D && D.t && Array.isArray(D.t.focus) && D.t.focus.includes(id)) return null;
   const cnt = cycleCount(id);
   if (cnt >= FARM_MAX) return { k: 'farm', txt: `🔒 本輪修煉圓滿 ${cnt}/${FARM_MAX}（全城圓滿解封）` };
   return null;
@@ -7168,12 +7591,14 @@ function recommend(exclude) {
   const open = openStations();
   const cand = open.filter(s => s.id !== exclude && !blocked(s.id));
   if (!cand.length) return null;
+  const focusIds = (typeof D !== 'undefined' && D && D.t && Array.isArray(D.t.focus)) ? D.t.focus : [];
   const lastLog = D.log[D.log.length - 1];
   const lastSj = lastLog && STATIONS[lastLog.st] ? STATIONS[lastLog.st].subj : null;
   const score = s => {
     const cnt = cycleCount(s.id);
     const L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0);
-    return cnt * 20 + (lastSj && STATIONS[s.id].subj === lastSj ? 8 : 0) + (n >= L ? 3 : n / L) + Math.random() * .3;
+    const focBonus = focusIds.includes(s.id) ? -40 : 0;
+    return focBonus + cnt * 20 + (lastSj && STATIONS[s.id].subj === lastSj ? 8 : 0) + (n >= L ? 3 : n / L) + Math.random() * .3;
   };
   return cand.sort((a, b) => score(a) - score(b))[0];
 }
@@ -7253,6 +7678,11 @@ function learnSummary() {
     const dq = R.cls && typeof dailyQ === 'function' ? dailyQ() : null;
     const g = R.cls && typeof mainGoal === 'function' ? mainGoal() : null;
     const cyc = R.cls && typeof cycleProgress === 'function' ? cycleProgress() : null;
+    const compactGrowth = {};
+    if (D.growth) Object.keys(D.growth).forEach(k => {
+      const g = D.growth[k]; if (!g) return;
+      compactGrowth[k] = { hist: g.hist || '', tot: g.tot || 0, ok: g.ok || 0, baseR: g.baseR || 0, baseT: g.baseT || 0, tags: g.tags || {} };
+    });
     return {
       cls: R.cls || null, gender: R.gender || 'm', lv: R.lv || 1, act: R.act || 1,
       trials: R.trials || 0, stam: R.stam != null ? R.stam : 0, dead: !!R.dead,
@@ -7262,6 +7692,7 @@ function learnSummary() {
       dq: dq ? { done: dq.list.filter(q => q.cur >= q.need).length, got: dq.list.filter(q => q.got).length, tot: dq.list.length, chest: !!dq.chest, list: dq.list.map(q => ({ em: q.em, txt: q.txt, cur: q.cur, need: q.need, got: !!q.got })) } : null,
       goal: g ? { em: g.em, title: g.title, cur: g.cur, need: g.need, lvBar: !!g.lvBar } : null,
       cyc: cyc ? { num: cyc.num, fullSt: cyc.fullSt, stations: cyc.stations } : null,
+      growth: compactGrowth,
     };
   } catch (e) { return null; }
 }
@@ -7293,6 +7724,10 @@ function qWire(q) { const o = {}; for (const k in q) if (typeof q[k] !== 'functi
 // 事件：存在平板上，老師版收到（ack）才刪掉；離線時累積，連上再補傳
 function ev(e) {
   if (e.k === 'ans' || e.k === 'trace') LAST_ANS_T = Date.now();
+  if (e.k === 'ans' && !e.extra && !e.tch && e.att === 0 && typeof recordGrowth === 'function') {
+    const firstTag = e.tag || (Array.isArray(e.steps) && e.steps[0] ? vertTag(e.steps[0], e.q ? e.q.op === '-' : true) : '');
+    recordGrowth(e.st, !!e.ok, firstTag);
+  }
   e.id = SEAT + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
   e.time = Date.now(); e.day = todayStr();
   D.pending.push(slimEv(e)); if (D.pending.length > 400) D.pending.splice(0, D.pending.length - 400); slimPending(D.pending);
@@ -7317,6 +7752,10 @@ function applyCmd(c) {
   const t = D.t; let changed = false;
   if (c.mon !== undefined && t.mon !== c.mon) { t.mon = c.mon; changed = true; if (LIVE.scr === 'world' && W && !W.zone.safe && !c.mon) { toast('🔒 老師暫時把荒野怪獸區關起來了'); openWorld(currentTownId()); } }
   for (const k of ['wk', 'ua']) if (c[k] !== undefined && t[k] !== c[k]) { t[k] = c[k]; changed = true; }
+  if (Array.isArray(c.focus) && JSON.stringify(t.focus || []) !== JSON.stringify(c.focus)) {
+    t.focus = c.focus.slice(); changed = true;
+    if (typeof refreshGoalHud === 'function') refreshGoalHud();
+  }
   let acked = false;
   if (Array.isArray(c.ack) && c.ack.length) { const s = new Set(c.ack); const n0 = D.pending.length; D.pending = D.pending.filter(e => !s.has(e.id)); acked = D.pending.length !== n0; }
   if (acked && !changed) save();
@@ -7334,6 +7773,17 @@ function applyCmd(c) {
     const st = c.push.st;
     if (/^boss\d$/.test(st)) { toast('老師派了：頭目挑戰'); startBoss(+st.slice(4), true); }
     else if (PLAN.stations.some(s => s.id === st)) { toast('老師派了：' + STATIONS[st].name); startRound(st, true); }
+  }
+  if (c.coach && c.coach.id && D.seen.coach !== c.coach.id) {
+    D.seen.coach = c.coach.id; save();
+    const st = c.coach.st;
+    if (STATIONS[st]) showCoachIntro(st, c.coach.note || '');
+  }
+  if (c.praise && c.praise.id && D.seen.praise !== c.praise.id) {
+    D.seen.praise = c.praise.id;
+    D.praises = (D.praises || []).concat([{ text: c.praise.text, day: todayStr() }]).slice(-20);
+    save();
+    if (typeof showPraiseCard === 'function') showPraiseCard(c.praise);
   }
   // 老師接手操作：依序按下老師點的按鈕
   if (Array.isArray(c.acts)) for (const a of c.acts) if (a.id > lastAct) { lastAct = a.id; doAct(a.path); }
@@ -7490,26 +7940,51 @@ function readQs(pis, onlyEv) {
   }
   return qs;
 }
-function startRound(stId, pushed, forceLv) {
+function showCoachIntro(stId, note) {
+  stopWorld();
+  const S = STATIONS[stId], can = (typeof CAN_DO !== 'undefined' && CAN_DO[stId]) || S.skill;
+  const ov = document.createElement('div');
+  ov.className = 'gm-overlay';
+  ov.innerHTML = `<div class="gm-card coach">
+    <div class="gm-badge">🛟 老師的觀念小秘訣</div>
+    <h2>${S.em} 一起把【${esc(S.name)}】弄懂！</h2>
+    <div class="gm-body">
+      <div style="margin-bottom:8px">這一次我們不趕時間，先看一題<b>慢步範例</b>，而且每題都會打開 <b>💡 小提示</b> 陪你一起想！</div>
+      <div style="background:rgba(47,168,79,.15);border:1.5px solid #2fa84f;border-radius:12px;padding:8px 12px;margin:8px 0">🎯 目標：<b>${esc(can)}</b></div>
+      ${note ? `<div style="background:rgba(255,210,76,.16);border:1.5px solid #e6b83e;border-radius:12px;padding:8px 12px">👩‍🏫 老師提醒：<b>${esc(note)}</b></div>` : ''}
+    </div>
+    <button class="btn primary lg" id="coGo" style="margin-top:12px">👀 先看範例，慢慢開始 ➜</button>
+  </div>`;
+  document.body.append(ov);
+  tone([523, 659, 784], .12, 'triangle', .1);
+  ov.querySelector('#coGo').onclick = () => {
+    sTap(); ov.remove();
+    const baseLv = Math.max(0, Math.min(levelsOf(stId) - 1, (D.stars[stId] || 0) - 1));
+    startRound(stId, true, baseLv, { coach: true });
+  };
+}
+function startRound(stId, pushed, forceLv, opt = {}) {
   stopWorld();
   LAST_ST = stId;
+  const isCoach = !!opt.coach;
   let qs = [];
   if (stId === 'read') {
     const used = D.readUsed || [];
     let pool = READ_BANK.map((_, i) => i).filter(i => !used.includes(i));
     if (pool.length < 2) { pool = READ_BANK.map((_, i) => i); D.readUsed = []; }
-    const p2 = shuffle(pool).slice(0, 2); D.readUsed = (D.readUsed || []).concat(p2); save();
+    const p2 = shuffle(pool).slice(0, isCoach ? 1 : 2); D.readUsed = (D.readUsed || []).concat(p2); save();
     qs = readQs(p2); markLucky(qs);
   } else {
     const lv = forceLv != null ? forceLv : curLv(stId);
-    for (let i = 0; i < roundSize(stId); i++) qs.push(makeQ(stId, lv));
-    // 上一輪沒過：先看一題範例（不計分），再開始
+    const cnt = isCoach ? Math.max(3, Math.min(4, roundSize(stId))) : roundSize(stId);
+    for (let i = 0; i < cnt; i++) qs.push(makeQ(stId, lv));
+    // 上一輪沒過，或老師啟動「🛟 支架帶學」：先看一題範例（不計分），再開始
     markLucky(qs);
-    if ((D.fail[stId] || 0) >= 1 && (D.stars[stId] || 0) < levelsOf(stId)) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
-    G = { mode: 'round', st: stId, lv, qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
+    if (isCoach || ((D.fail[stId] || 0) >= 1 && (D.stars[stId] || 0) < levelsOf(stId))) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
+    G = { mode: 'round', st: stId, lv, qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed, coach: isCoach };
     return showQ();
   }
-  G = { mode: 'round', st: stId, lv: forceLv != null ? forceLv : curLv(stId), qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
+  G = { mode: 'round', st: stId, lv: forceLv != null ? forceLv : curLv(stId), qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed, coach: isCoach };
   showQ();
 }
 function startBoss(w, pushed) {
@@ -7521,7 +7996,7 @@ function startBoss(w, pushed) {
   G = { mode: 'boss', w, qs: shuffle(qs), i: 0, first: [], hp: n, hpMax: n, hearts: 3, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
   showQ();
 }
-function needAutoHint() { return G.mode === 'round' && ((D.fail[G.st] || 0) >= 1 || !(D.seen.lv || {})[G.st + '_' + G.lv]); }
+function needAutoHint() { return G.mode === 'round' && (!!G.coach || (D.fail[G.st] || 0) >= 1 || !(D.seen.lv || {})[G.st + '_' + G.lv]); }
 function stopQ() { SC = null; }
 function dotsState() { return G.qs.map((x, k) => (G.first[k] === true ? 'r' : G.first[k] === false ? 'w' : '') + (x.extra || x.demo ? 'x' : '')); }
 
@@ -7536,6 +8011,7 @@ function showQ() {
   let head = `<div class="q-head"><button class="btn sm rpg" id="quit">← 回城鎮</button><div class="gname">${G.mode === 'revive' ? `⚡ 靈魂復活儀式（${sanctumTitle(q.st)}）` : G.mode === 'boss' ? `${PLAN.boss.em} ${G.w === 6 ? '遠古魔主' : '本週魔主'}討伐` : `${S.em} ${sanctumTitle(q.st)}<span class="lvtag">第 ${G.lv + 1} 階・${(LEVELS[G.st] || [])[G.lv] || ''}</span>`}</div>
     <div class="dots">${G.qs.map((x, k) => `<span class="dot ${k === G.i ? 'cur' : ''} ${G.first[k] === true ? 'r' : G.first[k] === false ? 'w' : ''} ${x.extra || x.demo ? 'x' : ''}"></span>`).join('')}</div>
     ${G.combo >= 2 ? `<span class="w-cycle-pill" style="color:#ff9e5c">🔥 連破 ${G.combo}</span>` : ''}<button class="btn sm rpg gold2" id="hintb">💡 秘卷提示</button></div>`;
+  if (G.coach) head += `<div class="q-revbar" style="border-color:#4be37a;background:linear-gradient(90deg,#153d28,#11261c)"><span style="font-size:24px">🛟</span><div style="flex:1"><b style="color:#7ef29d">老師觀念帶學模式：慢慢看題目和小提示，先想懂再作答！</b></div></div>`;
   if (G.mode === 'revive') head += `<div class="q-revbar"><span style="font-size:28px">⚡</span><div style="flex:1"><b style="color:#ffd24c">靈魂復活祭壇：收集聖光 ${G.okCnt} / ${G.need}（答對 3 題即滿血復活）</b><span class="rpg-muted" style="margin-left:10px">（失敗將召來新試煉，直到集滿 3 道聖光）</span></div><span style="font-size:24px">${'💎'.repeat(G.okCnt)}${'◇'.repeat(Math.max(0, G.need - G.okCnt))}</span></div>`;
   if (G.mode === 'boss') head += `<div class="q-revbar" style="border-color:#ff7b7b"><span id="bem" style="font-size:32px">${PLAN.boss.em}</span><div style="flex:1"><b style="color:#ffd24c">${PLAN.boss.name}</b><div class="hp" style="height:14px;margin-top:3px"><i style="width:${G.hp / G.hpMax * 100}%"></i></div></div><div style="font-size:22px">${'❤️'.repeat(G.hearts)}${'🤍'.repeat(3 - G.hearts)}</div></div>`;
   let passage = '';
@@ -7996,7 +8472,9 @@ function roundEnd() {
   const st = D.stats[G.st] = D.stats[G.st] || { r: 0, t: 0 }; st.r += right; st.t += tot;
   D.log.push({ d: todayStr(), st: G.st, r: right, t: tot, star: gotStar ? D.stars[G.st] : 0, sec, rev: before >= L || undefined });
   if (G.mode === 'round') { questEv('round'); if (STATIONS[G.st]) questEv(STATIONS[G.st].subj); if (gotStar) questEv('star'); }
-  save(); ev({ k: 'round', st: G.st, lv: G.lv, r: right, t: tot, star: D.stars[G.st] || 0, got: gotStar, sec, pushed: G.pushed, fail: D.fail[G.st] });
+  const gMile = typeof checkGrowthMilestone === 'function' ? checkGrowthMilestone(G.st, right, tot, !!G.coach) : null;
+  const gMirror = typeof growthMirrorHTML === 'function' ? growthMirrorHTML(G.st, right, tot, !!G.coach) : '';
+  save(); ev({ k: 'round', st: G.st, lv: G.lv, r: right, t: tot, star: D.stars[G.st] || 0, got: gotStar, sec, pushed: G.pushed, coach: G.coach || undefined, fail: D.fail[G.st] });
   live({ scr: 'result', qid: null, inp: null, res: { r: right, t: tot, star: D.stars[G.st] || 0 }, stuck: false });
   const S = STATIONS[G.st], n = Math.min(L, D.stars[G.st] || 0);
   const bk = blocked(G.st), rec = recommend(G.st);
@@ -8014,6 +8492,7 @@ function roundEnd() {
         <div style="font-size:38px;font-weight:900;color:#ffd24c;line-height:1.1">破除 ${right} / ${tot}</div>
         <div style="font-size:18px">🪙 +${G.coins}　⏱️ ${fmtS(sec)}</div>
         <div style="font-size:17px;color:#7fd6ff;font-weight:900">⚡ 出征體力 +${G.stam || 0}（現在 ${R.stam || 0} 點）</div>
+        ${gMirror}
         <div class="res-goal">${(() => { const g = mainGoal(), dq = dailyQ(); return `<div>${g.em} <b>${g.title}</b>：${g.lvBar ? `Lv.${g.cur}／建議 Lv.${g.need}` : `${g.cur}／${g.need}`}</div><div class="wg-daily">${dq.list.map(q => `<span class="${q.got ? 'got' : q.cur >= q.need ? 'done' : ''}">${q.em} ${q.txt.replace(/^(在聖殿|在荒野|用封印卡)/, '')} ${q.got ? '✔' : `${q.cur}/${q.need}`}</span>`).join('')}</div>`; })()}</div>
         ${gotStar ? `<div style="font-size:18px;font-weight:900;color:#6be38c">${n >= L ? '🏅 這座聖殿已全部精通！' : `⭐ 聖殿升階！下一階：${LEVELS[G.st][n]}`}</div>`
           : pass ? '<div style="font-size:17px;color:#6be38c">✨ 試煉成功！獲得聖殿印記 +1</div>'
@@ -8033,6 +8512,7 @@ function roundEnd() {
   $('#tomap').onclick = () => openWorld(currentTownId());
   $('#tomon').onclick = () => { sTap(); const a = ACTS[Math.min(3, (rpgD().act || 1) - 1)]; openWorld(rpgD().dead || !monsterOpen() ? a.town : a.zones[1]); };
   if (other) $('#go2').onclick = () => startRound(other.id);
+  if (gMile && typeof showGrowthMilestone === 'function') setTimeout(() => showGrowthMilestone(gMile), 600);
 }
 function bossEnd(win) {
   stopQ();
