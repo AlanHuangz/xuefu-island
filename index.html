@@ -4950,44 +4950,74 @@ const DOLL_G = {"a_chain": [0, 0, 0.5, 0.497, 0.3967], "a_dragon": [1, 0, 0.5, 0
 // 老師：「換了武器和服裝，外表都沒有改變」→ 角色圖拆成圖層，武器、頭盔、鎧甲、副手、鞋子都疊上去
 // 圖層由 美術素材/換裝圖層.py 產生；圖還沒載入時先用原本的整張角色圖
 // =========================================================
-const DOLL = { im: {}, cache: {}, eq: {}, n: 0 }, DPX = 90, DPY = 80;
+const DOLL = { im: {}, cache: {}, eq: {}, n: 0 }, DPX = 110, DPY = 90;
 function dollImg(n) {
   let o = DOLL.im[n];
   if (!o) { o = DOLL.im[n] = new Image(); if (location.protocol !== 'file:') o.crossOrigin = 'anonymous'; o.onload = () => { o.ok = 1; dollPaint(); }; o.src = ART_BASE + n + '.webp'; }
   return o.ok ? o : null;
 }
-const AIMED = { crossbow: 88, handxbow: 88, bow: 0 };
 const dollKey = (id, eq) => id + '|' + SLOT_ORDER.map(k => { const i = eq && eq[k]; return i ? `${i.style},${i.rar},${i.elem || ''},${i.enh || 0},${String(i.id).startsWith('init_a') ? 1 : ''}` : ''; }).join('|');
+// ---------- 背後長出來的東西：翅膀、頭飾、背上的武器（全部畫在角色「後面」，所以不會有硬貼上去的感覺）----------
+const TIER = { common: 0, magic: 1, rare: 2, legendary: 3, mythic: 4 };
+const TINT = { common: ['#f4f7ff', '#a9b4c8', '#4a5468'], magic: ['#e6f6ff', '#58b4ff', '#1b4f9c'], rare: ['#fffbe0', '#ffd24c', '#a06a08'], legendary: ['#fff0d8', '#ff9a3c', '#a83c08'], mythic: ['#ffe3ea', '#ff4f78', '#8c0f36'] };
+const WTINT = { plate: ['#ffffff', '#ffe9b0', '#c98f2c'], dragon: ['#ff7a5c', '#c11f33', '#3a0a18'], robe: ['#d9fbff', '#a77bff', '#4a1c9c'], chain: ['#ffffff', '#8fdcff', '#1f6fb5'], tunic: ['#e4ffb0', '#6fc24a', '#2c6a2a'] }; // 翅膀跟著衣服同色；稀有度看大小和光
+function dPath(x, pts, fill, lw = 3) { x.beginPath(); pts(x); x.closePath(); x.fillStyle = fill; x.fill(); if (lw) { x.lineWidth = lw; x.strokeStyle = '#1c1226'; x.stroke(); } }
+const dGrad = (x, r, c) => { const g = x.createLinearGradient(0, 0, r, 0); g.addColorStop(0, c[2]); g.addColorStop(.35, c[1]); g.addColorStop(1, c[0]); return g; };
+function feather(x, ang, r, w, c) { // 一根羽毛：從原點往外長
+  x.save(); x.rotate(ang); dPath(x, q => { q.moveTo(0, -w * .3); q.bezierCurveTo(r * .35, -w * 1.05, r * .8, -w * .8, r, w * .12); q.bezierCurveTo(r * .78, w * .75, r * .35, w * .75, 0, w * .3); }, dGrad(x, r, c), 2.6);
+  x.strokeStyle = 'rgba(40,20,50,.28)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(r * .12, 0); x.quadraticCurveTo(r * .5, -w * .16, r * .88, w * .06); x.stroke(); x.restore();
+}
+const WINGS = {
+  plate(x, R, c, t) { // 天使翅膀：三層羽毛
+    [[7 + t, 1, 21, -1.12, .62], [6 + t, .72, 18, -1.02, .5], [5, .45, 15, -.92, .36]].forEach(([n, k, w, a0, a1]) => { for (let i = n - 1; i >= 0; i--) { const f = i / (n - 1); feather(x, a0 + (a1 - a0) * f, R * k * (1 - f * .42), w * R / 150, c); } });
+  },
+  dragon(x, R, c) { // 龍翼：骨架＋翼膜
+    const P = [[.94, -.78], [1.02, -.12], [.80, .34], [.46, .58]].map(p => [p[0] * R, p[1] * R]), el = [R * .42, -R * .58];
+    dPath(x, q => { q.moveTo(0, 0); q.quadraticCurveTo(R * .12, -R * .4, el[0], el[1]); q.quadraticCurveTo(R * .7, -R * .82, P[0][0], P[0][1]); for (let i = 1; i < 4; i++) { const a = P[i - 1], b = P[i]; q.quadraticCurveTo((a[0] + b[0]) / 2 - R * .24, (a[1] + b[1]) / 2 - R * .03, b[0], b[1]); } q.quadraticCurveTo(R * .22, R * .3, 0, R * .18); }, dGrad(x, R, ['#d8334a', '#8c1430', '#2a0814']), 3.4);
+    x.lineCap = 'round'; const bone = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(R * .12, -R * .4, el[0], el[1]); P.forEach((p, i) => { x.moveTo(el[0], el[1]); x.quadraticCurveTo((el[0] + p[0]) / 2 + (i ? R * .05 : 0), (el[1] + p[1]) / 2 - R * .07, p[0], p[1]); }); x.stroke(); };
+    bone(R * .075, '#1c1226'); bone(R * .038, c[1]); dPath(x, q => { q.moveTo(el[0] - R * .05, el[1] + R * .02); q.lineTo(el[0] - R * .02, el[1] - R * .24); q.lineTo(el[0] + R * .07, el[1] - R * .02); }, c[0], 2.4);
+  },
+  robe(x, R, c) { // 星光蝶翼
+    const w = (a, r, k) => { x.save(); x.rotate(a); x.globalAlpha = .92; dPath(x, q => { q.moveTo(0, 0); q.bezierCurveTo(r * .2, -r * k, r * .95, -r * k * 1.05, r, -r * .12); q.bezierCurveTo(r * 1.02, r * k * .55, r * .35, r * k * .6, 0, 0); }, dGrad(x, r, c), 3); x.globalAlpha = .75; dPath(x, q => { q.moveTo(r * .28, -r * .06); q.bezierCurveTo(r * .4, -r * k * .6, r * .8, -r * k * .62, r * .82, -r * .12); q.bezierCurveTo(r * .8, r * k * .2, r * .45, r * k * .25, r * .28, -r * .06); }, '#ffffff66', 1.6); x.globalAlpha = 1; x.fillStyle = '#fff'; [[.62, -.2, 6], [.78, -.02, 4], [.5, .02, 3.5]].forEach(([a, b, s]) => { x.beginPath(); for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, z = (i % 2 ? .35 : 1) * s * r / 110; x.lineTo(r * a + Math.cos(q) * z, r * b + Math.sin(q) * z); } x.fill(); }); x.restore(); };
+    w(.62, R * .72, .5); w(-.42, R, .52);
+  },
+  chain(x, R, c, t) { // 冰晶刃：一片一片散開
+    const n = 4 + (t > 2 ? 1 : 0); for (let i = n - 1; i >= 0; i--) { const f = i / (n - 1), a = -1.08 + f * 1.5, r = R * (1 - Math.abs(f - .3) * .42), s = r * .16, w = 15 * R / 150; x.save(); x.rotate(a); dPath(x, q => { q.moveTo(s, 0); q.lineTo(r * .42, -w); q.lineTo(r, 0); q.lineTo(r * .42, w); }, dGrad(x, r, c), 2.8); dPath(x, q => { q.moveTo(s, 0); q.lineTo(r * .42, -w); q.lineTo(r, 0); }, 'rgba(255,255,255,.35)', 0); x.restore(); }
+  },
+  tunic(x, R, c) { // 葉片披風
+    [-.95, -.55, -.15, .25].forEach((a, i) => { const r = R * [.72, .86, .8, .62][i]; x.save(); x.rotate(a); dPath(x, q => { q.moveTo(0, 0); q.quadraticCurveTo(r * .45, -r * .3, r, 0); q.quadraticCurveTo(r * .45, r * .3, 0, 0); }, dGrad(x, r, c), 2.6); x.strokeStyle = 'rgba(30,20,40,.35)'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(r * .1, 0); x.lineTo(r * .85, 0); [.3, .5, .7].forEach(k => { x.moveTo(r * k, 0); x.lineTo(r * (k + .12), -r * .09); x.moveTo(r * k, 0); x.lineTo(r * (k + .12), r * .09); }); x.stroke(); x.restore(); });
+  },
+};
+const star = (x, cx, cy, s, col) => { x.save(); x.translate(cx, cy); dPath(x, q => { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, z = i % 2 ? s * .45 : s; q.lineTo(Math.cos(a) * z, Math.sin(a) * z); } }, col, 2.2); x.restore(); };
+const CREST = { // 頭後面的裝飾；原點＝頭的中心，r＝頭的半徑
+  horned(x, r, c) { [-1, 1].forEach(s => { x.save(); x.scale(s, 1); dPath(x, q => { q.moveTo(r * .62, -r * .35); q.bezierCurveTo(r * 1.5, -r * .5, r * 1.95, -r * 1.0, r * 1.62, -r * 1.85); q.bezierCurveTo(r * 1.55, -r * 1.25, r * 1.2, -r * .98, r * .55, -r * .92); }, (() => { const g = x.createLinearGradient(r * .6, -r * .4, r * 1.6, -r * 1.8); g.addColorStop(0, c[2]); g.addColorStop(.5, c[1]); g.addColorStop(1, c[0]); return g; })(), 3.2); x.strokeStyle = 'rgba(30,15,40,.45)'; x.lineWidth = 2.4; [[1.02, -.47, .98, -.93], [1.33, -.66, 1.2, -1.02], [1.56, -.95, 1.4, -1.2]].forEach(l => { x.beginPath(); x.moveTo(r * l[0], r * l[1]); x.lineTo(r * l[2], r * l[3]); x.stroke(); }); x.restore(); }); },
+  iron(x, r, c) { [-1, 1].forEach(s => { x.save(); x.scale(s, 1); x.translate(r * .7, -r * .1); [-1.25, -.95, -.65, -.35].forEach((a, i) => feather(x, a, r * [1.35, 1.25, 1.05, .8][i], r * .2, c)); x.restore(); }); },
+  crown(x, r, c) { // 浮在頭上的小皇冠
+    x.save(); x.translate(0, -r * 1.75); x.scale(.62, .62); const P = [[-1, .35], [-1.12, -.55], [-.55, -.08], [0, -.85], [.55, -.08], [1.12, -.55], [1, .35]], g = x.createLinearGradient(0, -r * .8, 0, r * .5); g.addColorStop(0, c[0]); g.addColorStop(.6, c[1]); g.addColorStop(1, c[2]);
+    dPath(x, q => { P.forEach((p, i) => i ? q.lineTo(p[0] * r, p[1] * r) : q.moveTo(p[0] * r, p[1] * r)); q.quadraticCurveTo(0, r * .62, -r, r * .35); }, g, 4); [[-1.12, -.55], [0, -.85], [1.12, -.55]].forEach(p => { x.beginPath(); x.arc(p[0] * r, p[1] * r, r * .15, 0, 7); x.fillStyle = c[0]; x.fill(); x.lineWidth = 3.5; x.strokeStyle = '#1c1226'; x.stroke(); }); dPath(x, q => { q.moveTo(0, -r * .22); q.lineTo(r * .17, r * .06); q.lineTo(0, r * .34); q.lineTo(-r * .17, r * .06); }, '#ff5c86', 3); x.restore();
+  },
+  wizard(x, r, c) { [[-1.42, -.75, .2], [-.78, -1.52, .26], [.78, -1.52, .26], [1.42, -.75, .2], [0, -1.86, .34]].forEach(p => star(x, p[0] * r, p[1] * r, p[2] * r, p[2] > .3 ? c[1] : c[0])); }, // 五顆守護星
+  hood(x, r, c) { [-1, 1].forEach(s => { x.save(); x.scale(s, 1); x.translate(r * .8, r * .1); [-.75, -.4].forEach((a, i) => { const q = r * [1.1, .8][i]; x.save(); x.rotate(a); dPath(x, z => { z.moveTo(0, 0); z.quadraticCurveTo(q * .45, -q * .32, q, 0); z.quadraticCurveTo(q * .45, q * .32, 0, 0); }, dGrad(x, q, c), 2.6); x.restore(); }); x.restore(); }); }, // 兩側葉片
+};
+const SUITS = ['chain', 'plate', 'robe', 'dragon'];
 // 疊好的一張圖（同樣的裝備只疊一次）；圖沒到齊回傳 null
 function dollMake(cls, g, eq) {
   const id = DOLL_H[cls + (g === 'f' ? '_f' : '')] ? cls + (g === 'f' ? '_f' : '') : cls, H = DOLL_H[id]; if (!H) return null;
   eq = eq || {}; const key = dollKey(id, eq); if (DOLL.cache[key]) return DOLL.cache[key];
-  const base = dollImg('doll_' + id), need = {}; let ok = !!base;
-  SLOT_ORDER.forEach(k => { const i = eq[k]; if (i && k !== 'amulet') { const m = dollImg('gear_' + (RARITY[i.rar] ? i.rar : 'common')); if (m) need[k] = m; else ok = false; } });
-  if (!ok) return null;
-  const w = base.width / 4, h = base.height, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w + DPX * 2; c.height = h + DPY + 24; x.translate(DPX, DPY);
-  const px = p => [p[0] * w / 10, p[1] * h / 10];
-  const put = (slot, name, at, u, ang = 0, flip = 1, glow) => {
-    const G = DOLL_G[name], im = need[slot]; if (!G || !im) return;
-    const S = u / G[4], C = DOLL_CELL; x.save(); x.translate(at[0], at[1]); x.rotate(ang * Math.PI / 180); x.scale(flip, 1);
-    if (glow) { x.shadowColor = glow; x.shadowBlur = 10 + (eq[slot].enh || 0) * 3; }
-    x.drawImage(im, G[0] * C, G[1] * C, C, C, -G[2] * S, -G[3] * S, S, S); x.restore();
-  };
-  const hel = eq.helm ? 1 : 0, layer = i => x.drawImage(base, i * w, 0, w, h, 0, 0, w, h);
-  layer(hel);
-  if (eq.boots) H.feet.forEach(f => put('boots', 'b_' + eq.boots.style, [px(f)[0] - 4, px(f)[1] - 6], H.body[2] * .92));
-  const arm = eq.armor; if (arm && !String(arm.id).startsWith('init_a')) put('armor', 'a_' + arm.style, px(H.body), H.body[2]);
-  const wp = eq.weapon, sh = eq.shield;
-  if (sh && sh.style === 'quiver') put('shield', 's_quiver', px(H.off), H.off[2]);
-  if (wp) {
-    const st = 'w_' + wp.style, el = wp.elem ? ELEMS[wp.elem].color : null, U = ['cannon', 'gun', 'handxbow', 'wand', 'orbwpn', 'dagger'].includes(wp.style) ? 74 : 60;
-    const ang = cls === 'archer' && AIMED[wp.style] != null ? AIMED[wp.style] : H.hand[2];
-    put('weapon', st, px(H.hand), U * (H.sx ? .9 : 1), ang, 1, el);
-    if (H.hand2) put('weapon', st, px(H.hand2), U * .92, H.hand2[2], -1, el);
+  const arm = eq.armor && !String(eq.armor.id).startsWith('init_a') ? eq.armor : null, wp = eq.weapon, rr = i => RARITY[i.rar] ? i.rar : 'common';
+  const base = dollImg(arm && SUITS.includes(arm.style) ? `suit_${id}_${arm.style}` : 'hero_' + id), gi = wp ? dollImg('gear_' + rr(wp)) : null; if (!base || (wp && !gi)) return null;
+  const w = base.width, h = base.height, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w + DPX * 2; c.height = h + DPY + 24; x.translate(DPX, DPY); x.lineJoin = 'round';
+  const px = p => [p[0] * w / 10, p[1] * h / 10], B = px(H.body), hd = px(H.head), gl = (t, c) => { x.shadowColor = t > 1 ? c : 'transparent'; x.shadowBlur = t > 1 ? 6 + t * 4 : 0; };
+  if (arm) { const t = TIER[rr(arm)], R = 118 + t * 15; for (const s of [-1, 1]) { x.save(); x.translate(B[0] + s * 12, B[1] - 26); x.scale(s, 1); gl(t, TINT[rr(arm)][1]); const l = document.createElement('canvas'); l.width = l.height = 440; const q = l.getContext('2d'); q.lineJoin = 'round'; q.translate(40, 230); (WINGS[arm.style] || WINGS.tunic)(q, R, WTINT[arm.style] || WTINT.tunic, t); x.drawImage(l, -40, -230); x.restore(); } }
+  if (eq.helm) { const t = TIER[rr(eq.helm)], l = document.createElement('canvas'), r = H.head[2] * .92; l.width = l.height = 300; const q = l.getContext('2d'); q.lineJoin = 'round'; q.translate(150, 170); (CREST[eq.helm.style === 'horned' && /barb|druid|lancer_f/.test(id) ? 'iron' : eq.helm.style] || CREST.iron)(q, r, TINT[rr(eq.helm)]); x.save(); gl(t, TINT[rr(eq.helm)][1]); x.drawImage(l, hd[0] - 150, hd[1] - 170); x.restore(); }
+  if (eq.boots) H.feet.forEach((f, i) => { // 腳踝的小翅膀、冰晶或葉片
+    const [fx, fy] = px(f), s = i ? 1 : -1, C = TINT[rr(eq.boots)], r = 34 + TIER[rr(eq.boots)] * 4; x.save(); x.translate(fx + s * 5, fy - 20); x.scale(s, 1);
+    if (eq.boots.style === 'steel') [-.9, -.3].forEach(a => { x.save(); x.rotate(a); dPath(x, q => { q.moveTo(0, 0); q.lineTo(r * .4, -5); q.lineTo(r, 0); q.lineTo(r * .4, 5); }, dGrad(x, r, C), 2); x.restore(); }); else [-.95, -.5, -.05].forEach((a, k) => feather(x, a, r * [1, .86, .66][k], eq.boots.style === 'wing' ? 7 : 5, C)); x.restore();
+  });
+  x.drawImage(base, 0, 0);
+  if (wp) { // 現在用的武器：完整的一把飄在左上方，稀有度和屬性看顏色
+    const G = DOLL_G['w_' + wp.style]; if (G) { const C = DOLL_CELL, S = 112, big = wp.elem ? ELEMS[wp.elem].color : TINT[rr(wp)][1]; x.save(); x.translate(-26, 40); const g = x.createRadialGradient(0, 0, 4, 0, 0, 62); g.addColorStop(0, big + 'b0'); g.addColorStop(1, big + '00'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 62, 0, 7); x.fill(); x.rotate(-.42); x.drawImage(gi, G[0] * C, G[1] * C, C, C, -S / 2, -S / 2, S, S); x.restore(); }
   }
-  layer(2 + hel);
-  if (eq.helm) put('helm', 'h_' + eq.helm.style, [px(H.head)[0], px(H.head)[1] - (eq.helm.style === 'hood' ? H.head[2] * .2 : 0)], H.head[2] * (eq.helm.style === 'hood' ? .95 : 1));
-  if (sh && sh.style !== 'quiver') put('shield', 's_' + sh.style, px(H.off), H.off[2], 0, 1, sh.style === 'orb' ? RARITY[sh.rar].color : null);
   const ks = Object.keys(DOLL.cache); if (ks.length > 40) delete DOLL.cache[ks[0]];
   return DOLL.cache[key] = { c, w, h };
 }
@@ -5007,7 +5037,7 @@ function dollPaint() {
   document.querySelectorAll('canvas[data-doll]').forEach(c => {
     if (c._done) return; const d = DOLL.eq[c.dataset.doll]; if (!d) return;
     const o = dollMake(d.cls, d.g, d.eq); if (!o) return; c._done = 1;
-    const x = c.getContext('2d'), k = Math.min(c.width / o.c.width, c.height / o.c.height) * 1.12, w = o.c.width * k, h = o.c.height * k;
+    const x = c.getContext('2d'), k = Math.min(c.width / (o.w + 172), c.height / (o.h + 104)), w = o.c.width * k, h = o.c.height * k;
     x.drawImage(o.c, (c.width - w) / 2, c.height - h + 10 * k, w, h);
   });
 }
@@ -7601,8 +7631,8 @@ function drawHero2D(ctx, p, clsId, eq, dead, label) {
   if (p.shield > 0) { ctx.strokeStyle = 'rgba(126,232,250,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -18, 32, 0, Math.PI * 2); ctx.stroke(); }
 
   const _sw = p.slashT > 0 ? Math.sin(Math.min(1, 1 - p.slashT / 0.24) * Math.PI) : 0;
-  if (drawDoll(ctx, clsId, p.g || heroGender(), eq, 12 + (dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1), 100, { dir: p.dir, flash: p.hitT > 0, alpha: dead ? 0.75 : 1, rot: (p.dir || 1) * (_sw * 0.3 + Math.sin(p.walkT || 0) * 0.05), sx: 1 + _sw * 0.1, sy: 1 - _sw * 0.05, glow: dead ? '#8fd3ff' : null, glowR: 10 })) {
-    if (label) { ctx.font = '900 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; drawTxt(ctx, label, 0, -112, 13, '#7ee8fa'); }
+  if (drawDoll(ctx, clsId, p.g || heroGender(), eq, 12 + (dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1), 122, { dir: p.dir, flash: p.hitT > 0, alpha: dead ? 0.75 : 1, rot: (p.dir || 1) * (_sw * 0.3 + Math.sin(p.walkT || 0) * 0.05), sx: 1 + _sw * 0.1, sy: 1 - _sw * 0.05, glow: dead ? '#8fd3ff' : null, glowR: 10 })) {
+    if (label) { ctx.font = '900 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; drawTxt(ctx, label, 0, -136, 13, '#7ee8fa'); }
     ctx.restore(); return;
   }
   const hn = heroArt(clsId, p.g);
