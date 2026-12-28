@@ -1132,6 +1132,19 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .lt-list div{display:grid;grid-template-columns:32px 96px 1fr auto;gap:8px;align-items:center;padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.12);opacity:.7}
 .lt-list div.on{opacity:1;background:rgba(255,210,76,.22)}.lt-list i{font-style:normal;font-weight:900}
 .gm-card.light-card{background:#fffaf0;color:#2b2140;opacity:1;animation:none}.light-ov{animation:none}
+.job .job-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+.job-card{background:linear-gradient(180deg,#261d33,#120e1a);border:3px solid var(--jc);border-radius:18px;color:#f5ebd6;padding:10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:17px;box-shadow:0 0 26px color-mix(in srgb,var(--jc) 35%,transparent)}
+.job-card h2{margin:0;color:var(--jc);font-size:28px}.job-card p{margin:0}.job-card ul{list-style:none;margin:4px 0;padding:0;text-align:left;line-height:1.6}
+.job-road{display:flex;gap:6px;align-items:center;justify-content:center;color:#8d82a0;font-size:15px;margin:5px 0;flex-wrap:wrap}.job-road span{border:2px solid var(--jc);border-radius:999px;padding:2px 10px;opacity:.6;color:#e8dff5}.job-road span.on{opacity:1;background:var(--jc);color:#1a1022;font-weight:900}
+.job-main{display:grid;grid-template-columns:300px 1fr;gap:20px;flex:1;min-height:0;align-items:center}.job-me{text-align:center}.job-me h2{margin:4px}
+.job-info{background:rgba(0,0,0,.35);border-radius:18px;padding:16px 24px;font-size:18px;text-align:center}.job-info h2{margin:0 0 8px;color:#ffd24c}.job-info h3{margin:14px 0 2px;font-size:16px;color:#cfc6e0}.job-info p{margin:8px 0}
+.job-q{display:grid;grid-template-columns:210px 1fr;gap:12px;align-items:center;text-align:left;margin:7px 0}.job-q.ok b{color:#6be38c}.job-q.ok b::after{content:' ✔'}
+.job-end{text-align:center;justify-content:center;align-items:center;font-size:20px}.job-end h1{margin:6px 0;color:#ffd24c}
+.job-halo{border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--jc) 55%,transparent),transparent 68%);padding:10px 60px}
+.wg-go{display:block;width:100%;margin-top:6px;border:0;border-radius:10px;padding:8px;font-size:17px;font-weight:900;background:linear-gradient(#ffe07a,#f0a92e);color:#3a2200;cursor:pointer}
+.cls-grid.eight{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}.eight .cls-card{padding:6px 8px;font-size:13px}
+.sk-grid.four{grid-template-columns:repeat(4,1fr)}
+.need-cls{display:inline-block;background:#5a2030;color:#ffc9d2;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:900}
 </style>
 </head>
 <body class="student">
@@ -4466,6 +4479,7 @@ function gearArtSVG(it, size = 54) {
 // 🛡️ 暗黑英雄立繪 SVG（支援全部武器、太古神武雙符文光環、重肩甲）
 // =========================================================
 function heroPortraitSVG(clsId, eq, size = 160, g) {
+  if (typeof dollTag === 'function' && DOLL_H[clsId]) return dollTag(clsId, g || heroGender(), eq, size);
   if (typeof heroArtRaw === 'function' && typeof artImgTag === 'function') {
     const want = heroArtRaw(clsId, g), base = 'hero_' + (CLASSES[clsId] ? clsId : 'barb');
     if (typeof ART_NAMES !== 'undefined' && ART_NAMES.includes(want)) return artImgTag(want, size, 'hero-pt', want !== base ? base : '');
@@ -4610,8 +4624,9 @@ function monsterSVG(id, size = 110) {
 const ART_NAMES = [
   'hero_barb', 'hero_archer', 'hero_mage', 'hero_paladin',
   'hero_barb_f', 'hero_archer_f', 'hero_mage_f', 'hero_paladin_f',
+  'hero_ninja', 'hero_ninja_f', 'hero_lancer', 'hero_lancer_f', 'hero_druid', 'hero_druid_f', 'hero_gunner', 'hero_gunner_f',
   'mon_slime', 'mon_goblin', 'mon_crab', 'mon_imp', 'mon_golem', 'mon_sprout', 'mon_skelly', 'mon_wolf', 'mon_octo', 'mon_knight', 'mon_hydra', 'mon_diablo',
-  'bld_workshop', 'bld_academy', 'bld_tower',
+  'bld_workshop', 'bld_academy', 'bld_spire', 'bld_star', 'bld_job',
   'prop_tree', 'prop_rock', 'prop_cactus', 'prop_brazier', 'prop_campfire', 'prop_portal', 'prop_altar', 'prop_shrine',
   'guide_owl',
   'tex_grass', 'tex_path', 'tex_frost', 'tex_dungeon', 'tex_sand', 'tex_lava', 'tex_jungle', 'tex_fortress', 'tex_abyss',
@@ -4718,6 +4733,10 @@ function drawEntityArt(ctx, en) {
     return true;
   }
   if (en.kind === 'portal') {
+    if (en.to === 'tower' && W.zone.safe && artOk('bld_star')) {
+      const lk = noStam(); shadow(58, 20); drawGlow(ctx, x, y - 150, 120 + Math.sin(W.t * 3) * 12, 'rgb(150,150,255)', .55);
+      drawArt(ctx, 'bld_star', x, y + 20, 236, { gray: lk }); drawTag(ctx, x, y - 226, `🌟 星塔・第 ${towerD().f} 層`, lk ? '#ff9e8a' : '#ffe58a', lk ? '🔒 ' + wildLock().title : '沒有盡頭的挑戰'); return true;
+    }
     if (!artOk('prop_portal')) return false;
     const dst = ZONES[en.to], sb = bossSealBlocked(en.to);
     const locked = sb || (dst && (dst.act > rpgD().act || (!dst.safe && (rpgD().dead || noStam()))));
@@ -4730,11 +4749,11 @@ function drawEntityArt(ctx, en) {
   }
   if (en.kind !== 'station' && en.kind !== 'service') return false;
   const isSt = en.kind === 'station', subj = isSt && STATIONS[en.stId] ? STATIONS[en.stId].subj : null;
-  const name = en.bld === 'npc' ? 'prop_shrine' : en.bld === 'tower' ? 'bld_tower' : (en.bld === 'forge' || subj === 'ma') ? 'bld_workshop' : 'bld_academy';
+  const name = en.bld === 'npc' ? 'prop_shrine' : en.bld === 'job' ? 'bld_job' : en.bld === 'tower' ? 'bld_spire' : (en.bld === 'forge' || subj === 'ma') ? 'bld_workshop' : 'bld_academy';
   if (!artOk(name)) return false;
   const bk = isSt ? blocked(en.stId) : null, rec = isSt ? worldRec() : null, isRec = rec && rec.id === en.stId;
-  const h = name === 'bld_tower' ? 158 : name === 'prop_shrine' ? 112 : 136;
-  shadow(name === 'bld_tower' ? 50 : 66, 20, 6);
+  const h = name === 'bld_spire' ? 158 : name === 'prop_shrine' ? 112 : 136;
+  shadow(name === 'bld_spire' ? 50 : 66, 20, 6);
   if (near || isRec) { ctx.strokeStyle = near ? '#fff' : '#ffd24c'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.ellipse(x, y + 10, 70, 26, 0, 0, Math.PI * 2); ctx.stroke(); }
   drawArt(ctx, name, x, y + 16, h, { gray: !!bk, glow: isRec ? '#ffd24c' : null, glowR: 12 + Math.sin(W.t * 5) * 5 });
   const topY = y + 16 - h - 14;
@@ -4759,6 +4778,79 @@ function drawMobBar(ctx, mob, by) {
   const t = lowHp ? `🃏 殘血！快按封印收服` : `Lv.${m.lv} ${m.name} ${ELEMS[m.elem].em}`;
   ctx.strokeText(t, x, by - 5); ctx.fillStyle = lowHp ? '#ffd24c' : '#fff'; ctx.fillText(t, x, by - 5);
 }
+
+// 由 美術素材/換裝圖層.py 產生，不要手改
+const DOLL_H = {"barb": {"hand": [2.85, 6.2, -20], "off": [8.5, 5.6, 40], "head": [5.75, 2.65, 56], "body": [5.9, 5.75, 50], "feet": [[3.9, 9.45], [7.4, 9.4]]}, "barb_f": {"hand": [2.85, 6.2, -20], "off": [8.5, 5.6, 40], "head": [5.75, 2.65, 56], "body": [5.9, 5.75, 50], "feet": [[3.9, 9.45], [7.4, 9.4]]}, "archer": {"hand": [8.6, 4.45, 0], "off": [1.7, 3.9, 38], "head": [4.85, 2.45, 60], "body": [4.95, 5.65, 50], "feet": [[2.85, 9.4], [6.2, 9.4]]}, "archer_f": {"hand": [8.6, 4.45, 0], "off": [1.7, 3.9, 38], "head": [4.85, 2.45, 60], "body": [4.95, 5.65, 50], "feet": [[2.85, 9.4], [6.2, 9.4]]}, "mage": {"hand": [2.05, 6.8, -8], "off": [5.8, 7.0, 46], "head": [5.35, 3.6, 60], "body": [5.25, 7.05, 46], "feet": [[4.1, 9.6], [6.4, 9.5]], "sx": 0.55}, "mage_f": {"hand": [2.05, 6.8, -8], "off": [5.8, 7.0, 46], "head": [5.35, 3.6, 60], "body": [5.25, 7.05, 46], "feet": [[4.1, 9.6], [6.4, 9.5]], "sx": 0.55}, "paladin": {"hand": [2.4, 7.15, -32], "off": [8.3, 7.0, 58], "head": [5.6, 3.45, 60], "body": [5.05, 6.35, 46], "feet": [[4.0, 9.6], [6.9, 9.6]]}, "paladin_f": {"hand": [2.4, 7.15, -32], "off": [8.3, 7.0, 58], "head": [5.6, 3.45, 60], "body": [5.05, 6.35, 46], "feet": [[4.0, 9.6], [6.9, 9.6]]}, "ninja": {"hand": [7.75, 4.75, 48], "hand2": [2.5, 6.6, -58], "off": [3.7, 7.3, 20], "head": [5.75, 2.5, 58], "body": [5.25, 5.75, 46], "feet": [[2.8, 9.5], [6.9, 9.2]]}, "ninja_f": {"hand": [7.65, 6.6, 38], "hand2": [2.3, 6.95, -50], "off": [3.8, 7.5, 20], "head": [5.95, 2.85, 55], "body": [5.3, 6.05, 44], "feet": [[2.65, 9.5], [6.9, 9.3]]}, "lancer": {"hand": [6.45, 5.5, 61], "off": [3.1, 6.1, 32], "head": [4.95, 2.5, 62], "body": [4.85, 5.55, 46], "feet": [[2.85, 9.6], [6.1, 9.4]]}, "lancer_f": {"hand": [6.35, 4.7, 56], "off": [2.8, 5.9, 32], "head": [4.45, 2.5, 59], "body": [4.7, 5.3, 44], "feet": [[2.6, 9.6], [6.3, 9.3]]}, "druid": {"hand": [7.85, 5.6, 8], "off": [2.0, 7.2, 28], "head": [4.2, 2.45, 58], "body": [4.15, 5.75, 42], "feet": [[2.6, 9.5], [5.5, 9.4]], "sx": 0.6}, "druid_f": {"hand": [8.35, 5.8, 8], "off": [2.7, 7.0, 28], "head": [5.35, 2.75, 57], "body": [5.15, 5.95, 42], "feet": [[3.7, 9.5], [6.2, 9.4]], "sx": 0.6}, "gunner": {"hand": [7.2, 4.4, 62], "off": [0.9, 6.6, 28], "head": [4.05, 2.5, 55], "body": [3.75, 5.2, 40], "feet": [[1.4, 9.5], [5.8, 9.4]]}, "gunner_f": {"hand": [3.05, 3.6, -52], "off": [7.1, 5.6, 26], "head": [5.95, 1.75, 47], "body": [5.95, 4.8, 36], "feet": [[4.4, 9.5], [7.5, 9.5]]}};
+const DOLL_G = {"a_chain": [0, 0, 0.5, 0.497, 0.3967], "a_dragon": [1, 0, 0.5, 0.5277, 0.3592], "a_plate": [2, 0, 0.5, 0.5018, 0.3641], "a_robe": [3, 0, 0.5, 0.4207, 0.3955], "a_tunic": [4, 0, 0.5, 0.4968, 0.4088], "b_leather": [5, 0, 0.4281, 0.725, 0.8504], "b_steel": [6, 0, 0.4277, 0.725, 0.8504], "b_wing": [7, 0, 0.5891, 0.7175, 0.6846], "h_crown": [0, 1, 0.4999, 0.9145, 0.4628], "h_hood": [1, 1, 0.5, 0.5348, 0.4045], "h_horned": [2, 1, 0.5, 0.7109, 0.2758], "h_iron": [3, 1, 0.5, 0.7742, 0.3891], "h_wizard": [4, 1, 0.5, 0.8647, 0.2997], "s_buckler": [5, 1, 0.5, 0.5, 0.6472], "s_kite": [6, 1, 0.5, 0.4751, 0.5017], "s_orb": [7, 1, 0.496, 0.3773, 0.7204], "s_quiver": [0, 2, 0.4496, 0.6375, 0.5493], "s_spiked": [1, 2, 0.5, 0.5, 0.5057], "s_tome": [2, 2, 0.5, 0.5, 0.7958], "s_tower": [3, 2, 0.5, 0.5051, 0.4132], "w_axe": [4, 2, 0.4667, 0.7675, 0.4274], "w_bow": [5, 2, 0.525, 0.5, 0.3571], "w_cannon": [6, 2, 0.5, 0.8067, 0.5956], "w_crossbow": [7, 2, 0.5, 0.8461, 0.4845], "w_dagger": [0, 3, 0.5, 0.7017, 0.6599], "w_dualblade": [1, 3, 0.485, 0.8604, 0.5003], "w_flail": [2, 3, 0.1685, 0.719, 0.592], "w_greatsword": [3, 3, 0.5, 0.7893, 0.3381], "w_gun": [4, 3, 0.5, 0.7779, 0.7411], "w_halberd": [5, 3, 0.4746, 0.7178, 0.2941], "w_hammer": [6, 3, 0.5, 0.764, 0.4258], "w_handxbow": [7, 3, 0.5, 0.8459, 0.6979], "w_javelin": [0, 4, 0.5, 0.6934, 0.3098], "w_katana": [1, 4, 0.48, 0.8194, 0.4151], "w_orbwpn": [2, 4, 0.5, 0.8023, 0.9159], "w_scepter": [3, 4, 0.5, 0.7633, 0.4114], "w_spear": [4, 4, 0.5, 0.6956, 0.2734], "w_staff": [5, 4, 0.5, 0.6857, 0.2998], "w_sword": [6, 4, 0.5, 0.786, 0.4431], "w_trident": [7, 4, 0.5, 0.7033, 0.2821], "w_twinstaff": [0, 5, 0.5, 0.6468, 0.2997], "w_vine": [1, 5, 0.5118, 0.6867, 0.2959], "w_wand": [2, 5, 0.5, 0.8088, 0.5889]}, DOLL_CELL = 180;
+
+// =========================================================
+// 🧥 換裝系統：身上看到的，就是真的裝上去的（2026-12-28 Claude）
+// 老師：「換了武器和服裝，外表都沒有改變」→ 角色圖拆成圖層，武器、頭盔、鎧甲、副手、鞋子都疊上去
+// 圖層由 美術素材/換裝圖層.py 產生；圖還沒載入時先用原本的整張角色圖
+// =========================================================
+const DOLL = { im: {}, cache: {}, eq: {}, n: 0 }, DPX = 90, DPY = 80;
+function dollImg(n) {
+  let o = DOLL.im[n];
+  if (!o) { o = DOLL.im[n] = new Image(); if (location.protocol !== 'file:') o.crossOrigin = 'anonymous'; o.onload = () => { o.ok = 1; dollPaint(); }; o.src = ART_BASE + n + '.webp'; }
+  return o.ok ? o : null;
+}
+const AIMED = { crossbow: 88, handxbow: 88, bow: 0 };
+const dollKey = (id, eq) => id + '|' + SLOT_ORDER.map(k => { const i = eq && eq[k]; return i ? `${i.style},${i.rar},${i.elem || ''},${i.enh || 0},${String(i.id).startsWith('init_a') ? 1 : ''}` : ''; }).join('|');
+// 疊好的一張圖（同樣的裝備只疊一次）；圖沒到齊回傳 null
+function dollMake(cls, g, eq) {
+  const id = DOLL_H[cls + (g === 'f' ? '_f' : '')] ? cls + (g === 'f' ? '_f' : '') : cls, H = DOLL_H[id]; if (!H) return null;
+  eq = eq || {}; const key = dollKey(id, eq); if (DOLL.cache[key]) return DOLL.cache[key];
+  const base = dollImg('doll_' + id), need = {}; let ok = !!base;
+  SLOT_ORDER.forEach(k => { const i = eq[k]; if (i && k !== 'amulet') { const m = dollImg('gear_' + (RARITY[i.rar] ? i.rar : 'common')); if (m) need[k] = m; else ok = false; } });
+  if (!ok) return null;
+  const w = base.width / 4, h = base.height, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w + DPX * 2; c.height = h + DPY + 24; x.translate(DPX, DPY);
+  const px = p => [p[0] * w / 10, p[1] * h / 10];
+  const put = (slot, name, at, u, ang = 0, flip = 1, glow) => {
+    const G = DOLL_G[name], im = need[slot]; if (!G || !im) return;
+    const S = u / G[4], C = DOLL_CELL; x.save(); x.translate(at[0], at[1]); x.rotate(ang * Math.PI / 180); x.scale(flip, 1);
+    if (glow) { x.shadowColor = glow; x.shadowBlur = 10 + (eq[slot].enh || 0) * 3; }
+    x.drawImage(im, G[0] * C, G[1] * C, C, C, -G[2] * S, -G[3] * S, S, S); x.restore();
+  };
+  const hel = eq.helm ? 1 : 0, layer = i => x.drawImage(base, i * w, 0, w, h, 0, 0, w, h);
+  layer(hel);
+  if (eq.boots) H.feet.forEach(f => put('boots', 'b_' + eq.boots.style, [px(f)[0] - 4, px(f)[1] - 6], H.body[2] * .92));
+  const arm = eq.armor; if (arm && !String(arm.id).startsWith('init_a')) put('armor', 'a_' + arm.style, px(H.body), H.body[2]);
+  const wp = eq.weapon, sh = eq.shield;
+  if (sh && sh.style === 'quiver') put('shield', 's_quiver', px(H.off), H.off[2]);
+  if (wp) {
+    const st = 'w_' + wp.style, el = wp.elem ? ELEMS[wp.elem].color : null, U = ['cannon', 'gun', 'handxbow', 'wand', 'orbwpn', 'dagger'].includes(wp.style) ? 74 : 60;
+    const ang = cls === 'archer' && AIMED[wp.style] != null ? AIMED[wp.style] : H.hand[2];
+    put('weapon', st, px(H.hand), U * (H.sx ? .9 : 1), ang, 1, el);
+    if (H.hand2) put('weapon', st, px(H.hand2), U * .92, H.hand2[2], -1, el);
+  }
+  layer(2 + hel);
+  if (eq.helm) put('helm', 'h_' + eq.helm.style, [px(H.head)[0], px(H.head)[1] - (eq.helm.style === 'hood' ? H.head[2] * .2 : 0)], H.head[2] * (eq.helm.style === 'hood' ? .95 : 1));
+  if (sh && sh.style !== 'quiver') put('shield', 's_' + sh.style, px(H.off), H.off[2], 0, 1, sh.style === 'orb' ? RARITY[sh.rar].color : null);
+  const ks = Object.keys(DOLL.cache); if (ks.length > 40) delete DOLL.cache[ks[0]];
+  return DOLL.cache[key] = { c, w, h };
+}
+// 世界裡：腳底在 (0, y)，身高 size
+function drawDoll(ctx, cls, g, eq, y, size, opt) {
+  const o = dollMake(cls, g, eq); if (!o) return false;
+  const k = size / o.h; DOLL.im._tmp = o.c; ART._doll = o.c;
+  return drawArt(ctx, '_doll', 0, y + 24 * k, o.c.height * k, opt);
+}
+// 選單、背包、作答畫面：先放一塊畫布，圖到齊再畫
+function dollTag(cls, g, eq, size) {
+  const id = 'd' + (++DOLL.n); DOLL.eq[id] = { cls, g, eq: Object.assign({}, eq) }; if (DOLL.n > 60) delete DOLL.eq['d' + (DOLL.n - 60)];
+  setTimeout(dollPaint, 0);
+  return `<canvas class="art-pt hero-pt doll" data-doll="${id}" data-hero="${'hero_' + cls + (g === 'f' ? '_f' : '')}" width="${size * 2}" height="${size * 2}" style="width:${size}px;height:${size}px"></canvas>`;
+}
+function dollPaint() {
+  document.querySelectorAll('canvas[data-doll]').forEach(c => {
+    if (c._done) return; const d = DOLL.eq[c.dataset.doll]; if (!d) return;
+    const o = dollMake(d.cls, d.g, d.eq); if (!o) return; c._done = 1;
+    const x = c.getContext('2d'), k = Math.min(c.width / o.c.width, c.height / o.c.height) * 1.12, w = o.c.width * k, h = o.c.height * k;
+    x.drawImage(o.c, (c.width - w) / 2, c.height - h + 10 * k, w, h);
+  });
+}
+// 老師端的同步畫面：畫布帶不過去，換成角色圖
+function dollSnap(root) { root.querySelectorAll('canvas[data-doll]').forEach(c => { const i = document.createElement('img'); i.src = ART_BASE + c.dataset.hero + '.webp'; i.style.cssText = c.style.cssText + ';object-fit:contain'; c.replaceWith(i); }); }
 
 // =========================================================
 // 🎯 主線目標・📅 今日任務・🦉 貓頭鷹導師新手教學（2026-12-21 Claude）
@@ -4797,6 +4889,7 @@ function dqDoneCnt() { return dailyQ().list.filter(q => q.cur >= q.need).length;
 
 function questEv(t, n = 1) {
   if (!D || !D.rpg || !rpgD().cls) return;
+  jobEv(t, n);
   const dq = dailyQ();
   dq.list.forEach(q => {
     if (q.t !== t || q.cur >= q.need) return;
@@ -4831,9 +4924,11 @@ function mainGoal() {
   const R = rpgD(), act = Math.min(4, R.act || 1), bz = bossZoneOf(act), seal = ACT_SEALS[bz], trials = R.trials || 0;
   if (R.dead) return { em: '👻', title: '先復活！', txt: '到城鎮中央 ⚡ 復活祭壇答題復活', cur: 0, need: 1, go: 'altar' };
   const nx = recommend(), door = nx && D.path.doors.find(d => d.st === nx.id), nm = nx ? `${STATIONS[nx.id].em} ${STATIONS[nx.id].name}` : '';
-  if (D.cur) return { em: '↩️', title: `接著做：${nm}`, txt: '上次做到一半，從同一題開始', cur: D.cur.i, need: D.cur.qs.length, go: 'station' };
+  if (D.cur) return { em: '↩️', title: `接著做：${D.cur.exam ? '📜 轉職考試' : nm}`, txt: '上次做到一半，從同一題開始', cur: D.cur.i, need: D.cur.qs.length, go: 'station' };
   if (openFix().length) return { em: '🔓', title: `先破解 ${openFix().length} 種錯題`, txt: '走進任何一座亮著的聖殿就會開始', cur: 0, need: openFix().length, go: 'station' };
   if (!D.path.done && nx) return { em: '🎯', title: `今天第 1 站：${nm}`, txt: `${door ? door.why + '。' : ''}過關就能出征荒野`, cur: 0, need: 1, go: 'station' };
+  const jg = jobGoal(); if (jg) return jg;
+  if (monsterOpen() && !wildLock() && (R.stam || 0) >= (W && !W.zone.safe ? 1 : 8) && !(seal && trials >= seal.trials && R.lv >= seal.recLv - 1 && !R.beatDiablo)) return towerGoal();
   const rc = realCounts();
   if (act >= 4 && R.beatDiablo && rc.solid < rc.total) return { em: '🌟', title: '真正的英雄：學會全部能力', txt: `下一站：${nm}`, cur: rc.solid, need: rc.total, go: 'station' };
   if (act >= 4 && R.beatDiablo) {
@@ -4847,7 +4942,7 @@ function mainGoal() {
   if (!monsterOpen()) return { em: '🏛️', title: `第 ${act} 幕：準備挑戰魔王`, txt: '老師還沒開放荒野，先在聖殿修煉變強', cur: trials, need: trials, go: 'station' };
   if ((R.stam || 0) <= 0 && !TEST) return { em: '⚡', title: '補充體力', txt: `下一站：${nm}`, cur: 0, need: 1, go: 'station' };
   if (seal && R.lv < seal.recLv - 1 && nx) return { em: '💪', title: `再升 ${seal.recLv - R.lv} 級，就能打魔王`, txt: `下一站：${nm}（過關會升級）`, cur: R.lv, need: seal.recLv, go: 'station', lvBar: true };
-  return { em: '👑', title: `第 ${act} 幕：打倒魔王`, txt: `前往【${ZONES[bz].name.replace(/^\S+\s/, '')}】打倒${bossMon ? bossMon.name : '守關魔王'}（建議 Lv.${seal ? seal.recLv : R.lv}）`, cur: R.lv, need: seal ? seal.recLv : R.lv, go: 'portal', lvBar: true };
+  return { em: '👑', zone: bz, title: `第 ${act} 幕：打倒魔王`, txt: `前往【${ZONES[bz].name.replace(/^\S+\s/, '')}】打倒${bossMon ? bossMon.name : '守關魔王'}（建議 Lv.${seal ? seal.recLv : R.lv}）`, cur: R.lv, need: seal ? seal.recLv : R.lv, go: 'portal', lvBar: true };
 }
 
 // 世界畫面要指向哪個目標（城鎮：聖殿／傳送門／祭壇；荒野：往前或回城的傳送門／魔王）
@@ -4860,9 +4955,11 @@ function goalTarget() {
   const z = W.zone;
   if (z.safe) {
     if (go === 'station') { const rec = worldRec(); return rec ? W.ents.find(e => e.kind === 'station' && e.stId === rec.id) : null; }
+    if (go === 'tower' || go === 'job') return W.ents.find(e => go === 'job' ? e.act === 'job' : e.to === 'tower');
     if (go === 'altar') return W.ents.find(e => e.kind === 'altar');
     return W.ents.find(e => e.kind === 'portal');
   }
+  if (z.id === 'tower') { const up = W.ents.find(e => e.to === 'tower'); if (up) return up; if (go === 'tower') return nearestMob(1e9); }
   if (go === 'portal') {
     const boss = W.mobs.find(m => m.isBoss && !m.dead); if (boss) return boss;
     return W.ents.find(e => e.kind === 'portal' && e.to === z.next) || null;
@@ -4875,7 +4972,7 @@ function goalHudHTML() {
   const pct = Math.max(0, Math.min(100, Math.round(g.cur / Math.max(1, g.need) * 100)));
   return `<div class="wg-main"><span class="wg-em">${g.em}</span><div class="wg-txt"><b>${g.title}</b><small>${g.txt}</small></div></div>
     <div class="wg-bar"><i style="width:${pct}%"></i><span>${g.lvBar ? `Lv.${g.cur} / 建議 Lv.${g.need}` : `${g.cur} / ${g.need}`}</span></div>
-    <div class="wg-daily">${dq.list.map(q => `<span class="${q.got ? 'got' : q.cur >= q.need ? 'done' : ''}" title="${q.txt}">${q.em} ${q.got ? '✔' : `${q.cur}/${q.need}`}</span>`).join('')}</div>`;
+    <div class="wg-daily">${dq.list.map(q => `<span class="${q.got ? 'got' : q.cur >= q.need ? 'done' : ''}" title="${q.txt}">${q.em} ${q.got ? '✔' : `${q.cur}/${q.need}`}</span>`).join('')}</div><button class="wg-go">▶ 帶我去</button>`;
 }
 function refreshGoalHud() { const el = document.getElementById('wGoal'); if (el) el.innerHTML = goalHudHTML(); }
 
@@ -5030,11 +5127,7 @@ function questsTabHTML() {
 function bindQuestsTab() {
   app.querySelectorAll('[data-dq-claim]').forEach(b => b.onclick = () => { if (claimDaily(+b.dataset.dqClaim)) openRPG('quests'); });
   const ch = $('#dqChest'); if (ch) ch.onclick = () => { const g = claimDailyChest(); if (g) toast(`🎁 每日寶箱：[${RARITY[g.rar].name}] ${g.name}＋🌟黃金封印卡！`); openRPG('quests'); };
-  const gg = $('#qGoGoal'); if (gg) gg.onclick = () => {
-    sTap(); const g = mainGoal();
-    if (g.go === 'station') { const rec = recommend(); if (rec && !blocked(rec.id)) { LAST_ST = rec.id; return startRound(rec.id); } }
-    openWorld(currentTownId());
-  };
+  const gg = $('#qGoGoal'); if (gg) gg.onclick = () => { sTap(); goGoal(); };
 }
 
 // =========================================================
@@ -5140,7 +5233,7 @@ function gainHeroExp(amount) {
 // =========================================================
 function skillRank(id) { return (rpgD().sk && rpgD().sk[id]) || 0; }
 function classSkillNodes(clsId) {
-  const brs = SKILL_TREES[clsId || rpgD().cls || 'barb'] || SKILL_TREES.barb;
+  const brs = branchesOf(clsId || rpgD().cls || 'barb');
   return brs.flatMap(b => b.nodes);
 }
 function totalSkillPoints() {
@@ -5225,6 +5318,7 @@ function totalStats() {
   st.mf += skillRank('a_mf') * 12 + skillRank('m_crit') * 10;
   if (st.powers.includes('luck')) st.mf += 25;
   if (R.partyOn && typeof PEERS === 'object' && Object.keys(PEERS).length > 0) st.mf += 15; // 連線組隊尋寶加成！
+  jobStats(st);
   st.crit = Math.min(78, st.crit);
   st.power = Math.round(st.atk * 3.2 + st.hp * 0.55 + st.def * 2.6 + st.crit * 2.4 + st.powers.length * 32 + spentSkillPoints() * 14);
   return st;
@@ -5430,7 +5524,7 @@ function gearCardHTML(it, cmpWith) {
         <div style="font-size:17px;font-weight:900;color:${rar.color}">${esc(it.name)}${it.enh ? ` +${it.enh}` : ''}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;align-items:center">
           <span class="rbadge ${it.rar}">${rar.name}</span>
-          <span class="rpg-muted">Lv.${it.lv} ${sl.name}</span>
+          <span class="rpg-muted">Lv.${it.lv} ${sl.name}</span>${canUse(it) ? '' : `<span class="need-cls">🔒 ${CLASSES[it.cls].name}專用</span>`}
           <span class="pow-pill">⚡戰力 ${sc}${powDelta}</span>
           ${el ? `<span style="background:rgba(255,255,255,.1);padding:1px 7px;border-radius:999px;font-size:12px;color:${el.color}">${el.em}${el.name}</span>` : ''}
           ${sockHTML}
@@ -5493,6 +5587,7 @@ function bindLootReveal(L) {
 
 function equipBagItem(bagIdx) {
   const R = rpgD();
+  const no = R.bag[bagIdx]; if (!canUse(no)) { sBad(); toast(`🔒 這是${CLASSES[no.cls].em}${CLASSES[no.cls].name}專用的。換成${CLASSES[no.cls].name}就能裝！`); return null; }
   const it = R.bag.splice(bagIdx, 1)[0];
   if (!it) return null;
   const old = R.eq[it.slot];
@@ -5530,21 +5625,16 @@ function openClassSelect(firstTime) {
         <button class="${!isF ? 'on' : ''}" data-g="m">👦 男生</button>
         <button class="${isF ? 'on' : ''}" data-g="f">👧 女生</button></div>
     </div>
-    <div class="cls-grid">${CLASS_LIST.map(cid => {
-      const C = CLASSES[cid], previewEq = makeStarterGear(cid), cur = R.cls === cid;
+    <div class="cls-grid eight">${CLASS_LIST.map(cid => {
+      const C = CLASSES[cid], previewEq = (R.kit && R.kit[cid]) || makeStarterGear(cid), cur = R.cls === cid;
       return `<button class="cls-card ${cur ? 'on' : ''}" data-pick-cls="${cid}">
         <div>
           <div style="font-size:24px;font-weight:900;color:${C.color}">${C.em} ${C.name}</div>
           <div class="rpg-muted" style="font-size:13px">${C.title}・${gTxt}</div>
         </div>
-        ${heroPortraitSVG(cid, cur ? R.eq : previewEq, 150, R.gender || 'm')}
-        <div style="text-align:left;width:100%;font-size:13.5px;line-height:1.45;background:rgba(0,0,0,.35);padding:8px;border-radius:10px">
-          <div>🗡️ 專屬武器：<b style="color:#ffd24c">${C.weaponType}</b></div>
-          <div>🛡️ 專屬副手：<b style="color:#9ad1ff">${C.offType}</b></div>
-          <div>✨ 必殺大招：<b style="color:#ffbe6b">${C.skillName}</b></div>
-          <div class="rpg-muted" style="font-size:12.5px;margin-top:3px">${C.desc}</div>
-        </div>
-        <div class="btn sm rpg ${cur ? 'gold2' : 'fire'}" style="width:100%;margin-top:6px">${cur ? `✅ 目前職業（${gTxt}・進入世界）` : `選擇 ${gTxt} ${C.name}！`}</div>
+        ${heroPortraitSVG(cid, cur ? R.eq : previewEq, 104, R.gender || 'm')}
+        <div style="width:100%;font-size:13px;line-height:1.4;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:10px"><b style="color:#ffd24c">🗡️ ${C.weaponType}</b><br><b style="color:#ffbe6b">${C.skillName}</b><br><span class="rpg-muted" style="font-size:12px">${C.desc}</span></div>
+        <div class="btn sm rpg ${cur ? 'gold2' : 'fire'}" style="width:100%;margin-top:6px">${cur ? `✅ 目前職業（${gTxt}・進入世界）` : `當${C.name}`}</div>
       </button>`;
     }).join('')}</div>
   </div>`);
@@ -5552,20 +5642,7 @@ function openClassSelect(firstTime) {
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { sTap(); R.gender = b.dataset.g; save(); live({ gender: R.gender }); openClassSelect(firstTime); });
   app.querySelectorAll('[data-pick-cls]').forEach(b => b.onclick = () => {
     const cid = b.dataset.pickCls;
-    const changed = R.cls && R.cls !== cid;
-    R.cls = cid;
-    if (changed) R.sk = {}; // 轉職免費歸還全部技能點到新職業技能樹！
-    // 如果剛選職業或換職業，若手上武器／副手不是這職業的，自動補一件同等級同品質該職業的武器與副手！
-    if (!R.eq.weapon || (changed && R.eq.weapon.cls && R.eq.weapon.cls !== cid)) {
-      const oldW = R.eq.weapon;
-      if (oldW) addGearToBag(oldW);
-      R.eq.weapon = genGear('weapon', oldW ? oldW.rar : 'common', R.lv, cid);
-    }
-    if (!R.eq.shield || (changed && R.eq.shield.cls && R.eq.shield.cls !== cid)) {
-      const oldS = R.eq.shield;
-      if (oldS) addGearToBag(oldS);
-      R.eq.shield = genGear('shield', oldS ? oldS.rar : 'common', R.lv, cid);
-    }
+    swapClass(cid);
     save(); sStar();
     toast(`⚔️ 成為【${CLASSES[cid].name}】！出發去冒險！`);
     openWorld(currentTownId());
@@ -5579,6 +5656,7 @@ let RPG_TAB = 'bag', RPG_SEL = null;
 
 function openRPG(tab) {
   stopWorld(); setRpgLock(true);
+  if (tab === 'job') return openJob();
   if (tab) RPG_TAB = tab;
   if (RPG_TAB === 'class') return openClassSelect(false);
   live({ scr: RPG_TAB === 'dex' ? 'dex' : 'rpg', rtab: RPG_TAB, st: null, qid: null, inp: null });
@@ -5607,7 +5685,7 @@ function openRPG(tab) {
       const it = R.bag[i];
       if (!it) { cells += `<div class="d-cell empty" data-drop-bag="1"></div>`; continue; }
       const isSel = RPG_SEL && RPG_SEL.from === 'bag' && RPG_SEL.key === it.id;
-      const up = itemScore(it) > itemScore(R.eq[it.slot]);
+      const up = canUse(it) && itemScore(it) > itemScore(R.eq[it.slot]);
       cells += `<div class="d-cell rar-${it.rar} ${isSel ? 'sel' : ''}" data-bag="${it.id}" data-drag-bag="${i}" data-drop-bag="1" title="${esc(it.name)}（可拖曳到左邊人物身上裝備）">
         ${up ? '<span class="up-dot">▲</span>' : ''}
         ${it.elem ? `<span class="el-dot">${ELEMS[it.elem].em}</span>` : ''}
@@ -5627,7 +5705,7 @@ function openRPG(tab) {
           ${slotBox('armor')}${slotBox('helm')}${slotBox('amulet')}
           ${slotBox('weapon')}
           <div class="d-doll-center" data-drop-hero="1">
-            ${heroPortraitSVG(R.cls || 'barb', R.eq, 138)}
+            ${heroPortraitSVG(R.cls || 'barb', R.eq, 168)}
             <span style="font-size:11px;color:#b8accc">拖曳裝備到身上換裝</span>
           </div>
           ${slotBox('shield')}
@@ -5671,7 +5749,7 @@ function openRPG(tab) {
       </div>
     </div>`;
   } else if (RPG_TAB === 'skills') {
-    const branches = SKILL_TREES[R.cls || 'barb'] || SKILL_TREES.barb;
+    const branches = branchesOf(R.cls || 'barb');
     const spFree = freeSkillPoints(), spTotal = totalSkillPoints(), spUsed = spentSkillPoints();
     body = `<div class="sk-head">
       <div style="font-size:17px;font-weight:900;color:${C.color}">${C.em} ${C.name}・暗黑三系技能樹（Lv.${R.lv}）</div>
@@ -5680,7 +5758,7 @@ function openRPG(tab) {
         <button class="btn sm rpg" id="skReset" ${spUsed ? '' : 'disabled'}>🔄 免費洗點</button>
       </div>
     </div>
-    <div class="sk-grid">${branches.map(br => `<div class="sk-branch">
+    <div class="sk-grid ${branches.length > 3 ? 'four' : ''}">${branches.map(br => `<div class="sk-branch">
       <div class="sk-btitle" style="color:${br.col}">${br.name}</div>
       ${br.nodes.map((nd, idx) => {
         const rk = skillRank(nd.id), maxed = rk >= nd.max, ok = canUpgradeSkill(nd);
@@ -6058,6 +6136,7 @@ function partyPacket() {
     seat: SEAT, zone: W.zone.id, x: Math.round(W.p.x), y: Math.round(W.p.y), dir: W.p.dir,
     cls: R.cls || 'barb', g: R.gender || 'm', lv: R.lv, dead: !!R.dead, li: lightD().n, slash: W.p.slashT > 0 ? 1 : 0,
     wRar: R.eq.weapon ? R.eq.weapon.rar : 'common', wSt: R.eq.weapon ? R.eq.weapon.style : 'sword', wEl: R.eq.weapon ? R.eq.weapon.elem : null,
+    jt: jobRoute() ? jobD().t : 0, jc: jobRoute() ? jobRoute().col : '', jn: jobTitle(), aSt: R.eq.armor && !String(R.eq.armor.id).startsWith('init_a') ? R.eq.armor.style : null, bSt: R.eq.boots ? R.eq.boots.style : null, bRar: R.eq.boots ? R.eq.boots.rar : 'common',
     aRar: R.eq.armor ? R.eq.armor.rar : 'common', hSt: R.eq.helm ? R.eq.helm.style : null, hRar: R.eq.helm ? R.eq.helm.rar : 'common',
     sSt: R.eq.shield ? R.eq.shield.style : null, sRar: R.eq.shield ? R.eq.shield.rar : 'common',
   };
@@ -6086,7 +6165,9 @@ function buildTownEntities(z) {
   ents.push({ kind: 'portal',  x: 960,  y: 195,  r: 54, to: z.gate, name: `👹 出發：${gateZ.name}`, em: '🚪' });
   ents.push({ kind: 'service', act: 'bag',    x: 825,  y: 830,  r: 42, bld: 'forge', roof: '#5e3d28', name: '⚒️ 暗黑背包倉庫', em: '🎒' });
   ents.push({ kind: 'service', act: 'skills', x: 1095, y: 830,  r: 42, bld: 'tower', roof: '#8c2d20', name: '🔥 技能樹聖壇',   em: '🔥' });
-  ents.push({ kind: 'service', act: 'class',  x: 825,  y: 1055, r: 42, bld: 'tower', roof: '#523478', name: '🎭 職業轉職祭壇', em: '🎭' });
+  ents.push({ kind: 'service', act: 'class',  x: 825,  y: 1055, r: 42, bld: 'tower', roof: '#523478', name: '🎭 換職業', em: '🎭' });
+  ents.push({ kind: 'service', act: 'job', x: 960, y: 985, r: 46, bld: 'job', roof: '#8c2d40', name: '🎖️ 轉職殿堂', em: '🎖️' });
+  ents.push({ kind: 'portal', x: 960, y: 1235, r: 52, to: 'tower', name: '🌟 星塔', em: '🌟' });
   ents.push({ kind: 'service', act: 'dex',    x: 1095, y: 1055, r: 42, bld: 'house', roof: '#8c6514', name: '📖 怪獸圖鑑屋',   em: '📖' });
 
   const trees = [];
@@ -6096,6 +6177,7 @@ function buildTownEntities(z) {
 }
 
 function buildWildEntities(z) {
+  if (z.id === 'tower') return buildTower(z);
   const ents = [];
   ents.push({ kind: 'portal', x: z.w / 2, y: z.h - 88, r: 48, to: z.prev, name: `← 返回 ${ZONES[z.prev].name}`, em: '🌀' });
   if (z.next) {
@@ -6164,6 +6246,7 @@ function openWorld(zoneId) {
   setRpgLock(true);
   const ts = totalStats(), C = heroClass();
   if (!zoneId || !ZONES[zoneId]) zoneId = LAST_ZONE && ZONES[LAST_ZONE] ? LAST_ZONE : currentTownId();
+  if (zoneId === 'tower') towerPrep();
   let z = ZONES[zoneId];
   // 檢查章節解鎖、魔王殿聖殿結界與陣亡限制
   if (z.act > R.act) { zoneId = currentTownId(); z = ZONES[zoneId]; }
@@ -6198,7 +6281,7 @@ function openWorld(zoneId) {
 
   render(`<div class="world-shell">
     <div class="w-top">
-      <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${C.name}${R.gender === 'f' ? '👧' : '👦'} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
+      <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${jobTitle()}${R.gender === 'f' ? '👧' : '👦'} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
       <span class="w-cycle-pill">🌟 學會 ${realCounts().solid}/${realCounts().total}・印記 ${R.trials || 0}</span>${lightPill()}
       <span class="w-cycle-pill" id="wStam" style="color:${(R.stam || 0) <= 2 ? '#ff7b7b' : '#7fd6ff'}" title="聖殿過關、弄懂錯題補體力；荒野打倒 1 隻魔物用 1 點">⚡ 體力 ${R.stam || 0}</span>
       <span class="w-cycle-pill" style="color:#ffd24c">🪙 ${D.coins}</span>
@@ -6223,6 +6306,7 @@ function openWorld(zoneId) {
         const zz = ZONES[zid], sb = bossSealBlocked(zid), locked = sb || (!zz.safe && (R.dead || !monsterOpen() || noStam()));
         return `<button class="wzbtn ${zid === zoneId ? 'on' : ''} ${locked ? 'lock' : ''}" data-wz="${zid}">${sb ? `🔒 ` : ''}${zz.name}${sb ? `(${sb.cur}/${sb.need})` : ''}</button>`;
       }).join('')}
+      <button class="wzbtn ${zoneId === 'tower' ? 'on' : ''} ${noStam() ? 'lock' : ''}" data-wz="tower">🌟 星塔 ${towerD().f} 層</button>
     </div>
     <div class="w-stage" id="wstage">
       <canvas id="wcv"></canvas>
@@ -6233,7 +6317,7 @@ function openWorld(zoneId) {
       <div class="joy-pad" id="joy"><div class="joy-knob" id="joyk"></div></div>
       <div class="act-pad">
         <button class="abtn pot" id="btnPot"><span>🧪</span><b id="potCd">喝水</b></button>
-        <button class="abtn spin" id="btnSpin"><span>✨</span><b>${C.id === 'archer' ? '箭雨' : C.id === 'mage' ? '風暴' : C.id === 'paladin' ? '聖光' : '旋風'}</b></button>
+        <button class="abtn spin" id="btnSpin"><span>✨</span><b>${C.btn || (C.id === 'archer' ? '箭雨' : C.id === 'mage' ? '風暴' : C.id === 'paladin' ? '聖光' : '旋風')}</b></button>
         <button class="abtn seal" id="btnSeal"><span>🃏</span><b id="sealCnt">封印×${sealTot}</b></button>
         <button class="abtn slash" id="btnSlash"><span>${C.em}</span><b>${C.attackKind === 'melee' ? '揮砍' : '攻擊'}</b></button>
       </div>
@@ -6267,7 +6351,7 @@ function openWorld(zoneId) {
     ts, cls: C,
     p: {
       x: px, y: py, dir: 1, ang: 0, spd: Math.round(C.spd * (1 + skillRank('a_spd') * 0.06)),
-      hp: ts.hp, maxHp: ts.hp, shield: initShield, energy: 40,
+      hp: ts.hp, maxHp: ts.hp, shield: initShield + (z.safe ? 0 : Math.round(ts.hp * jr('ward') * .1)), energy: Math.min(100, 40 + jr('eng') * 12),
       slashT: 0, slashCd: 0, spinT: 0, potCd: 0, hitT: 0, walkT: 0,
       hitCnt: 0, arcShieldCd: 4,
       tx: null, ty: null, targetMob: null, targetEnt: null,
@@ -6296,7 +6380,7 @@ function openWorld(zoneId) {
   $('#wCls').onclick = () => { sTap(); openClassSelect(false); };
   $('#wDex').onclick = () => { sTap(); openRPG('dex'); };
   $('#wQst').onclick = () => { sTap(); openRPG('quests'); };
-  $('#wGoal').onclick = e => { e.stopPropagation(); sTap(); openRPG('quests'); };
+  $('#wGoal').onclick = e => { e.stopPropagation(); sTap(); goGoal(); };
   $('#wGoal').onpointerdown = e => e.stopPropagation();
   $('#wTut').onclick = () => { sTap(); tutRestart(); openWorld(LAST_ZONE); };
   setTimeout(() => { const b = document.getElementById('wBan'); if (b) b.classList.add('fade'); }, 6000);
@@ -6483,7 +6567,7 @@ function doAttack(preferMob) {
   if (target) { p.ang = Math.atan2(target.y - p.y, target.x - p.x); p.dir = Math.cos(p.ang) >= 0 ? 1 : -1; }
   const col = W.ts.elem ? ELEMS[W.ts.elem].color : C.color;
   p.hitCnt = (p.hitCnt || 0) + 1;
-  const is3rd = p.hitCnt % 3 === 0;
+  const is3rd = p.hitCnt % 3 === 0; jobAtk(); if (!W) return;
   const atkSkillMul = 1 + (skillRank('b_atk') + skillRank('a_atk') + skillRank('m_atk') + skillRank('p_atk')) * 0.14;
 
   if (C.attackKind === 'bow' || C.attackKind === 'magic') {
@@ -6544,11 +6628,12 @@ function doUltimate() {
   if (!W || rpgD().dead) return;
   if (W.p.energy < 100) { sBad(); toast(`✨ 能量還差 ${100 - Math.floor(W.p.energy)}%！多攻擊集滿釋放【${W.cls.skillName}】`); return; }
   const p = W.p, C = W.cls, col = W.ts.elem ? ELEMS[W.ts.elem].color : C.color;
-  p.energy = 0; p.spinT = 0.45;
+  p.energy = 0; p.spinT = 0.45; const um = ultMul();
   tone([440, 660, 880, 1175], .09, 'triangle', .14);
 
+  if (jobUlt()) return;
   if (C.id === 'archer') {
-    const rk = skillRank('a_rain'), half = rk >= 3 ? 3 : 2, mul = 1.55 * (1 + rk * 0.20);
+    const rk = skillRank('a_rain'), half = rk >= 3 ? 3 : 2, mul = 1.55 * (1 + rk * 0.20) * um;
     const tg = nearestMob(440); if (tg) p.ang = Math.atan2(tg.y - p.y, tg.x - p.x);
     for (let i = -half; i <= half; i++) {
       const a = p.ang + i * 0.14;
@@ -6557,7 +6642,7 @@ function doUltimate() {
     W.floats.push({ x: p.x, y: p.y - 48, txt: rk >= 3 ? '🏹 七連穿透箭雨！' : '🏹 五連穿透箭雨！', col: '#6be38c', big: true, t: 0, max: 1.0 });
   } else if (C.id === 'mage') {
     const rk = skillRank('m_storm'), nv = skillRank('m_nova');
-    const r = 175 + rk * 18, mul = 2.0 * (1 + rk * 0.22);
+    const r = 175 + rk * 18, mul = 2.0 * (1 + rk * 0.22) * um;
     const tg = nearestMob(380) || { x: p.x + Math.cos(p.ang) * 140, y: p.y + Math.sin(p.ang) * 140 };
     W.fx.push({ kind: 'spin', x: tg.x, y: tg.y, r, col, t: 0, max: 0.55 });
     W.fx.push({ kind: 'boom', x: tg.x, y: tg.y, r: r - 18, col, t: 0, max: 0.45 });
@@ -6577,12 +6662,12 @@ function doUltimate() {
     const rk = skillRank('p_fist');
     const heal = Math.round(p.maxHp * (0.28 + rk * 0.05)); p.hp = Math.min(p.maxHp, p.hp + heal);
     W.fx.push({ kind: 'spin', x: p.x, y: p.y - 10, r: 165 + rk * 12, col: '#ffe066', t: 0, max: 0.5 });
-    hitArc(p.x, p.y, 0, 165 + rk * 12, 1.85 * (1 + rk * 0.20), true);
+    hitArc(p.x, p.y, 0, 165 + rk * 12, 1.85 * (1 + rk * 0.20) * um, true);
     W.floats.push({ x: p.x, y: p.y - 50, txt: `⚡ 天堂之拳 ＋❤️${heal}`, col: '#ffe066', big: true, t: 0, max: 1.1 });
   } else {
     const rk = skillRank('b_spin'), r = 168 + rk * 16;
     W.fx.push({ kind: 'spin', x: p.x, y: p.y - 10, r, col, t: 0, max: 0.5 });
-    hitArc(p.x, p.y, 0, r, 2.1 * (1 + rk * 0.20), true);
+    hitArc(p.x, p.y, 0, r, 2.1 * (1 + rk * 0.20) * um, true);
     W.floats.push({ x: p.x, y: p.y - 50, txt: '🌪️ 狂暴旋風斬！', col: '#ff8c24', big: true, t: 0, max: 1.0 });
   }
 }
@@ -6654,6 +6739,7 @@ function applyDamageToMob(mob, mult, fromX, fromY, isUlt) {
   if (ts.powers.includes('exec') && mob.hp > mob.maxHp * 0.5) { dmg = Math.round(dmg * 1.30); tag += '💥'; }
   const critP = ts.crit + (R.pet === 'wolf' ? 12 : 0) + (isUlt ? 18 : 0);
   const isCrit = Math.random() * 100 < critP;
+  dmg = Math.round(dmg * hitMul(mob, isCrit));
   if (isCrit) { dmg = Math.round(dmg * 1.8); tag += '⚡'; addShake(6, 0.14); }
   else if (isUlt) addShake(5, 0.12);
   spawnSparks(mob.x, mob.y - mob.r * 0.6, ts.elem ? ELEMS[ts.elem].color : '#ffd24c', isCrit ? 12 : 7);
@@ -6683,7 +6769,7 @@ function applyDamageToMob(mob, mult, fromX, fromY, isUlt) {
     W.p.energy = Math.min(100, W.p.energy + engGain);
   }
 
-  const vampRate = (ts.powers.includes('vamp') ? 0.14 : 0) + skillRank('b_vamp') * 0.03;
+  const vampRate = (ts.powers.includes('vamp') ? 0.14 : 0) + skillRank('b_vamp') * 0.03 + jr('vamp') * .02;
   if (vampRate > 0) {
     const vh = Math.max(1, Math.round(dmg * vampRate));
     W.p.hp = Math.min(W.p.maxHp, W.p.hp + vh);
@@ -6715,17 +6801,19 @@ function hitArc(cx, cy, ang, range, mult, full360) {
 }
 
 function onMobKilled(mob) {
-  mob.dead = true; mob.respawn = mob.isBoss ? 22 : 12;
+  mob.dead = true; mob.respawn = mob.isBoss ? 22 : 12; towerKill(mob);
+  if (jr('heal')) W.p.hp = Math.min(W.p.maxHp, W.p.hp + W.p.maxHp * jr('heal') * .05);
   const R = rpgD(), m = mob.m;
   R.kills = (R.kills || 0) + 1;
   questEv('kill');
   // ⚡ 打倒魔物用掉 1 點出征體力；用完就回城練習
-  if (!TEST) {
+  if (!TEST || TEST_RULES) {
+    D.path.k = (D.path.k || 0) + 1; const rest = R.stam > 1 && D.path.k >= HUNT_MAX;
     R.stam = Math.max(0, (R.stam || 0) - 1);
     const se = document.getElementById('wStam'); if (se) { se.textContent = `⚡ 體力 ${R.stam}`; se.style.color = R.stam <= 2 ? '#ff7b7b' : '#7fd6ff'; }
     if (R.stam === 2) W.floats.push({ x: W.p.x, y: W.p.y - 90, txt: '⚡ 體力剩 2 點，快回城修煉！', col: '#7fd6ff', big: true, t: 0, max: 1.8 });
-    if (R.stam <= 0) {
-      W.floats.push({ x: W.p.x, y: W.p.y - 90, txt: '⚡ 體力用完了！回城到聖殿答題補體力', col: '#7fd6ff', big: true, t: 0, max: 2.2 });
+    if (R.stam <= 0 || rest) {
+      W.floats.push({ x: W.p.x, y: W.p.y - 90, txt: rest ? '🌙 打得好！回城學新本領，再繼續' : '⚡ 體力用完了！回城到聖殿答題補體力', col: '#7fd6ff', big: true, t: 0, max: 2.2 });
       const zid = W.zone.act; setTimeout(() => { if (W && W.zone && !W.zone.safe) { stamToast(); openWorld('town' + zid); } }, 2200);
     }
   }
@@ -6860,7 +6948,7 @@ function updateWorld(dt) {
           const isNew = !R.dex[mob.monId];
           R.dex[mob.monId] = { caught: ((R.dex[mob.monId] && R.dex[mob.monId].caught) || 0) + 1, first: (R.dex[mob.monId] && R.dex[mob.monId].first) || todayStr() };
           if (!R.pet) R.pet = mob.monId;
-          R.caps = (R.caps || 0) + 1; D.coins += mob.m.coins; gainHeroExp(mob.m.exp); questEv('cap'); save();
+          R.caps = (R.caps || 0) + 1; D.coins += mob.m.coins; gainHeroExp(mob.m.exp); questEv('cap'); towerKill(mob); save();
           ev({ k: 'capture', mon: mob.m.name, lv: mob.m.lv, card: SEAL_CARDS[card].name, isNew });
           if (checkActBossClear(mob)) return;
           showCaptureModal(mob.monId, card, isNew); return;
@@ -7206,10 +7294,10 @@ function drawWorld() {
   if (rpgD().partyOn) {
     for (const s in PEERS) {
       const o = PEERS[s];
-      if (o.zone === z.id && Date.now() - o.seen < 12000) list.push({ y: o.ry, fn: () => { const q = { x: o.rx, y: o.ry }, n = o.li || 0; drawLightBack(ctx, q, n); drawPeerHero2D(ctx, o); drawLightFront(ctx, q, n); } });
+      if (o.zone === z.id && Date.now() - o.seen < 12000) list.push({ y: o.ry, fn: () => { const q = { x: o.rx, y: o.ry }, n = o.li || 0; drawLightBack(ctx, q, n); if (o.jt) drawJobAura(ctx, q, o.jc, o.jt); drawPeerHero2D(ctx, o); drawLightFront(ctx, q, n); } });
     }
   }
-  list.push({ y: W.p.y, fn: () => { const n = lightD().n; drawLightBack(ctx, W.p, n); drawHero2D(ctx, W.p, rpgD().cls || 'barb', rpgD().eq, rpgD().dead); drawLightFront(ctx, W.p, n); } });
+  list.push({ y: W.p.y, fn: () => { const n = lightD().n; drawLightBack(ctx, W.p, n); if (jobRoute()) drawJobAura(ctx, W.p, jobRoute().col, jobD().t); drawHero2D(ctx, W.p, rpgD().cls || 'barb', rpgD().eq, rpgD().dead); drawLightFront(ctx, W.p, n); } });
   list.sort((a, b) => a.y - b.y);
   for (const it of list) it.fn();
 
@@ -7468,6 +7556,11 @@ function drawHero2D(ctx, p, clsId, eq, dead, label) {
   } else if (hasLeg) { ctx.strokeStyle = 'rgba(255,140,36,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 6, 30, 14, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (p.shield > 0) { ctx.strokeStyle = 'rgba(126,232,250,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -18, 32, 0, Math.PI * 2); ctx.stroke(); }
 
+  const _sw = p.slashT > 0 ? Math.sin(Math.min(1, 1 - p.slashT / 0.24) * Math.PI) : 0;
+  if (drawDoll(ctx, clsId, p.g || heroGender(), eq, 12 + (dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1), 100, { dir: p.dir, flash: p.hitT > 0, alpha: dead ? 0.75 : 1, rot: (p.dir || 1) * (_sw * 0.3 + Math.sin(p.walkT || 0) * 0.05), sx: 1 + _sw * 0.1, sy: 1 - _sw * 0.05, glow: dead ? '#8fd3ff' : null, glowR: 10 })) {
+    if (label) { ctx.font = '900 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(label, 0, -112); ctx.fillStyle = '#7ee8fa'; ctx.fillText(label, 0, -112); }
+    ctx.restore(); return;
+  }
   const hn = heroArt(clsId, p.g);
   if (artOk(hn)) {
     const fy = dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1;
@@ -7561,10 +7654,10 @@ function drawHero2D(ctx, p, clsId, eq, dead, label) {
 
 function drawPeerHero2D(ctx, o) {
   const fakeEq = {
-    weapon: { rar: o.wRar, style: o.wSt, elem: o.wEl }, armor: { rar: o.aRar },
+    weapon: { rar: o.wRar, style: o.wSt, elem: o.wEl }, armor: o.aSt ? { rar: o.aRar, style: o.aSt } : null, boots: o.bSt ? { rar: o.bRar, style: o.bSt } : null,
     helm: o.hSt ? { style: o.hSt, rar: o.hRar } : null, shield: o.sSt ? { style: o.sSt, rar: o.sRar } : null,
   };
-  drawHero2D(ctx, { x: o.rx, y: o.ry, dir: o.dir || 1, walkT: W.t * 5, slashT: o.slash ? 0.12 : 0, shield: 0, hitT: 0, g: o.g || 'm' }, o.cls, fakeEq, o.dead, `🤝 ${o.seat}號 ${CLASSES[o.cls].name}`);
+  drawHero2D(ctx, { x: o.rx, y: o.ry, dir: o.dir || 1, walkT: W.t * 5, slashT: o.slash ? 0.12 : 0, shield: 0, hitT: 0, g: o.g || 'm' }, o.cls, fakeEq, o.dead, `🤝 ${o.seat}號 ${o.jn || (CLASSES[o.cls] || CLASSES.barb).name}`);
 }
 
 function drawPet2D(ctx, x, y, monId) {
@@ -7687,6 +7780,221 @@ function drawMinimap(ctx, vw) {
   ctx.restore();
 }
 
+// =========================================================
+// 🎖️ 新職業、轉職考試、星塔（2026-12-28 Claude）
+// 老師：7 號覺得「都拿完了、現在要幹嘛」；要有轉職（任務＋考試）、更多職業、職業影響武器和技能
+// 原則：只加新的，孩子原本的等級、裝備、技能點都不動
+// =========================================================
+
+// ---------- 四個新職業 ----------
+Object.assign(CLASSES, {
+  ninja: { id: 'ninja', name: '影忍者', title: '月下疾風', em: '🥷', color: '#a274ff', weaponType: '雙刃／忍刀／短刀', offType: '忍術卷軸／護身圓盾', desc: '動作最快，左右手各拿一把！', skillName: '🌙 瞬影連斬', skillDesc: '瞬間移動，連續斬擊附近 5 隻怪獸！', attackKind: 'melee', ult: 'dash', btn: '瞬影', range: 112, spd: 262, base: { atk: 15, hp: 100, def: 5, crit: 20, mf: 6 }, growth: { atk: 5, hp: 20, def: 2 }, initWpn: { name: '見習忍刀', style: 'katana', elem: 'bolt' }, initOff: { name: '忍術卷軸', style: 'tome' } },
+  lancer: { id: 'lancer', name: '龍槍士', title: '蒼龍之牙', em: '🐉', color: '#5b8dd9', weaponType: '長槍／三叉戟／長戟', offType: '龍紋盾', desc: '攻擊距離最長，一槍刺穿一整排！', skillName: '🐉 蒼龍突刺', skillDesc: '化成一道龍影往前衝，刺穿路上所有怪獸！', attackKind: 'melee', ult: 'thrust', btn: '突刺', range: 156, spd: 230, base: { atk: 16, hp: 112, def: 7, crit: 12, mf: 2 }, growth: { atk: 5, hp: 23, def: 3 }, initWpn: { name: '見習長槍', style: 'spear', elem: 'ice' }, initOff: { name: '龍紋圓盾', style: 'buckler' } },
+  druid: { id: 'druid', name: '森林使者', title: '萬物之友', em: '🌳', color: '#69b84c', weaponType: '藤蔓杖／法杖／靈珠', offType: '自然之書／靈球', desc: '召喚森林的力量，攻擊時還會補血！', skillName: '🌳 森林怒放', skillDesc: '巨大藤蔓從地面冒出，打擊怪獸並回復生命！', attackKind: 'magic', ult: 'bloom', btn: '怒放', range: 335, spd: 230, base: { atk: 16, hp: 102, def: 6, crit: 10, mf: 10 }, growth: { atk: 5, hp: 22, def: 3 }, initWpn: { name: '嫩芽藤杖', style: 'vine', elem: 'leaf' }, initOff: { name: '自然之書', style: 'tome' } },
+  gunner: { id: 'gunner', name: '機關砲手', title: '齒輪發明家', em: '⚙️', color: '#e0a03c', weaponType: '魔法砲／齒輪槍／手弩', offType: '能量球／鐵盾', desc: '射程最遠，每一砲都會爆炸！', skillName: '💥 滿天砲火', skillDesc: '連續發射砲彈，把一大片怪獸轟飛！', attackKind: 'bow', ult: 'barrage', btn: '砲火', range: 385, spd: 226, base: { atk: 17, hp: 98, def: 5, crit: 12, mf: 6 }, growth: { atk: 6, hp: 19, def: 2 }, initWpn: { name: '練習用齒輪槍', style: 'gun', elem: 'fire' }, initOff: { name: '能量球', style: 'orb' } },
+});
+CLASS_LIST.push('ninja', 'lancer', 'druid', 'gunner');
+const _W = (base, leg, my) => ({ base: base.map(([n, st]) => ({ n, st })), leg: leg.map(([name, st, elem, power]) => ({ name, st, elem, power })), mythic: my.map(([name, st, elem, power, power2]) => ({ name, st, elem, power, power2 })) });
+Object.assign(CLASS_WEAPONS, {
+  ninja: _W([['夜行忍刀', 'katana'], ['雙月彎刃', 'dualblade'], ['影牙短刀', 'dagger']], [['紫電・一閃', 'katana', 'bolt', 'double'], ['赤月雙刃', 'dualblade', 'fire', 'vamp'], ['霜夜無聲', 'dagger', 'ice', 'frost']], [['【神武】千影・月蝕', 'katana', 'bolt', 'double', 'exec'], ['【神武】雙生・日月輪', 'dualblade', 'fire', 'vamp', 'double']]),
+  lancer: _W([['鋼鐵長槍', 'spear'], ['海浪三叉戟', 'trident'], ['龍爪長戟', 'halberd']], [['蒼藍龍牙槍', 'spear', 'ice', 'exec'], ['雷鳴三叉戟', 'trident', 'bolt', 'double'], ['赤鱗龍戟', 'halberd', 'fire', 'vamp']], [['【神武】天龍・貫星槍', 'spear', 'bolt', 'exec', 'double'], ['【神武】海龍王・怒濤戟', 'trident', 'ice', 'frost', 'shield']]),
+  druid: _W([['古藤木杖', 'vine'], ['晨露法杖', 'staff'], ['森之靈珠', 'orbwpn']], [['百花藤杖', 'vine', 'leaf', 'vamp'], ['月光樹靈杖', 'staff', 'ice', 'frost'], ['螢火靈珠', 'orbwpn', 'bolt', 'luck']], [['【神武】世界樹之枝', 'vine', 'leaf', 'vamp', 'shield'], ['【神武】四季輪迴珠', 'orbwpn', 'fire', 'luck', 'frost']]),
+  gunner: _W([['黃銅魔法砲', 'cannon'], ['旋轉齒輪槍', 'gun'], ['機關手弩', 'handxbow']], [['火山口巨砲', 'cannon', 'fire', 'exec'], ['雷霆連發槍', 'gun', 'bolt', 'double'], ['冰晶機關弩', 'handxbow', 'ice', 'frost']], [['【神武】流星・轟天砲', 'cannon', 'fire', 'exec', 'double'], ['【神武】永動・雷神槍', 'gun', 'bolt', 'double', 'luck']]),
+});
+Object.assign(CLASS_OFFHANDS, {
+  ninja: [{ n: '忍術卷軸', st: 'tome' }, { n: '護身圓盾', st: 'buckler' }], lancer: [{ n: '龍紋圓盾', st: 'buckler' }, { n: '龍翼盾', st: 'kite' }, { n: '龍棘盾', st: 'spiked' }],
+  druid: [{ n: '自然之書', st: 'tome' }, { n: '森靈之球', st: 'orb' }], gunner: [{ n: '能量球', st: 'orb' }, { n: '鉚釘鐵盾', st: 'buckler' }],
+});
+// 新職業的技能樹：沿用戰鬥裡已經有的效果，重新搭配成不同玩法
+const _N = {}; Object.values(SKILL_TREES).forEach(t => t.forEach(b => b.nodes.forEach(n => _N[n.id] = n)));
+const _T = (name, col, list) => ({ name, col, nodes: list.map(([id, em, nm, desc], i) => Object.assign({}, _N[id], { em, name: nm, reqLv: [1, 3, 6][i], req: i ? list[i - 1][0] : undefined }, desc ? { desc } : {})) });
+const _p = (t, k, u = '%') => r => `${t} +${(r || 1) * k}${u}`;
+Object.assign(SKILL_TREES, {
+  ninja: [_T('🗡️ 影刃術', '#b48aff', [['b_atk', '🗡️', '影刃斬'], ['b_spin', '🌙', '瞬影專精', _p('大招傷害', 20)], ['b_dbl', '⚔️', '殘影連擊']]), _T('💨 忍步術', '#7ee8fa', [['a_spd', '👟', '踏雪無痕'], ['a_crit', '🎯', '要害看破'], ['m_frost', '❄️', '冰遁術']]), _T('🌑 暗月術', '#ff7bb0', [['p_crit', '🔥', '疾風手', r => `暴擊 +${(r || 1) * 4}%、出手更快`], ['b_vamp', '🩸', '月光汲取'], ['a_mf', '🍀', '夜行尋寶']])],
+  lancer: [_T('🐉 龍槍術', '#6ea8ff', [['b_atk', '🔱', '龍牙突'], ['b_spin', '🐉', '蒼龍專精', _p('大招傷害', 20)], ['b_quake', '🌋', '龍尾震地']]), _T('🛡️ 龍鱗術', '#ffd24c', [['b_def', '🛡️', '龍鱗護體'], ['b_hp', '❤️', '龍之心臟'], ['p_thorn', '🌵', '逆鱗反擊']]), _T('⚡ 龍魂術', '#ff8f5c', [['b_crit', '⚡', '龍眼'], ['b_berserk', '🔥', '龍之怒'], ['p_smite', '🌟', '天龍落雷']])],
+  druid: [_T('🌿 藤蔓術', '#7bd65c', [['m_atk', '🌿', '荊棘飛葉', _p('攻擊傷害', 14)], ['m_storm', '🌳', '怒放專精', _p('大招傷害', 22)], ['m_chain', '💥', '孢子爆裂', r => `每第 3 擊爆開孢子，周圍 +${(r || 1) * 38}% 傷害`]]), _T('💚 生命術', '#6be3b0', [['p_regen', '💚', '森林呼吸'], ['p_hp', '❤️', '大樹之心'], ['m_shield', '🌸', '花瓣護盾', r => `每 10 秒自動生成 ${(r || 1) * 8}% 生命的護盾`]]), _T('🦌 自然術', '#ffd24c', [['m_eng', '💧', '晨露湧流'], ['m_frost', '❄️', '冬眠術'], ['m_crit', '✨', '精靈之眼']])],
+  gunner: [_T('💥 火砲術', '#ff9c4a', [['a_atk', '💥', '強化砲彈', _p('砲彈傷害', 14)], ['a_rain', '🎆', '砲火專精', _p('大招傷害', 20)], ['a_boom', '🔥', '高爆彈頭', r => `每第 3 發大爆炸，周圍 +${(r || 1) * 35}% 傷害`]]), _T('⚙️ 機械術', '#c9b58a', [['a_multi', '✨', '雙管連發', r => `有 ${(r || 1) * 10}% 機率多射一發`], ['a_ice', '❄️', '冷凍彈', r => `有 ${(r || 1) * 8}% 機率冰凍魔物`], ['m_eng', '🔋', '渦輪充能']]), _T('🔧 工匠術', '#7ee8fa', [['b_def', '🛡️', '鋼板裝甲'], ['a_crit', '🎯', '瞄準鏡'], ['a_mf', '🍀', '零件尋寶']])],
+});
+
+// ---------- 轉職路線：每個職業兩條，各長出一棵新的技能樹 ----------
+const JFX = {
+  atk: ['⚔️', r => `攻擊 +${r * 10}%`], hp: ['❤️', r => `生命 +${r * 12}%`], def: ['🛡️', r => `防禦 +${r * 18}%`], crit: ['⚡', r => `暴擊 +${r * 4}%`], crd: ['💢', r => `暴擊時傷害再 +${r * 15}%`], big: ['🌟', r => `大招傷害 +${r * 18}%`],
+  heal: ['💚', r => `打倒 1 隻就回 ${r * 5}% 生命`], eng: ['🔋', r => `一開始能量 +${r * 12}%`], boss: ['👑', r => `打魔王傷害 +${r * 12}%`], vamp: ['🩸', r => `攻擊吸血 ${r * 2}%`], ward: ['🔰', r => `進荒野就有 ${r * 10}% 生命的護盾`], wave: ['🌊', r => `每 5 下放出衝擊波，傷害 ${30 + r * 25}%`],
+};
+const J = (n, col, txt, nodes) => ({ n, col, txt, nodes });
+const JOBS = {
+  barb: [J(['狂斧勇者', '裂地戰將', '巨神破壞者'], '#ff5a3c', '攻擊更強，一揮就震動大地', [['atk', '巨力狂斧'], ['wave', '裂地衝擊'], ['crd', '破壞之神']]), J(['鐵壁戰士', '不動磐石', '山岳守護者'], '#d9b36c', '打不倒的身體，保護大家', [['hp', '磐石身軀'], ['ward', '山岳護壁'], ['heal', '越戰越勇']])],
+  archer: [J(['疾風射手', '穿雲神射', '天穹箭聖'], '#7de0ff', '又快又準，專打要害', [['crit', '鷹眼凝視'], ['crd', '穿雲一箭'], ['big', '天穹箭雨']]), J(['森林獵人', '獸王遊俠', '萬獸領主'], '#8fd65a', '和森林一起戰鬥，專打魔王', [['boss', '巨獸獵人'], ['heal', '野性恢復'], ['wave', '獸王咆哮']])],
+  mage: [J(['烈焰術士', '隕火魔導', '太陽賢者'], '#ff8a3c', '大招威力最驚人', [['big', '隕火術'], ['atk', '烈焰之心'], ['eng', '太陽核心']]), J(['冰霜術士', '極光魔導', '永凍賢者'], '#8fd8ff', '用冰的力量保護自己', [['ward', '冰晶護壁'], ['wave', '極光波紋'], ['def', '永凍之鎧']])],
+  paladin: [J(['光刃騎士', '審判騎士', '曙光聖將'], '#ffd95a', '聖光化成利刃', [['atk', '光刃'], ['boss', '審判之光'], ['big', '曙光降臨']]), J(['守護騎士', '聖盾騎士', '不滅聖壁'], '#9fc4ff', '全隊最堅固的盾', [['def', '聖盾'], ['ward', '不滅聖壁'], ['heal', '聖光祝福']])],
+  ninja: [J(['影刃忍者', '雙月刺客', '無影忍王'], '#d06bff', '一瞬間分出勝負', [['crd', '致命一擊'], ['crit', '雙月'], ['atk', '無影刃']]), J(['幻霧忍者', '替身大師', '千影宗師'], '#7ea6ff', '讓怪獸永遠抓不到', [['ward', '替身術'], ['vamp', '影子汲取'], ['wave', '千影亂舞']])],
+  lancer: [J(['破陣槍兵', '龍牙槍將', '蒼龍槍神'], '#5fa8ff', '衝進敵陣，一槍貫穿', [['atk', '破陣'], ['wave', '龍捲衝擊'], ['boss', '屠魔龍牙']]), J(['龍鱗衛士', '龍心守將', '龍王之盾'], '#6fd6c0', '披上龍鱗，愈打愈勇', [['def', '龍鱗甲'], ['hp', '龍之心'], ['vamp', '龍血']])],
+  druid: [J(['荊棘使者', '怒藤行者', '世界樹之怒'], '#a6d63c', '讓森林的憤怒爆發', [['wave', '荊棘綻放'], ['big', '怒藤'], ['atk', '世界樹之怒']]), J(['花靈使者', '森癒長老', '世界樹之心'], '#ff9ecb', '生生不息，怎麼打都不倒', [['heal', '花靈祝福'], ['hp', '大樹之根'], ['eng', '生命湧泉']])],
+  gunner: [J(['爆破砲手', '雷火砲將', '天雷砲王'], '#ff7a3c', '火力全開，轟轟烈烈', [['big', '全彈發射'], ['wave', '震波彈'], ['crd', '天雷彈']]), J(['齒輪工匠', '機甲大師', '鋼鐵發明王'], '#d9c08a', '自己發明、自己升級', [['ward', '機甲護罩'], ['eng', '永動引擎'], ['def', '鋼鐵外殼']])],
+};
+const JOB_LV = [5, 10, 15], JOB_NAME = ['一轉', '二轉', '三轉'], EXAM_N = 8, EXAM_OK = 6;
+const JOB_Q = [
+  [['round', 1, '🏛️ 完成聖殿'], ['first', 6, '🎯 第一次就答對'], ['kill', 5, '⚔️ 打倒怪獸']],
+  [['round', 2, '🏛️ 完成聖殿'], ['first', 12, '🎯 第一次就答對'], ['kill', 10, '⚔️ 打倒怪獸']],
+  [['round', 3, '🏛️ 完成聖殿'], ['first', 20, '🎯 第一次就答對'], ['kill', 15, '⚔️ 打倒怪獸']],
+];
+function jobD() { const R = rpgD(); return R.job = R.job || { t: 0, r: {}, q: {}, wait: 0 }; } // t＝轉過幾次；r＝每個職業選的路線（換職業不會不見）
+const jobRoute = () => { const o = jobD(), c = rpgD().cls; return o.t && o.r[c] != null && JOBS[c] ? JOBS[c][o.r[c]] : null; };
+function jobTitle() { const r = jobRoute(); return r ? r.n[jobD().t - 1] : heroClass().name; }
+const jr = k => jobRoute() ? skillRank('j_' + k) : 0;
+function branchesOf(cls) {
+  const c = SKILL_TREES[cls] ? cls : 'barb', r = c === rpgD().cls ? jobRoute() : null, b = SKILL_TREES[c];
+  return r ? b.concat([{ name: '🎖️ ' + r.n[jobD().t - 1], col: r.col, nodes: r.nodes.map(([k, nm], i) => ({ id: 'j_' + k, em: JFX[k][0], name: nm, reqLv: JOB_LV[0], max: 5, req: i ? 'j_' + r.nodes[i - 1][0] : undefined, desc: x => JFX[k][1](x || 1) })) }]) : b;
+}
+function jobStats(st) {
+  const t = jobRoute() ? jobD().t : 0; if (!t) return;
+  st.atk = Math.round(st.atk * (1 + t * .08) * (1 + jr('atk') * .10)); st.hp = Math.round(st.hp * (1 + t * .08) * (1 + jr('hp') * .12)); st.def = Math.round(st.def * (1 + jr('def') * .18)); st.crit += jr('crit') * 4;
+}
+const ultMul = () => (1 + (jobRoute() ? jobD().t * .15 : 0)) * (1 + jr('big') * .18);
+const hitMul = (mob, crit) => (mob.isBoss ? 1 + jr('boss') * .12 : 1) * (crit ? 1 + jr('crd') * .15 : 1);
+function jobAtk() { // 每 5 下放出衝擊波
+  const k = jr('wave'), p = W.p; if (!k || p.hitCnt % 5) return;
+  const col = jobRoute().col; W.fx.push({ kind: 'spin', x: p.x, y: p.y - 8, r: 170, col, t: 0, max: .45 }); addShake(5, .14); hitArc(p.x, p.y, 0, 170, .3 + k * .25, true);
+}
+// 新職業的大招；舊職業回傳 false，走原本的
+function jobUlt() {
+  const p = W.p, C = W.cls, col = W.ts.elem ? ELEMS[W.ts.elem].color : C.color, say = t => W.floats.push({ x: p.x, y: p.y - 52, txt: t, col: C.color, big: true, t: 0, max: 1.1 }), still = f => setTimeout(() => { if (W && !rpgD().dead) f(); }, 0);
+  if (C.ult === 'dash') {
+    const m = 1.5 * (1 + skillRank('b_spin') * .2), tg = W.mobs.filter(x => !x.dead && !(x.sealing > 0)).map(x => [Math.hypot(x.x - p.x, x.y - p.y), x]).filter(a => a[0] < 420).sort((a, b) => a[0] - b[0]).slice(0, 5); say('🌙 瞬影連斬！');
+    if (!tg.length) { W.fx.push({ kind: 'spin', x: p.x, y: p.y, r: 150, col, t: 0, max: .4 }); return true; }
+    const hits = tg.length < 3 && tg[0][1].isBoss ? [tg[0], tg[0], tg[0]] : tg;
+    hits.forEach(([, x], i) => setTimeout(() => { if (!W || rpgD().dead || x.dead) return; p.x = Math.max(55, Math.min(W.zone.w - 55, x.x - 34)); p.y = Math.max(65, Math.min(W.zone.h - 55, x.y + 6)); p.dir = 1; p.slashT = .2; W.fx.push({ kind: 'slash', x: x.x, y: x.y - 12, ang: i % 2 ? .7 : -.7, r: 76, col, myth: 1, t: 0, max: .25 }); applyDamageToMob(x, m * ultMul(), p.x, p.y, true); }, i * 110)); return true;
+  }
+  if (C.ult === 'thrust') {
+    const t = nearestMob(460); if (t) p.ang = Math.atan2(t.y - p.y, t.x - p.x); p.dir = Math.cos(p.ang) >= 0 ? 1 : -1; say('🐉 蒼龍突刺！');
+    const m = 2.3 * (1 + skillRank('b_spin') * .2) * ultMul(), sx = p.x, sy = p.y, L = 320;
+    for (let i = 0; i < 9; i++) W.fx.push({ kind: 'boom', x: sx + Math.cos(p.ang) * L * i / 8, y: sy - 12 + Math.sin(p.ang) * L * i / 8, r: 34 + i * 3, col, t: -i * .02, max: .42 });
+    p.x = Math.max(55, Math.min(W.zone.w - 55, sx + Math.cos(p.ang) * L * .7)); p.y = Math.max(65, Math.min(W.zone.h - 55, sy + Math.sin(p.ang) * L * .7)); addShake(8, .2);
+    for (const x of W.mobs.slice()) { if (!W) break; if (x.dead || x.sealing > 0) continue; const dx = x.x - sx, dy = x.y - sy, a = dx * Math.cos(p.ang) + dy * Math.sin(p.ang), b = Math.abs(-dx * Math.sin(p.ang) + dy * Math.cos(p.ang)); if (a > -30 && a < L + 40 && b < 62 + x.r) applyDamageToMob(x, m, sx, sy, true); } return true;
+  }
+  if (C.ult === 'bloom') {
+    const r = 190 + skillRank('m_storm') * 14, h = Math.round(p.maxHp * .22); p.hp = Math.min(p.maxHp, p.hp + h); say(`🌳 森林怒放 ＋❤️${h}`);
+    for (let i = 0; i < 10; i++) { const a = i * .628; W.fx.push({ kind: 'boom', x: p.x + Math.cos(a) * r * .7, y: p.y + Math.sin(a) * r * .5, r: 46, col: i % 2 ? '#8fe05a' : '#ff9ecb', t: -i * .025, max: .6 }); }
+    W.fx.push({ kind: 'spin', x: p.x, y: p.y, r, col: '#6be35c', t: 0, max: .6 }); hitArc(p.x, p.y, 0, r, 1.8 * (1 + skillRank('m_storm') * .22) * ultMul(), true); return true;
+  }
+  if (C.ult === 'barrage') {
+    const t = nearestMob(480) || { x: p.x + p.dir * 180, y: p.y }, m = .8 * (1 + skillRank('a_rain') * .2) * ultMul(), cx = t.x, cy = t.y; say('💥 滿天砲火！');
+    for (let i = 0; i < 5; i++) setTimeout(() => { if (!W || rpgD().dead) return; const x = cx + (i ? ri(-75, 75) : 0), y = cy + (i ? ri(-60, 60) : 0); W.fx.push({ kind: 'boom', x, y, r: 105, col: i % 2 ? '#ffb340' : '#ff6b38', t: 0, max: .42 }); addShake(7, .15); hitArc(x, y, 0, 105, m, true); }, i * 150); return true;
+  }
+  return false;
+}
+
+// ---------- 任務與考試 ----------
+const jobNext = () => { const t = jobD().t; return t < 3 && rpgD().cls && rpgD().lv >= JOB_LV[t] ? t : -1; };
+const jobQuests = t => JOB_Q[t].filter(q => q[0] !== 'kill' || monsterOpen()).map(([k, need, txt]) => ({ k, need, txt, cur: Math.min(need, jobD().q[k] || 0) }));
+const jobReady = () => { const t = jobNext(); return t >= 0 && !jobD().wait && jobQuests(t).every(q => q.cur >= q.need); };
+function jobEv(k, n = 1) {
+  if (jobNext() < 0) return; const o = jobD(), was = jobReady();
+  if (k === 'round' && o.wait) o.wait--;
+  o.q[k] = (o.q[k] || 0) + n; if (!was && jobReady()) setTimeout(() => { sStar(); toast(`🎖️ ${JOB_NAME[o.t]}任務完成！可以去考試了`); refreshGoalHud(); }, 900);
+}
+function examQs() {
+  const all = openStations().map(needOf), did = all.filter(x => x.stars > 0 || x.hist.length >= 4), pool = did.length >= 3 ? did : all;
+  const by = sj => pool.filter(x => STATIONS[x.id].subj === sj).sort((a, b) => b.score - a.score), pickN = l => { const h = Math.ceil(l.length / 2); return shuffle(l.slice(0, h)).slice(0, 2).concat(shuffle(l.slice(h)).slice(0, 2)); };
+  let ids = pickN(by('ma')).concat(pickN(by('zh'))).map(x => x.id); if (!ids.length) ids = pool.map(x => x.id);
+  while (ids.length < EXAM_N) ids = ids.concat(ids); ids = shuffle(ids.slice(0, EXAM_N));
+  return ids.map(id => { const lv = Math.max(0, Math.min(levelsOf(id), D.stars[id] || 0) - 1), q = id === 'read' ? readQs([ri(0, READ_BANK.length - 1)], true)[0] : makeQ(id, lv); q.lv = lv; return q; });
+}
+function startExam() {
+  if (!jobReady()) return; if (D.cur) return resumeRound(); if (openFix().length) return startFix();
+  stopWorld(); const nx = recommend();
+  G = { mode: 'round', exam: jobD().t + 1, st: nx ? nx.id : openStations()[0].id, lv: 0, qs: examQs(), i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now() }; ev({ k: 'exam', go: 1, t: G.exam }); showQ();
+}
+function examEnd() {
+  stopQ(); G.ended = true; D.cur = null; const sc = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v != null), right = sc.filter(Boolean).length, ok = right >= EXAM_OK, o = jobD(), R = rpgD();
+  D.coins += G.coins; ev({ k: 'exam', t: G.exam, r: right, n: sc.length, ok }); live({ scr: 'result', qid: null, inp: null, res: { r: right, t: sc.length }, stuck: false }); setRpgLock(true);
+  if (ok) { o.t = G.exam; o.q = {}; o.wait = 0; R.bonusSp = (R.bonusSp || 0) + 2; gainLight(); fillDoors(); save(); sStar(); confetti(); return o.r[R.cls] == null ? pickRoute(true) : jobParty(); }
+  o.wait = 1; fillDoors(); save();
+  render(`<div class="rpg-wrap job-end"><div style="font-size:60px">📜</div><h1>答對 ${right} 題，差 ${EXAM_OK - right} 題就通過！</h1><p>任務都還算數，不用重來。<b>再完成 1 站</b>，就可以再考一次。</p><div class="row" style="justify-content:center"><button class="btn rpg gold2 lg" id="jbGo">➜ 去練習</button><button class="btn rpg lg" id="jbTown">🏰 回城鎮</button></div></div>`);
+  $('#jbGo').onclick = () => { const n = recommend(); n ? startRound(n.id) : map(); }; $('#jbTown').onclick = map;
+}
+function pickRoute(first) {
+  stopWorld(); setRpgLock(true); const R = rpgD(), C = heroClass(), o = jobD(); live({ scr: 'rpg', rtab: 'job', st: null, qid: null, inp: null });
+  render(`<div class="rpg-wrap job"><div class="rpg-top"><div class="title">🎖️ ${first ? '考試通過！' : ''}${C.name}，選一條你的路</div></div><div class="job-two">${JOBS[R.cls].map((r, i) => `<button class="job-card" data-rt="${i}" style="--jc:${r.col}">${heroPortraitSVG(R.cls, R.eq, 170, R.gender)}<h2>${r.n[o.t - 1]}</h2><p>${r.txt}</p><div class="job-road">${r.n.map((n, k) => `<span class="${k < o.t ? 'on' : ''}">${n}</span>`).join('➜')}</div><ul>${r.nodes.map(([k, nm]) => `<li>${JFX[k][0]} <b>${nm}</b>：${JFX[k][1](1)}</li>`).join('')}</ul><div class="btn rpg gold2">我要當${r.n[o.t - 1]}</div></button>`).join('')}</div></div>`);
+  app.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { if (o.r[R.cls] !== +b.dataset.rt) Object.keys(R.sk).forEach(k => { if (k.startsWith('j_')) delete R.sk[k]; }); o.r[R.cls] = +b.dataset.rt; save(); ev({ k: 'job', name: jobTitle(), t: o.t }); jobParty(); });
+}
+function jobParty() {
+  const R = rpgD(), r = jobRoute(); sStar(); confetti(); setRpgLock(true);
+  render(`<div class="rpg-wrap job-end" style="--jc:${r.col}"><div class="job-halo">${heroPortraitSVG(R.cls, R.eq, 230, R.gender)}</div><h1 style="color:${r.col}">你現在是「${jobTitle()}」！</h1><p>攻擊、生命 <b>+${jobD().t * 8}%</b>　大招 <b>+${jobD().t * 15}%</b>　技能點 <b>+2</b>　全新技能樹</p><div class="row" style="justify-content:center"><button class="btn rpg fire lg" id="jbSk">🔥 看新技能</button><button class="btn rpg gold2 lg" id="jbTown">🏰 去試試看</button></div></div>`);
+  $('#jbSk').onclick = () => openRPG('skills'); $('#jbTown').onclick = map;
+}
+function openJob() {
+  stopWorld(); setRpgLock(true); const R = rpgD(), C = heroClass(), o = jobD(), t = jobNext(), rt = jobRoute(); live({ scr: 'rpg', rtab: 'job', st: null, qid: null, inp: null });
+  if (o.t && !rt) return pickRoute(false);
+  const qs = t >= 0 ? jobQuests(t) : [], rd = jobReady();
+  const mid = o.t >= 3 ? '<h2>👑 你已經完成三次轉職！</h2><p>換別的職業，也可以選新的路線。</p>' : t < 0 ? `<h2>🔒 ${JOB_NAME[o.t]}：升到 Lv.${JOB_LV[o.t]} 開放</h2><p>現在 Lv.${R.lv}。完成聖殿就會升級。</p>`
+    : `<h2>${JOB_NAME[t]}任務</h2>${qs.map(q => `<div class="job-q ${q.cur >= q.need ? 'ok' : ''}"><b>${q.txt}</b><div class="wg-bar"><i style="width:${q.cur / q.need * 100}%"></i><span>${q.cur} / ${q.need}</span></div></div>`).join('')}<p>${o.wait ? '上次差一點點！再完成 1 站，就可以再考一次。' : `任務完成後考試：${EXAM_N} 題，第一次就答對 ${EXAM_OK} 題通過。`}</p>`;
+  render(`<div class="rpg-wrap job"><div class="rpg-top"><button class="btn sm rpg gold2" id="jbBack">← 回城鎮</button><div class="title">🎖️ 轉職殿堂</div></div><div class="job-main"><div class="job-me">${heroPortraitSVG(R.cls, R.eq, 210, R.gender)}<h2 style="color:${rt ? rt.col : C.color}">${C.em} ${jobTitle()}</h2>${rt ? '<button class="btn sm rpg" id="jbRt">🔀 換路線</button>' : ''}</div><div class="job-info">${mid}${t >= 0 ? `<button class="btn rpg lg ${rd ? 'fire' : 'gold2'}" id="jbGo">${rd ? '📜 開始考試！' : '▶ 帶我去做任務'}</button>` : ''}
+    <h3>${C.name}的兩條路</h3>${JOBS[R.cls].map((r, i) => `<div class="job-road" style="--jc:${r.col}">${r.n.map((n, k) => `<span class="${rt === r && k < o.t ? 'on' : ''}">${n}</span>`).join('➜')}</div>`).join('')}</div></div></div>`);
+  $('#jbBack').onclick = map; if ($('#jbRt')) $('#jbRt').onclick = () => pickRoute(false);
+  if ($('#jbGo')) $('#jbGo').onclick = () => { sTap(); rd ? startExam() : goGoal(jobGoal()); };
+}
+function jobGoal() {
+  const t = jobNext(); if (t < 0) return null; const o = jobD(), nx = recommend(), nm = nx ? `${STATIONS[nx.id].em}${STATIONS[nx.id].name}` : '';
+  if (jobReady()) return { em: '📜', title: `可以考${JOB_NAME[t]}了！`, txt: `${EXAM_N} 題，答對 ${EXAM_OK} 題就通過`, cur: 1, need: 1, go: 'job' };
+  const qs = jobQuests(t), kl = qs.find(q => q.k === 'kill' && q.cur < q.need), st = qs.find(q => q.k !== 'kill' && q.cur < q.need), fight = kl && !wildLock() && (!st || (rpgD().stam || 0) >= 6);
+  const q = o.wait ? null : fight ? kl : st || kl; if (!q) return { em: '🎖️', title: `再考一次${JOB_NAME[t]}`, txt: `先完成 1 站：${nm}`, cur: 0, need: 1, go: 'station' };
+  return { em: '🎖️', title: `${JOB_NAME[t]}任務`, txt: `${q.txt} ${q.cur}/${q.need}${fight ? '：去星塔' : `：${nm}`}`, cur: qs.reduce((s, x) => s + x.cur, 0), need: qs.reduce((s, x) => s + x.need, 0), go: fight ? 'tower' : 'station' };
+}
+
+// ---------- 🌟 星塔：沒有盡頭，每層都不一樣 ----------
+const TOWER_TH = ['dungeon', 'rock', 'jungle', 'lava', 'fortress', 'desert', 'abyss'];
+ZONES.tower = { id: 'tower', act: 1, safe: false, name: '🌟 星塔', w: 1240, h: 900, bg: '#15121f', tile1: '#1f1a2e', tile2: '#191526', path: '#352e47', pathEdge: '#120f1c', vig: .6, mobs: [], boss: null, prev: 'town1', next: null, theme: 'dungeon' };
+function towerD() { const R = rpgD(); const T = R.tower = R.tower || { f: 1, k: 0 }; T.kd = T.kd || []; return T; }
+const towerBoss = f => f % 5 === 0;
+function towerPrep() { const T = towerD(), z = ZONES.tower; z.act = Math.min(4, rpgD().act || 1); z.prev = 'town' + z.act; z.name = `🌟 星塔・第 ${T.f} 層`; z.theme = TOWER_TH[Math.floor((T.f - 1) / 5) % 7]; }
+function towerMob(f, i) {
+  const boss = towerBoss(f) && !i, L = 2 + f * .5, list = MONSTERS.filter(m => boss ? m.rar === '魔王' : m.rar !== '魔王'), b = list[(f * 3 + i * 5 + Math.floor(f / 5)) % list.length], s = boss ? 3.4 : 1;
+  return Object.assign({}, b, { lv: Math.max(1, Math.round(L)), hp: Math.round(75 * Math.pow(1.27, L) * s), atk: Math.round((6 + L * 10) * (boss ? 1.25 : 1)), def: Math.round(L * 3.6), exp: Math.round((5 + L * 2.5) * (boss ? 2 : 1)), coins: Math.round((10 + L * 5) * (boss ? 2 : 1)) });
+}
+function buildTower(z) {
+  const T = towerD(), n = towerBoss(T.f) ? 2 : 3, mobs = []; T.n = n;
+  for (let i = 0; i < n; i++) { if (T.kd.includes(i)) continue; const m = towerMob(T.f, i), o = makeMobObj(m.id, z.w * (.5 + (i - (n - 1) / 2) * .26), 330 + (i % 2) * 90, towerBoss(T.f) && !i); o.m = m; o.ti = i; o.hp = o.maxHp = m.hp; mobs.push(o); }
+  const props = []; [[150, 180], [z.w - 150, 180], [150, z.h - 170], [z.w - 150, z.h - 170], [z.w / 2 - 210, 150], [z.w / 2 + 210, 150]].forEach(([x, y]) => props.push({ x, y, kind: 'brazier' })); [[260, 470], [z.w - 250, 520]].forEach(([x, y]) => props.push({ x, y, kind: 'rock' }));
+  return { ents: [{ kind: 'portal', x: z.w / 2, y: z.h - 80, r: 48, to: z.prev, name: '← 回城鎮', em: '🌀' }], mobs, props };
+}
+function towerKill(mob) {
+  if (!W || W.zone.id !== 'tower') return; const T = towerD(), R = rpgD(); mob.respawn = 1e9; if (!T.kd.includes(mob.ti)) T.kd.push(mob.ti); T.k = T.kd.length; if (T.k < T.n) return save();
+  const f = T.f, big = towerBoss(f); D.coins += 20 + f * 4; R.stones += big ? 4 : 1; T.f++; T.k = 0; T.kd = []; let g = null;
+  if (big) { g = genGear(pick(SLOT_ORDER), f % 10 === 0 || Math.random() < .4 ? 'legendary' : 'rare', R.lv + 1); addGearToBag(g); }
+  save(); ev({ k: 'tower', f }); if (!document.querySelector('#wstage')) return;
+  W.ents.push({ kind: 'portal', x: W.zone.w / 2, y: 150, r: 52, to: 'tower', name: `第 ${T.f} 層 ➜`, em: '🌟' }); sStar(); if (big) confetti();
+  toast(`🌟 第 ${f} 層過關！🪙+${20 + f * 4}${g ? `　🎁 ${g.name}` : ''}`); refreshGoalHud();
+}
+const towerGoal = () => { const T = towerD(); return { em: '🌟', title: `星塔第 ${T.f} 層${towerBoss(T.f) ? '：樓層魔王！' : ''}`, txt: `⚡ 體力 ${rpgD().stam || 0} 點，打倒全部怪獸就上樓`, cur: T.k, need: towerBoss(T.f) ? 2 : 3, go: 'tower' }; };
+
+// ---------- ▶ 帶我去：永遠知道現在要做什麼 ----------
+function goGoal(g) {
+  g = g || mainGoal(); if (!g) return map();
+  if (g.go === 'altar') return startRevive(); if (g.go === 'job') return openJob();
+  if (g.go === 'station') { const n = recommend(); if (n) return startRound(n.id); return map(); }
+  const w = wildLock(); if (w || !monsterOpen()) { const n = recommend(); return n ? startRound(n.id) : map(); }
+  if (g.go === 'tower') { if (W && W.zone.id === 'tower') { const p = W.ents.find(e => e.to === 'tower'); if (!p) return toast('👉 打倒這一層的怪獸，就能上樓'); } return openWorld('tower'); }
+  openWorld(g.zone || ACTS[Math.min(3, (rpgD().act || 1) - 1)].zones[1]);
+}
+
+// ---------- 換職業：每個職業的武器、副手、技能各自保管 ----------
+const canUse = it => !it || !it.cls || !CLASSES[it.cls] || it.cls === rpgD().cls;
+function swapClass(cid) {
+  const R = rpgD(), old = R.cls; if (old === cid) return; R.kit = R.kit || {};
+  if (old) R.kit[old] = { weapon: R.eq.weapon, shield: R.eq.shield, sk: R.sk };
+  const w = R.eq.weapon, s = R.eq.shield, k = R.kit[cid]; R.cls = cid; R.sk = (k && k.sk) || {};
+  if (k) { R.eq.weapon = k.weapon; R.eq.shield = k.shield; delete R.kit[cid]; }
+  if (old && !R.eq.weapon || !old || (R.eq.weapon && R.eq.weapon.cls && R.eq.weapon.cls !== cid)) { const m = makeStarterGear(cid); R.eq.weapon = old && w ? genGear('weapon', w.rar, R.lv, cid) : m.weapon; }
+  if (!old || !R.eq.shield || (R.eq.shield.cls && R.eq.shield.cls !== cid)) { const m = makeStarterGear(cid); R.eq.shield = old && s ? genGear('shield', s.rar, R.lv, cid) : m.shield; }
+}
+function drawJobAura(ctx, p, col, t) {
+  if (!t) return; const k = W.t; ctx.save();
+  for (let i = 0; i < t; i++) { ctx.globalAlpha = .75; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash([14, 9]); ctx.lineDashOffset = (i % 2 ? 1 : -1) * k * 26; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 36 + i * 10, 15 + i * 4, 0, 0, 7); ctx.stroke(); }
+  ctx.setLineDash([]); for (let i = 0; i < t * 4; i++) { const q = (k * .6 + i * .27) % 1, a = i * 2.4; ctx.globalAlpha = (1 - q) * .8; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 36, p.y + 4 - q * 74, 3.4 * (1 - q) + 1, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+
 // 哪些聖殿開著：由系統大腦（path.js）決定，數學、國語各開一扇門
 function blockOf(id) { return doorOpen(id) ? null : { k: 'path' }; }
 function blocked(id) {
@@ -7724,10 +8032,10 @@ const LIGHTS = [
 function lightD() { return D.light = D.light || { n: 0, seen: 0, hi: false }; }
 const lightNext = () => LIGHTS.find(l => l.n > lightD().n) || null;
 const lightBonus = n => Math.min(.6, (n == null ? lightD().n : n) * .02); // 每點 +2%，最多 +60%
-function gainLight() { lightD().n++; }
+function gainLight() { lightD().n++; D.path.k = 0; }
 function lightPill() {
   const L = lightD(), nx = lightNext();
-  return `<button class="btn sm rpg light-pill" id="wLight">✨ 星光 ${L.n}${nx ? `<small>再 ${nx.n - L.n} 點：${nx.em}${nx.name}</small>` : '<small>全部點亮了！</small>'}</button>`;
+  return `<button class="btn sm rpg light-pill" id="wLight">✨ 星光 ${L.n}${nx ? `<small>再 ${nx.n - L.n} 點：${nx.em}${nx.name}</small>` : `<small>再 ${4 - L.n % 4} 點：🎁 星光寶箱</small>`}</button>`;
 }
 function lightCard(html, btn, done) {
   document.querySelectorAll('.light-ov').forEach(x => x.remove());
@@ -7756,6 +8064,8 @@ function lightCheck() {
       <p>這一季，每過一站或弄懂一種錯題，就點亮 1 點<b>星光</b>。<br>你會變得更強，還會長出翅膀！</p>`, '開始第二季 ➜');
     return;
   }
+  const bx = Math.floor((L.n - 24) / 4), od = Math.floor((L.seen - 24) / 4);
+  if (bx > 0 && bx > Math.max(0, od)) { L.seen = L.n; const g = genGear(pick(SLOT_ORDER), 'legendary', R.lv + 1); addGearToBag(g); save(); sStar(); confetti(); return lightCard(`<div class="lt-top">🎁</div><h2>星光寶箱！</h2><p>你又累積了 4 點星光，得到<br><b style="color:#c25a00">${esc(g.name)}</b></p>`, '太棒了！'); }
   const got = LIGHTS.filter(l => l.n <= L.n && l.n > L.seen).pop();
   L.seen = L.n;
   if (!got) return;
@@ -7879,19 +8189,21 @@ function careFor(st, tag) {
 // 為什麼現在不能去荒野（null＝可以去）
 function wildLock() {
   if (TEST && !TEST_RULES) return null;
-  if (D.cur) return { title: '先把做到一半的完成', txt: `「${STATIONS[D.cur.st].name}」還剩幾題，做完才能出征` };
+  if (D.cur) return { title: '先把做到一半的完成', txt: `「${D.cur.exam ? '轉職考試' : STATIONS[D.cur.st].name}」還剩幾題，做完才能出征` };
   const f = openFix(); if (f.length) return { title: `先破解 ${f.length} 種錯題`, txt: '弄懂以後，才能出征荒野' };
   if (!D.path.done) return { title: '今天先完成 1 站', txt: '在聖殿過關 1 次，荒野就會打開' };
+  if ((D.path.k || 0) >= HUNT_MAX) return { title: '去學新本領', txt: `連續打倒 ${HUNT_MAX} 隻了！再完成一站，就能繼續打（體力會幫你留著）` };
   if ((rpgD().stam || 0) <= 0) return { title: '體力用完了', txt: '再完成一站，就有體力出征' };
   return null;
 }
+const HUNT_MAX = 10; // 每學會一站，最多連續打 10 隻，學習和冒險輪流
 const TEST_RULES = new URLSearchParams(location.search).has('rules'); // 測試時加 &rules=1，照孩子真正的規則走
 function wildToast() { const w = wildLock(); if (w) toast(`🔒 ${w.title}：${w.txt}`); }
 
 // ---------- 做到一半：存起來，下次從同一題接著做 ----------
 function keepRound() {
   if (!G || G.mode !== 'round' || G.coach || G.ended) return;
-  const o = {}; for (const k of ['mode', 'st', 'lv', 'qs', 'i', 'first', 'coins', 'combo', 'stam', 'pushed', 'fixOnly', 'wr', 'chains', 'ci', 'chained', 'cleared', 'stop']) if (G[k] !== undefined) o[k] = G[k];
+  const o = {}; for (const k of ['mode', 'st', 'lv', 'qs', 'i', 'first', 'coins', 'combo', 'stam', 'pushed', 'fixOnly', 'exam', 'wr', 'chains', 'ci', 'chained', 'cleared', 'stop']) if (G[k] !== undefined) o[k] = G[k];
   o.used = Date.now() - G.t0;
   D.cur = o; save();
 }
@@ -8099,7 +8411,7 @@ function learnSummary() {
       compactGrowth[k] = { hist: g.hist || '', tot: g.tot || 0, ok: g.ok || 0, baseR: g.baseR || 0, baseT: g.baseT || 0, tags: g.tags || {} };
     });
     return {
-      cls: R.cls || null, gender: R.gender || 'm', lv: R.lv || 1, act: R.act || 1,
+      cls: R.cls || null, job: R.cls ? { t: jobD().t, n: jobTitle(), q: jobNext() >= 0 ? jobQuests(jobNext()) : null } : null, tower: R.tower ? R.tower.f : 1, gender: R.gender || 'm', lv: R.lv || 1, act: R.act || 1,
       trials: R.trials || 0, stam: R.stam != null ? R.stam : 0, dead: !!R.dead,
       kills: R.kills || 0, caps: R.caps || 0, dex: Object.keys(R.dex || {}).length,
       tutDone: !!R.tutDone, tut: R.tut || 0, lastAns: LAST_ANS_T || 0,
@@ -8127,6 +8439,7 @@ function snapDOM() {
     img.src = WORLD_SNAP; img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
     wcv.replaceWith(img);
   }
+  dollSnap(c);
   return c.innerHTML;
 }
 function sendDOM(force) {
@@ -8415,7 +8728,7 @@ function startBoss(w, pushed) {
   G = { mode: 'boss', w, qs: shuffle(qs), i: 0, first: [], hp: n, hpMax: n, hearts: 3, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
   showQ();
 }
-function needAutoHint() { return G.mode === 'round' && (!!G.coach || (D.fail[G.st] || 0) >= 1 || !(D.seen.lv || {})[G.st + '_' + G.lv]); }
+function needAutoHint() { return G.mode === 'round' && !G.exam && (!!G.coach || (D.fail[G.st] || 0) >= 1 || !(D.seen.lv || {})[G.st + '_' + G.lv]); }
 function stopQ() { SC = null; }
 function dotsState() { return G.qs.map((x, k) => (G.first[k] === true ? 'r' : G.first[k] === false ? 'w' : '') + (x.extra || x.demo ? 'x' : '')); }
 
@@ -8428,9 +8741,10 @@ function showQ() {
   keepRound();
   const S = STATIONS[q.st], R = rpgD(), C = heroClass();
   const lt = ST_LOOT[q.st] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot];
-  let head = `<div class="q-head"><button class="btn sm rpg" id="quit">← 回城鎮</button><div class="gname">${G.mode === 'revive' ? `⚡ 靈魂復活儀式（${sanctumTitle(q.st)}）` : G.mode === 'boss' ? `${PLAN.boss.em} ${G.w === 6 ? '遠古魔主' : '本週魔主'}討伐` : `${S.em} ${sanctumTitle(q.st)}<span class="lvtag">第 ${G.lv + 1} 階・${(LEVELS[G.st] || [])[G.lv] || ''}</span>`}</div>
+  let head = `<div class="q-head"><button class="btn sm rpg" id="quit">← 回城鎮</button><div class="gname">${G.mode === 'revive' ? `⚡ 靈魂復活儀式（${sanctumTitle(q.st)}）` : G.mode === 'boss' ? `${PLAN.boss.em} ${G.w === 6 ? '遠古魔主' : '本週魔主'}討伐` : G.exam ? `📜 ${JOB_NAME[G.exam - 1]}考試・${S.em} ${S.name}` : `${S.em} ${sanctumTitle(q.st)}<span class="lvtag">第 ${G.lv + 1} 階・${(LEVELS[G.st] || [])[G.lv] || ''}</span>`}</div>
     <div class="dots">${G.qs.map((x, k) => `<span class="dot ${k === G.i ? 'cur' : ''} ${G.first[k] === true ? 'r' : G.first[k] === false ? 'w' : ''} ${x.extra || x.demo ? 'x' : ''}"></span>`).join('')}</div>
     ${G.combo >= 2 ? `<span class="w-cycle-pill" style="color:#ff9e5c">🔥 連破 ${G.combo}</span>` : ''}<button class="btn sm rpg gold2" id="hintb">💡 秘卷提示</button></div>`;
+  if (G.exam) head = head.replace('id="hintb"', `id="hintb" ${q.extra ? '' : 'style="visibility:hidden"'}`) + `<div class="q-revbar"><span style="font-size:26px">🎖️</span><b style="flex:1;color:#ffd24c">第一次就答對 ${EXAM_OK} 題通過（現在 ${G.first.filter((x, k) => x === true && !G.qs[k].extra).length} 題）。慢慢想，沒有時間限制！</b></div>`;
   if (G.coach) head += `<div class="q-revbar" style="border-color:#4be37a;background:linear-gradient(90deg,#153d28,#11261c)"><span style="font-size:24px">🛟</span><div style="flex:1"><b style="color:#7ef29d">老師觀念帶學模式：慢慢看題目和小提示，先想懂再作答！</b></div></div>`;
   if (G.mode === 'revive') head += `<div class="q-revbar"><span style="font-size:28px">⚡</span><div style="flex:1"><b style="color:#ffd24c">靈魂復活祭壇：收集聖光 ${G.okCnt} / ${G.need}（答對 3 題即滿血復活）</b><span class="rpg-muted" style="margin-left:10px">（失敗將召來新試煉，直到集滿 3 道聖光）</span></div><span style="font-size:24px">${'💎'.repeat(G.okCnt)}${'◇'.repeat(Math.max(0, G.need - G.okCnt))}</span></div>`;
   if (G.mode === 'boss') head += `<div class="q-revbar" style="border-color:#ff7b7b"><span id="bem" style="font-size:32px">${PLAN.boss.em}</span><div style="flex:1"><b style="color:#ffd24c">${PLAN.boss.name}</b><div class="hp" style="height:14px;margin-top:3px"><i style="width:${G.hp / G.hpMax * 100}%"></i></div></div><div style="font-size:22px">${'❤️'.repeat(G.hearts)}${'🤍'.repeat(3 - G.hearts)}</div></div>`;
@@ -8584,13 +8898,13 @@ function next() {
   }
   if (G.mode === 'boss') { if (G.hp <= 0) return bossEnd(true); if (G.hearts <= 0) return bossEnd(false); }
   // 錯太多就提早停：剩下的不做了，先把一種錯弄懂，下一輪換簡單一點
-  if (G.mode === "round" && !G.chained && !G.stop && !G.qs[G.i].extra && (G.wr || []).filter(w => w.heavy).length >= 3 && G.first.filter(x => x === true).length < 3) G.stop = true;
+  if (G.mode === "round" && !G.exam && !G.chained && !G.stop && !G.qs[G.i].extra && (G.wr || []).filter(w => w.heavy).length >= 3 && G.first.filter(x => x === true).length < 3) G.stop = true;
   if (G.stop && !G.chained && !(G.qs[G.i + 1] || {}).extra) { G.qs = G.qs.slice(0, G.i + 1); toast("先停一下，我們把這種題目弄懂 💪"); }
   G.i++;
   if (G.i >= G.qs.length) {
     if (G.mode === 'boss') return bossEnd(G.hp <= 0);
     planChains(); if (chainPush()) return showQ();
-    return G.fixOnly ? fixEnd() : roundEnd();
+    return G.exam ? examEnd() : G.fixOnly ? fixEnd() : roundEnd();
   }
   showQ();
 }
