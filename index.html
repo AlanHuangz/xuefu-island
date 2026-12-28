@@ -8196,9 +8196,9 @@ function huntTick(dt) {
   else { if (p.jcd > 0) p.jcd -= dt; if (z.id !== 'tower') { if (X.px != null && inWater(terrain(z), p.x, p.y)) { p.x = X.px + (p.x - X.px) * .55; p.y = X.py + (p.y - X.py) * .55; p.wet = 1; } else p.wet = 0; } X.jp.forEach(j => { if (j.sq > 0) j.sq -= dt; if (!p.fly && !(p.jcd > 0) && Math.hypot(j.x - p.x, j.y - p.y) < 46) { p.fly = { x: p.x, y: p.y, to: j.to, t: 0 }; p.targetMob = p.targetEnt = null; j.sq = .5; tone([300, 500, 800, 1200], .07, 'sine', .14); } }); }
   X.px = p.x; X.py = p.y;
   // 冒險能量用完 → 做一小段題目。正在打魔王、收服、飛行時先等一下，不硬切
-  if (!tutActive() && !W.ask) { const P = paceD(); P.left -= dt; P.p += dt; if (W.t - (X.pcT || 0) > 12) { X.pcT = W.t; X.dirty = 1; }
+  if ((!tutActive() || R.lv > 3) && !W.ask) { const P = paceD(); P.left -= dt; if (P.left > 0 && Date.now() - (P.aT || 0) > PACE.idle * 1000) P.left = 0; P.p += dt; if (W.t - (X.pcT || 0) > 12) { X.pcT = W.t; X.dirty = 1; }
     if (P.left < 20 && P.left > 0 && !X.low) { X.low = 1; huntBan('🔋 冒險能量快用完了！'); }
-    if (P.left <= 0 && W.t > 1.5) { const busy = p.fly || W.projs.some(q => q.kind === 'seal') || W.mobs.some(m => !m.dead && (m.stunT > 0 || m.sealing > 0 || (m.isBoss && m.hp < m.maxHp && Math.hypot(m.x - p.x, m.y - p.y) < 700))); if ((!busy || P.left < -90) && recommend()) { if (X.qd == null) { X.qd = 1.6; huntBan('🔋 充電時間！'); tone([784, 659, 784], .1, 'triangle', .1); } p.safeT = .5; X.qd -= dt; if (X.qd <= 0) { X.qd = null; advAsk('batch', null); return true; } } } }
+    if (P.left <= 0 && W.t > 1.5) { const busy = p.fly || W.projs.some(q => q.kind === 'seal') || W.mobs.some(m => !m.dead && (m.stunT > 0 || m.sealing > 0 || (m.isBoss && m.hp < m.maxHp && Math.hypot(m.x - p.x, m.y - p.y) < 700))); if ((!busy || P.left < -25) && recommend()) { if (X.qd == null) { X.qd = 1.6; huntBan('🔋 充電時間！'); tone([784, 659, 784], .1, 'triangle', .1); } p.safeT = .5; X.qd -= dt; if (X.qd <= 0) { X.qd = null; advAsk('batch', null); return true; } } } }
   const boss = W.mobs.find(m => m.isBoss && !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 560), tut = tutActive();
   // 小怪一直來
   X.sp -= dt; const cap = tut ? 0 : boss ? 7 : Math.min(24, 11 + RUN.n * 1.6); if (X.sp <= 0 && X.mini.length < cap) { X.sp = .3; const a = Math.random() * 6.28; for (let i = 0; i < 3 && X.mini.length < cap; i++) spawnMini(a + i * .16, 430 + Math.random() * 130); }
@@ -8272,7 +8272,7 @@ function huntOver(ctx) {
 function huntHud(ctx, vw, vh) {
   const X = W.x; if (!X || !RUN || tutActive()) return; const w = Math.min(360, vw * .34), x = (vw - w) / 2, y = vh - 30, k = Math.min(1, RUN.xp / runNeed()), full = Object.keys(PWS).every(q => pw(q) >= PWMAX);
   ctx.fillStyle = 'rgba(16,10,30,.85)'; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 26, 13); ctx.fill(); if (k > .02) { ctx.fillStyle = k >= 1 ? '#fff08a' : '#38c6ff'; ctx.beginPath(); ctx.roundRect(x, y, w * k, 18, 9); ctx.fill(); } drawTxt(ctx, full ? '⚡ 能力全滿！' : '⚡ 力量', vw / 2, y + 15, 15, '#fff');
-  const P = paceD(), bx = x + w + 40, bk = Math.max(0, Math.min(1, P.left / 420)); ctx.fillStyle = 'rgba(16,10,30,.85)'; ctx.beginPath(); ctx.roundRect(bx - 26, y - 4, 130, 26, 13); ctx.fill(); if (bk > .02) { ctx.fillStyle = bk < .08 ? '#ff7a5c' : '#6fe08a'; ctx.beginPath(); ctx.roundRect(bx, y, 98 * bk, 18, 9); ctx.fill(); } drawTxt(ctx, '🔋', bx - 11, y + 15, 16, '#fff'); if (P.gold > 0) drawTxt(ctx, '⭐ ' + P.gold, x - 40, y + 16, 19, '#ffd24c');
+  const P = paceD(), bx = x + w + 40, bk = Math.max(0, Math.min(1, P.left / PACE.cap)); ctx.fillStyle = 'rgba(16,10,30,.85)'; ctx.beginPath(); ctx.roundRect(bx - 26, y - 4, 130, 26, 13); ctx.fill(); if (bk > .02) { ctx.fillStyle = bk < .08 ? '#ff7a5c' : '#6fe08a'; ctx.beginPath(); ctx.roundRect(bx, y, 98 * bk, 18, 9); ctx.fill(); } drawTxt(ctx, '🔋', bx - 11, y + 15, 16, '#fff'); if (P.gold > 0) drawTxt(ctx, '⭐ ' + P.gold, x - 40, y + 16, 19, '#ffd24c');
   const own = Object.keys(PWS).filter(pw); own.forEach((q, i) => { const cx = vw / 2 + (i - (own.length - 1) / 2) * 46; ctx.fillStyle = 'rgba(16,10,30,.8)'; ctx.beginPath(); ctx.arc(cx, y - 27, 19, 0, 7); ctx.fill(); ctx.strokeStyle = PWS[q].c; ctx.lineWidth = 3; ctx.stroke(); drawTxt(ctx, PWS[q].em, cx, y - 19, 19, '#fff'); drawTxt(ctx, String(pw(q)), cx + 14, y - 9, 13, '#ffd24c'); });
   const c = W.mobs.filter(m => m.cap); if (c.length) drawTxt(ctx, `👑 隊長 ${c.filter(m => m.dead).length}／${c.length}`, vw - 82, 132, 17, '#ffd24c'); if (X.combo > 4) drawTxt(ctx, `${X.combo} 連擊`, vw - 82, 164, Math.min(30, 19 + (X.combo / 10 | 0)), '#ff9a2e');
 }
@@ -8403,7 +8403,7 @@ function startExam() {
   G = { mode: 'round', exam: jobD().t + 1, st: nx ? nx.id : openStations()[0].id, lv: 0, qs: examQs(), i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now() }; ev({ k: 'exam', go: 1, t: G.exam }); showQ();
 }
 function examEnd() {
-  stopQ(); G.ended = true; endCur(); paceAdd(Math.min(420, (Date.now() - G.t0) / 1000)); const sc = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v != null), right = sc.filter(Boolean).length, ok = right >= EXAM_OK, o = jobD(), R = rpgD();
+  stopQ(); G.ended = true; endCur();  const sc = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v != null), right = sc.filter(Boolean).length, ok = right >= EXAM_OK, o = jobD(), R = rpgD(); { const s = Math.min(420, (Date.now() - G.t0) / 1000); paceAdd(s, s * right / Math.max(1, sc.length)); }
   D.coins += G.coins; ev({ k: 'exam', t: G.exam, r: right, n: sc.length, ok }); live({ scr: 'result', qid: null, inp: null, res: { r: right, t: sc.length }, stuck: false }); setRpgLock(true);
   if (ok) { o.t = G.exam; o.q = {}; o.wait = 0; R.bonusSp = (R.bonusSp || 0) + 2; gainLight(); fillDoors(); save(); sStar(); confetti(); return o.r[R.cls] == null ? pickRoute(true) : jobParty(); }
   o.wait = 1; fillDoors(); save();
@@ -8780,7 +8780,7 @@ function chainPush() {
       const R = rpgD(); R.trials = (R.trials || 0) + 1; R.stam = Math.max(R.stam || 0, Math.min(STAM_MAX, (R.stam || 0) + 2)); gainLight(); G.stam = (G.stam || 0) + 2;
       ev({ k: 'fixed', st: f.st, tag: f.tag }); sStar(); toast('🔓 弄懂了一種錯題！✨ 星光 +1'); continue;
     }
-    if (f.n >= 6 || f.tries >= 3) { f.parked = true; careFor(f.st, f.tag); toast('🙋 這種題目先放著，老師會來陪你看'); G.ci++; continue; }
+    if (f.n >= 6 || f.tries >= 3) { f.parked = true; f.pT = Date.now(); careFor(f.st, f.tag); toast('🙋 這種題目先放著，老師會來陪你看'); G.ci++; continue; }
     if (f.tries >= 2 && !f.low) { f.low = 1; f.lv = Math.max(0, (f.lv || 0) - 1); const d = simQ(f); d.demo = true; d.fx = 'demo'; G.qs.push(d); }
     f.n++; G.qs.push(simQ(f)); save(); return true;
   }
@@ -8940,14 +8940,16 @@ function openTravel(act) {
 // =========================================================
 let ADV = null, HOLD = null; // ADV＝這一題是哪裡叫出來的；HOLD＝先收起來的世界
 // ⏱️ 做題 3：冒險 7（老師 2026-12-28）。一次做一小段題目，依花的時間換冒險時間；冒險中完全不跳題
-const PACE = { batch: 170, min: 100, hard: 300, rate: 7 / 3, cap: 900, qMax: 75 }; // 秒；qMax＝一題最多算這麼久，發呆換不到時間
-function paceD() { const t = todayStr(); if (!D.pace || D.pace.day !== t) D.pace = { day: t, left: 120, q: 0, p: 0, gold: (D.pace && D.pace.gold) || 0 }; return D.pace; }
-function paceAdd(sec) { const P = paceD(); P.q += sec; P.left = Math.min(PACE.cap, Math.max(0, P.left) + sec * PACE.rate); }
-function paceMark() { if (!ADV) return; const n = Date.now(); if (ADV.mk) ADV.sec += Math.min(PACE.qMax, (n - ADV.mk) / 1000); ADV.mk = n; }
+const PACE = { batch: 170, min: 100, hard: 300, rate: 7 / 3, cap: 420, qMax: 60, floor: 45, idle: 480, long: 600 }; // 2026-12-28 改：只有答對的時間才換得到；idle＝離上次作答超過 8 分鐘就先做題；long＝一次最多做這麼久 // 秒；qMax＝一題最多算這麼久，發呆換不到時間
+function paceD() { const t = todayStr(); if (!D.pace || D.pace.day !== t) D.pace = { day: t, left: 120, q: 0, p: 0, gold: (D.pace && D.pace.gold) || 0, v: 2, aT: Date.now() }; if (D.pace.v !== 2) { D.pace.v = 2; D.pace.left = Math.min(D.pace.left, 40); D.pace.aT = Date.now(); } return D.pace; }
+function paceAdd(sec, cr = sec) { const P = paceD(); P.q += sec; P.aT = Date.now(); P.left = Math.min(PACE.cap, Math.max(0, P.left) + cr * PACE.rate); }
+function paceMark() { if (!ADV) return; const n = Date.now(); if (ADV.mk) { const s = Math.min(PACE.qMax, (n - ADV.mk) / 1000); ADV.sec += s; if (ADV.ok) ADV.cr = (ADV.cr || 0) + Math.max(s, 12) * (ADV.bad ? .5 : 1); } ADV.ok = ADV.bad = 0; ADV.mk = n; }
 function useGold() { const P = paceD(); if (!(P.gold > 0)) return false; P.gold--; return true; }
-function clearAdv() { if (ADV && ADV.tot) { paceMark(); paceAdd(ADV.sec); } ADV = null; HOLD = null; }
+function clearAdv() { if (ADV && ADV.tot) { paceMark(); paceAdd(ADV.sec, ADV.cr || 0); } ADV = null; HOLD = null; }
 function advAsk(kind, tgt) {
   if (!W) return; if (ADV) clearAdv(); // 人在世界裡，上一次出題一定已經結束
+  // 先放著的錯題（試過幾次還不會的）：隔 12 分鐘，換簡單一階再回來一次
+  if (kind === 'batch' && !openFix().length) { const f = (D.fix || []).find(f => f.parked && Date.now() - (f.pT || 0) > 720000); if (f) { f.parked = false; f.n = f.tries = f.got = 0; f.need = 1; save(); } }
   const R = rpgD(), nx = recommend(); if (!nx) return;
   HOLD = W; ADV = { kind, tgt, zone: W.zone.id, n: 0, res: null, sec: 0, mk: 0, tot: 0, right: 0 }; stopWorld(); startRound(nx.id);
 }
@@ -8955,14 +8957,15 @@ function advAsk(kind, tgt) {
 function advStop() {
   if (!ADV) return false; paceMark(); const q = G.qs[G.i], one = ADV.kind !== 'batch';
   if (q.fx === 'redo') return false;
+  if (!one && ADV.sec < PACE.long && ((G.wr || []).length || q.fx === 'sim' || q.fx === 'demo')) { if (!q.demo) ADV.n++; return false; } // 這一輪有錯：先弄懂，才回去冒險
   if (ADV.n && ADV.sec >= (one ? 0 : G.qs.length - G.i <= 1 ? PACE.hard : PACE.batch)) { keepRound(); advBack(); return true; }
   if (!q.demo) ADV.n++; return false;
 }
-const advRes = ok => { if (!ADV) return; if (ADV.res == null) ADV.res = ok; if (ADV.lq !== G.i) { ADV.lq = G.i; ADV.tot++; if (ok && !G.qs[G.i].demo) { ADV.right++; paceD().gold++; } } };
+const advRes = ok => { if (!ADV) return; paceD().aT = Date.now(); ADV.ok = ok; if (!ok) ADV.bad = 1; if (ADV.res == null) ADV.res = ok; if (ADV.lq !== G.i) { ADV.lq = G.i; ADV.tot++; if (ok && !G.qs[G.i].demo) { ADV.right++; paceD().gold++; } } };
 // 一組做完：做題時間還太短就接下一組，不然就出發
-function advNext() { paceMark(); const n = ADV && ADV.kind === 'batch' && ADV.sec < PACE.min && recommend(); return n ? startRound(n.id) : advBack(); }
+function advNext() { paceMark(); const n = ADV && ADV.kind === 'batch' && (ADV.sec < PACE.min || (openFix().length && ADV.sec < PACE.long)) && recommend(); return n ? startRound(n.id) : advBack(); }
 function advBack() {
-  paceMark(); const A = ADV; ADV = null; stopQ(); if (A) paceAdd(A.sec); if (!A || !HOLD) { HOLD = null; return map(); }
+  paceMark(); const A = ADV; ADV = null; stopQ(); if (A) { paceAdd(A.sec, A.cr || 0); if (A.kind === 'batch') { const P = paceD(); P.left = Math.max(PACE.floor, P.left); } } if (!A || !HOLD) { HOLD = null; return map(); }
   openWorld(A.zone); if (!W) return;
   W.p.safeT = 1.6; W.qCd = W.t + 1.2; const t = A.tgt, p = W.p, good = A.res === true;
   if (good) { p.energy = Math.min(100, p.energy + 35); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .12); }
@@ -9507,7 +9510,7 @@ const busy = () => G.locked || freezeOn;
 
 // ----- 答對了：金幣、連對 -----
 function gainRight(q) {
-  const first = G.attempt === 0 && !q.extra && G.first[G.i] !== false; advRes(G.attempt === 0);
+  const first = G.attempt === 0 && !q.extra && G.first[G.i] !== false; advRes(G.attempt === 0); if (ADV) ADV.ok = true;
   if (G.attempt === 0) chainResult(q, true);
   if (first) G.first[G.i] = true;
   if (G.mode === 'revive') G.okCnt = (G.okCnt || 0) + 1;
@@ -9924,7 +9927,7 @@ function roundEnd() {
   const scored = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v !== null && v !== undefined);
   const right = scored.filter(Boolean).length, tot = scored.length, pass = right >= passNeed(tot), L = levelsOf(G.st);
   D.seen.lv = D.seen.lv || {}; D.seen.lv[G.st + '_' + G.lv] = 1;
-  if (!ADV) paceAdd(Math.min(360, (Date.now() - G.t0) / 1000)); // 老師派的、城鎮做的題目也換冒險時間
+  if (!ADV) { const s = Math.min(360, (Date.now() - G.t0) / 1000); paceAdd(s, s * right / Math.max(1, tot)); } // 老師派的、城鎮做的題目也換冒險時間
   const before = D.stars[G.st] || 0; let gotStar = false;
   if (pass && before < L && G.lv === before) {
     D.stars[G.st] = before + 1; gotStar = true; todayStars(); D.today.stars++;
