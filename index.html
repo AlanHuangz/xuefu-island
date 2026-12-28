@@ -2888,6 +2888,13 @@ PLANS[7] = {
     { id: 'zhuyin', w: 4 }, { id: 'order', w: 4 }, { id: 'punct', w: 4 }, { id: 'radical', w: 4 },
   ]
 };
+// 2026-12-28 老師：題目只要他們各自學扶「沒有過」的部分。依 202605 測驗逐題結果（學扶診斷與課程規劃.html），4 號再加成長測驗錯的兩步驟
+const NOT_PASSED = {
+  4: 'place clock vert est money twomul inverse ruler perim two', // 國語 88 已通過，不出國語
+  6: 'place clock vert est money tt two twomul inout write zhuyin homo word order punct read',
+  7: 'vert clock mulmean unit capacity', // 國語 92 已通過，不出國語
+};
+for (const n in NOT_PASSED) { const old = PLANS[n].stations; PLANS[n].stations = NOT_PASSED[n].split(' ').map(id => Object.assign({}, old.find(s => s.id === id), { id, w: 1, ch: false })); }
 WEEKS.splice(0, WEEKS.length,
   { n: 1, date: '11/16', theme: '開島：數學 4 島、國語 4 島' },
   { n: 2, date: '11/23', theme: '再開 4 個新島' },
@@ -5072,10 +5079,11 @@ const DQ_ADV = [
 const DQ_REWARD = { coins: 40, normal: 1, stones: 2 };
 
 function dqCanStar() { return openStations().some(s => (D.stars[s.id] || 0) < levelsOf(s.id)); }
+const hasSj = sj => PLAN.stations.some(s => STATIONS[s.id].subj === sj);
 function dailyQ() {
   const R = rpgD(), day = todayStr();
-  if (R.daily && R.daily.day === day && Array.isArray(R.daily.list)) { R.daily.list.forEach(q => q.txt = q.txt.replace('在聖殿', '').replace(/(\d+) 次(數學|國語)?聖殿(修煉)?/, '$1 組$2任務')); return R.daily; }
-  const pool = DQ_PRACTICE.filter(p => p.t !== 'star' || dqCanStar());
+  if (R.daily && R.daily.day === day && Array.isArray(R.daily.list)) { R.daily.list.forEach(q => { if (['ma', 'zh'].includes(q.t) && !hasSj(q.t)) { q.t = 'round'; q.txt = `完成 ${q.need} 組任務`; } q.txt = q.txt.replace('在聖殿', '').replace(/(\d+) 次(數學|國語)?聖殿(修煉)?/, '$1 組$2任務'); }); return R.daily; }
+  const pool = DQ_PRACTICE.filter(p => (p.t !== 'star' || dqCanStar()) && (!['ma', 'zh'].includes(p.t) || hasSj(p.t)));
   const pr = shuffle(pool.slice());
   const picks = [pr[0], pr[1]];
   // 數學、國語不要同時出現（避免一天被綁死）
@@ -6633,13 +6641,13 @@ function triggerInteract(ent) {
   if (!ent) return;
   if (ent.kind === 'chest') {
     if (ent.king) return kingOpen(ent);
-    if (!ent.used) { sTap(); advAsk('chest', ent); }
+    if (!ent.used) { sTap(); chestOpen(ent, useGold()); }
   } else if (ent.kind === 'altar') {
     if (rpgD().dead) { sTap(); startRevive(); }
     else { sGood(); toast('⚡ 復活祭壇：倒下的時候，來這裡答對 3 題就能復活！'); }
   } else if (ent.kind === 'shrine') {
     if (ent.used) { toast('這座神殿的力量已經領取過了！'); return; }
-    sTap(); advAsk('shrine', ent);
+    sTap(); shrineGive(ent);
   } else if (ent.kind === 'portal') {
     const dst = ZONES[ent.to];
     if (dst && dst.act > rpgD().act) { sBad(); toast(`🔒 請先打敗本幕守關魔王，才能前往【${dst.name}】！`); return; }
@@ -6965,7 +6973,12 @@ function onMobKilled(mob) {
 }
 
 function onPlayerDie(killer) {
-  const R = rpgD(); R.dead = true; save();
+  const R = rpgD();
+  if (W.x) { // 荒野裡倒下：原地站起來，不多出題目（連擊和力量歸零）
+    const p = W.p; p.hp = p.maxHp; p.safeT = 3; p.hitT = 0; W.x.combo = 0; RUN.xp = 0; W.mobs.forEach(m => { if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 420) m.frozen = Math.max(m.frozen || 0, 2.5); });
+    ev({ k: 'mdead', mon: killer.name, lv: killer.lv }); huntBan('💖 站起來，再打一次！'); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 240, col: '#ff9ac0', t: 0, max: .6 }); huntArc(p.x, p.y, 0, 240, 2, true); tone([330, 440, 660], .12, 'triangle', .12); return;
+  }
+  R.dead = true; save();
   ev({ k: 'mdead', mon: killer.name, lv: killer.lv });
   tone([240, 180, 120], .2, 'sawtooth', .12);
   toast(`💀 你被 Lv.${killer.lv} ${killer.name} 打敗了！回到城鎮 ⚡ 復活祭壇收集 3 道聖光復活！`);
@@ -7879,7 +7892,7 @@ function drawMinimap(ctx, vw) {
 // =========================================================
 let RUN = null; // 這一趟冒險拿到的能力（回城鎮就重新開始）
 const newRun = () => ({ pw: {}, xp: 0, n: 0, kills: 0, wave: 1 });
-const runNeed = () => Math.min(110, 30 + RUN.n * 10);
+const runNeed = () => Math.min(180, 16 + RUN.n * 14);
 const PWS = {
   orbit:  { em: '🔥', n: '火球環繞', d: '火球繞著你轉', c: '#ff7a3c' },
   bolt:   { em: '⚡', n: '連環閃電', d: '自動劈向怪獸', c: '#ffd93c' },
@@ -7986,7 +7999,7 @@ function spawnMini(a, d, gold) {
 }
 function huntNear(R, open) { // 最近的目標：小怪，或沒有護盾的怪獸
   let b = R, t = null; const p = W.p; if (W.x) for (const m of W.x.mini) { const d = Math.hypot(m.x - p.x, m.y - p.y) - m.r; if (d < b) { b = d; t = m; } }
-  for (const m of W.mobs) { if (m.dead || m.sealing > 0 || (open && (m.sh > 0 || m.stunT > 0))) continue; const d = Math.hypot(m.x - p.x, m.y - p.y) - m.r; if (d < b) { b = d; t = m; } } return t;
+  for (const m of W.mobs) { if (m.dead || m.sealing > 0 || (open && m.stunT > 0)) continue; const d = Math.hypot(m.x - p.x, m.y - p.y) - m.r; if (d < b) { b = d; t = m; } } return t;
 }
 function huntHit(m, mult, ice) {
   if (m.dead) return; if (m.gold) { m.hp -= 1; m.hit = .12; gem(m.x, m.y, 1, 4 + rpgD().act * 2); if (W.t - (m.ps || 0) > .1) { m.ps = W.t; tone([1200, 1600], .03, 'square', .05); } }
@@ -8011,6 +8024,10 @@ function huntTick(dt) {
   if (p.fly) { const f = p.fly; f.t += dt / .8; const k = Math.min(1, f.t); p.x = f.x + (f.to[0] - f.x) * k; p.y = f.y + (f.to[1] + 74 - f.y) * k; p.z = Math.sin(k * Math.PI) * 230; p.safeT = .5; p.tx = p.ty = null; if (k >= 1) { p.fly = null; p.z = 0; p.jcd = 1; blast(p.x, p.y, 150, 1.6, '#ffb0c8', true); if (!W) return true; say(p.x, p.y - 90, '💥 咚！', '#ffd24c', true); } }
   else { if (p.jcd > 0) p.jcd -= dt; if (z.id !== 'tower') { if (X.px != null && inWater(terrain(z), p.x, p.y)) { p.x = X.px + (p.x - X.px) * .55; p.y = X.py + (p.y - X.py) * .55; p.wet = 1; } else p.wet = 0; } X.jp.forEach(j => { if (j.sq > 0) j.sq -= dt; if (!p.fly && !(p.jcd > 0) && Math.hypot(j.x - p.x, j.y - p.y) < 46) { p.fly = { x: p.x, y: p.y, to: j.to, t: 0 }; p.targetMob = p.targetEnt = null; j.sq = .5; tone([300, 500, 800, 1200], .07, 'sine', .14); } }); }
   X.px = p.x; X.py = p.y;
+  // 冒險能量用完 → 做一小段題目。正在打魔王、收服、飛行時先等一下，不硬切
+  if (!tutActive() && !W.ask) { const P = paceD(); P.left -= dt; P.p += dt; if (W.t - (X.pcT || 0) > 12) { X.pcT = W.t; X.dirty = 1; }
+    if (P.left < 20 && P.left > 0 && !X.low) { X.low = 1; huntBan('🔋 冒險能量快用完了！'); }
+    if (P.left <= 0 && W.t > 1.5) { const busy = p.fly || W.projs.some(q => q.kind === 'seal') || W.mobs.some(m => !m.dead && (m.stunT > 0 || m.sealing > 0 || (m.isBoss && m.hp < m.maxHp && Math.hypot(m.x - p.x, m.y - p.y) < 700))); if ((!busy || P.left < -90) && recommend()) { if (X.qd == null) { X.qd = 1.6; huntBan('🔋 充電時間！'); tone([784, 659, 784], .1, 'triangle', .1); } p.safeT = .5; X.qd -= dt; if (X.qd <= 0) { X.qd = null; advAsk('batch', null); return true; } } } }
   const boss = W.mobs.find(m => m.isBoss && !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 560), tut = tutActive();
   // 小怪一直來
   X.sp -= dt; const cap = tut ? 0 : boss ? 7 : Math.min(24, 11 + RUN.n * 1.6); if (X.sp <= 0 && X.mini.length < cap) { X.sp = .3; const a = Math.random() * 6.28; for (let i = 0; i < 3 && X.mini.length < cap; i++) spawnMini(a + i * .16, 430 + Math.random() * 130); }
@@ -8036,9 +8053,9 @@ function huntTick(dt) {
   if (X.dirty && W.t - (X.svT || 0) > 6) { X.svT = W.t; X.dirty = 0; save(); }
   // 隊長全部打倒 → 王者寶箱 → 下一波
   const caps = W.mobs.filter(m => m.cap || z.id === 'tower'); if (z.id !== 'tower' && caps.length && !X.king && caps.every(m => m.dead)) { X.king = { kind: 'chest', king: 1, used: false, x: p.x + p.dir * 150, y: Math.min(z.h - 90, p.y + 10), r: 40, name: '👑 王者寶箱', em: '👑' }; X.king.x = Math.max(90, Math.min(z.w - 90, X.king.x)); W.ents.push(X.king); huntBan('👑 隊長全部打倒！打開王者寶箱！'); sStar(); if (typeof confetti === 'function') confetti(); }
-  if (X.nw > 0 && (X.nw -= dt) <= 0) { W.ents = W.ents.filter(e => e !== X.king); X.king = null; RUN.wave++; caps.forEach(m => { m.respawn = 0; }); huntBan(`⚔️ 第 ${RUN.wave} 波！新的隊長來了`); }
+  if (X.nw > 0 && (X.nw -= dt) <= 0) { W.ents = W.ents.filter(e => e !== X.king); X.king = null; RUN.wave++; caps.forEach(m => { m.respawn = 0; m.maxHp = Math.round(m.maxHp * 1.25); }); huntBan(`⚔️ 第 ${RUN.wave} 波！新的隊長來了`); }
   // 力量滿了 → 答 1 題 → 挑能力
-  if (!tut && !W.ask && RUN.xp >= runNeed() && W.t > (W.qCd || 0) && !p.fly && Object.keys(PWS).some(k => pw(k) < PWMAX)) { if (X.rd == null) { X.rd = .7; huntBan('⚡ 力量滿了！'); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 160, col: '#ffd24c', t: 0, max: .6 }); tone([523, 659, 784, 1047], .08, 'triangle', .13); } p.safeT = .5; X.rd -= dt; if (X.rd <= 0) { X.rd = null; if (recommend()) advAsk('power', null); else pickPower(true); return true; } }
+  if (!tut && !W.ask && RUN.xp >= runNeed() && W.t > (W.qCd || 0) && !p.fly && Object.keys(PWS).some(k => pw(k) < PWMAX)) { if (X.rd == null) { X.rd = .7; huntBan('⚡ 力量滿了！'); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 160, col: '#ffd24c', t: 0, max: .6 }); tone([523, 659, 784, 1047], .08, 'triangle', .13); } p.safeT = .5; X.rd -= dt; if (X.rd <= 0) { X.rd = null; pickPower(useGold()); return true; } }
   return false;
 }
 function huntSkills(dt) {
@@ -8060,7 +8077,7 @@ function kingOpen(en) { if (en.used) return; chestOpen(en, true); const R = rpgD
 // ---------- 三張能力卡 ----------
 function pickPower(good) {
   if (!W || !RUN) return; const ks = shuffle(Object.keys(PWS).filter(k => pw(k) < PWMAX)).slice(0, 3); RUN.xp = 0; RUN.n++; if (!ks.length) return; const up = good ? 2 : 1;
-  panel(`<h2 class="pw-h">${good ? '🌟 答對了！能力<b>加倍</b>，選一個！' : '⚡ 選一個能力！'}</h2><div class="pw-row">${ks.map(k => { const o = PWS[k], a = pw(k), b = Math.min(PWMAX, a + up); return `<button class="pw-c ${good ? 'gold' : ''}" data-p="${k}" style="--pc:${o.c}"><span>${o.em}</span><b>${o.n}</b><small>${o.d}</small><i>${[1, 2, 3, 4, 5].map(q => `<u class="${q <= a ? 'on' : q <= b ? 'new' : ''}">★</u>`).join('')}</i></button>`; }).join('')}</div>`, el => {
+  panel(`<h2 class="pw-h">${good ? '⭐ 金卡！能力<b>加倍</b>，選一個！' : '⚡ 選一個能力！'}</h2><div class="pw-row">${ks.map(k => { const o = PWS[k], a = pw(k), b = Math.min(PWMAX, a + up); return `<button class="pw-c ${good ? 'gold' : ''}" data-p="${k}" style="--pc:${o.c}"><span>${o.em}</span><b>${o.n}</b><small>${o.d}</small><i>${[1, 2, 3, 4, 5].map(q => `<u class="${q <= a ? 'on' : q <= b ? 'new' : ''}">★</u>`).join('')}</i></button>`; }).join('')}</div>`, el => {
     $('#npX').remove(); el.onpointerdown = e => e.stopPropagation(); if (good) sStar(); else sGood();
     el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = b.dataset.p; RUN.pw[k] = Math.min(PWMAX, pw(k) + up); ev({ k: 'power', name: PWS[k].n, lv: RUN.pw[k] }); closePanel(); huntPower(); W.p.safeT = 1.5; W.fx.push({ kind: 'spin', x: W.p.x, y: W.p.y - 14, r: 230, col: PWS[k].c, t: 0, max: .6 }); huntArc(W.p.x, W.p.y, 0, 230, 2, true); say(W.p.x, W.p.y - 120, `${PWS[k].em} ${PWS[k].n}！`, '#ffd24c', true, 1.6); addShake(8, .2); sStar(); });
   });
@@ -8084,6 +8101,7 @@ function huntOver(ctx) {
 function huntHud(ctx, vw, vh) {
   const X = W.x; if (!X || !RUN || tutActive()) return; const w = Math.min(360, vw * .34), x = (vw - w) / 2, y = vh - 30, k = Math.min(1, RUN.xp / runNeed()), full = Object.keys(PWS).every(q => pw(q) >= PWMAX);
   ctx.fillStyle = 'rgba(16,10,30,.85)'; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 26, 13); ctx.fill(); if (k > .02) { ctx.fillStyle = k >= 1 ? '#fff08a' : '#38c6ff'; ctx.beginPath(); ctx.roundRect(x, y, w * k, 18, 9); ctx.fill(); } drawTxt(ctx, full ? '⚡ 能力全滿！' : '⚡ 力量', vw / 2, y + 15, 15, '#fff');
+  const P = paceD(), bx = x + w + 40, bk = Math.max(0, Math.min(1, P.left / 420)); ctx.fillStyle = 'rgba(16,10,30,.85)'; ctx.beginPath(); ctx.roundRect(bx - 26, y - 4, 130, 26, 13); ctx.fill(); if (bk > .02) { ctx.fillStyle = bk < .08 ? '#ff7a5c' : '#6fe08a'; ctx.beginPath(); ctx.roundRect(bx, y, 98 * bk, 18, 9); ctx.fill(); } drawTxt(ctx, '🔋', bx - 11, y + 15, 16, '#fff'); if (P.gold > 0) drawTxt(ctx, '⭐ ' + P.gold, x - 40, y + 16, 19, '#ffd24c');
   const own = Object.keys(PWS).filter(pw); own.forEach((q, i) => { const cx = vw / 2 + (i - (own.length - 1) / 2) * 46; ctx.fillStyle = 'rgba(16,10,30,.8)'; ctx.beginPath(); ctx.arc(cx, y - 27, 19, 0, 7); ctx.fill(); ctx.strokeStyle = PWS[q].c; ctx.lineWidth = 3; ctx.stroke(); drawTxt(ctx, PWS[q].em, cx, y - 19, 19, '#fff'); drawTxt(ctx, String(pw(q)), cx + 14, y - 9, 13, '#ffd24c'); });
   const c = W.mobs.filter(m => m.cap); if (c.length) drawTxt(ctx, `👑 隊長 ${c.filter(m => m.dead).length}／${c.length}`, vw - 82, 132, 17, '#ffd24c'); if (X.combo > 4) drawTxt(ctx, `${X.combo} 連擊`, vw - 82, 164, Math.min(30, 19 + (X.combo / 10 | 0)), '#ff9a2e');
 }
@@ -8214,7 +8232,7 @@ function startExam() {
   G = { mode: 'round', exam: jobD().t + 1, st: nx ? nx.id : openStations()[0].id, lv: 0, qs: examQs(), i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now() }; ev({ k: 'exam', go: 1, t: G.exam }); showQ();
 }
 function examEnd() {
-  stopQ(); G.ended = true; endCur(); const sc = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v != null), right = sc.filter(Boolean).length, ok = right >= EXAM_OK, o = jobD(), R = rpgD();
+  stopQ(); G.ended = true; endCur(); paceAdd(Math.min(420, (Date.now() - G.t0) / 1000)); const sc = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v != null), right = sc.filter(Boolean).length, ok = right >= EXAM_OK, o = jobD(), R = rpgD();
   D.coins += G.coins; ev({ k: 'exam', t: G.exam, r: right, n: sc.length, ok }); live({ scr: 'result', qid: null, inp: null, res: { r: right, t: sc.length }, stuck: false }); setRpgLock(true);
   if (ok) { o.t = G.exam; o.q = {}; o.wait = 0; R.bonusSp = (R.bonusSp || 0) + 2; gainLight(); fillDoors(); save(); sStar(); confetti(); return o.r[R.cls] == null ? pickRoute(true) : jobParty(); }
   o.wait = 1; fillDoors(); save();
@@ -8440,7 +8458,11 @@ function brainInit() {
     Object.assign(D.path, { day: todayStr(), doors: [], done: 0, rest: {} });
     D.fix.forEach(f => { f.parked = false; f.tries = 0; f.n = 0; f.got = 0; }); // 新的一天，再試一次
   }
-  fillDoors();
+  // 已經通過的項目不再出：做到一半的題目、舊錯題先收到旁邊（紀錄不刪）
+  const inPlan = id => PLAN.stations.some(s => s.id === id);
+  for (const k of ['cur', 'side']) if (D[k] && !D[k].exam && !inPlan(D[k].st)) { if (k === 'cur') endCur(); else delete D.side; }
+  const off = D.fix.filter(f => !inPlan(f.st)); if (off.length) { D.fixOld = (D.fixOld || []).concat(off).slice(-20); D.fix = D.fix.filter(f => inPlan(f.st)); }
+  paceD(); fillDoors();
 }
 const openFix = () => (D.fix || []).filter(FIX_OPEN);
 function needOf(s) {
@@ -8605,7 +8627,7 @@ function startFix() {
   if (!ADV) toast('🔓 先破解上次還沒弄懂的錯題'); next();
 }
 function fixEnd() {
-  G.ended = true; endCur(); D.coins += G.coins; fillDoors(); save(); if (ADV) return advBack();
+  G.ended = true; endCur(); D.coins += G.coins; fillDoors(); save(); if (ADV) return advNext();
   const left = openFix().length, nx = recommend();
   live({ scr: 'result', st: G.st, qid: null, inp: null, res: { r: G.cleared, t: G.chains.length }, stuck: false });
   setRpgLock(true); if (G.cleared) confetti();
@@ -8745,29 +8767,35 @@ function openTravel(act) {
 // 🛡️ 冒險中出題：一次 1 題，答完回到原地
 // =========================================================
 let ADV = null, HOLD = null; // ADV＝這一題是哪裡叫出來的；HOLD＝先收起來的世界
-function clearAdv() { ADV = null; HOLD = null; }
+// ⏱️ 做題 3：冒險 7（老師 2026-12-28）。一次做一小段題目，依花的時間換冒險時間；冒險中完全不跳題
+const PACE = { batch: 170, min: 100, hard: 300, rate: 7 / 3, cap: 900, qMax: 75 }; // 秒；qMax＝一題最多算這麼久，發呆換不到時間
+function paceD() { const t = todayStr(); if (!D.pace || D.pace.day !== t) D.pace = { day: t, left: 120, q: 0, p: 0, gold: (D.pace && D.pace.gold) || 0 }; return D.pace; }
+function paceAdd(sec) { const P = paceD(); P.q += sec; P.left = Math.min(PACE.cap, Math.max(0, P.left) + sec * PACE.rate); }
+function paceMark() { if (!ADV) return; const n = Date.now(); if (ADV.mk) ADV.sec += Math.min(PACE.qMax, (n - ADV.mk) / 1000); ADV.mk = n; }
+function useGold() { const P = paceD(); if (!(P.gold > 0)) return false; P.gold--; return true; }
+function clearAdv() { if (ADV && ADV.tot) { paceMark(); paceAdd(ADV.sec); } ADV = null; HOLD = null; }
 function advAsk(kind, tgt) {
   if (!W || ADV) return;
   const R = rpgD(), nx = recommend(); if (!nx) return;
-  HOLD = W; ADV = { kind, tgt, zone: W.zone.id, got: false, res: null }; stopWorld(); startRound(nx.id);
+  HOLD = W; ADV = { kind, tgt, zone: W.zone.id, n: 0, res: null, sec: 0, mk: 0, tot: 0, right: 0 }; stopWorld(); startRound(nx.id);
 }
 // showQ 開頭會問：這一題要不要先回世界？（剛錯的那題要接著重做，範例後面要接著正式題）
 function advStop() {
-  if (!ADV) return false; const q = G.qs[G.i];
+  if (!ADV) return false; paceMark(); const q = G.qs[G.i], one = ADV.kind !== 'batch';
   if (q.fx === 'redo') return false;
-  if (ADV.got) { keepRound(); advBack(); return true; }
-  if (!q.demo) ADV.got = true; return false;
+  if (ADV.n && ADV.sec >= (one ? 0 : G.qs.length - G.i <= 1 ? PACE.hard : PACE.batch)) { keepRound(); advBack(); return true; }
+  if (!q.demo) ADV.n++; return false;
 }
-const advRes = ok => { if (ADV && ADV.res == null) ADV.res = ok; };
+const advRes = ok => { if (!ADV) return; if (ADV.res == null) ADV.res = ok; if (ADV.lq !== G.i) { ADV.lq = G.i; ADV.tot++; if (ok && !G.qs[G.i].demo) { ADV.right++; paceD().gold++; } } };
+// 一組做完：做題時間還太短就接下一組，不然就出發
+function advNext() { paceMark(); const n = ADV && ADV.kind === 'batch' && ADV.sec < PACE.min && recommend(); return n ? startRound(n.id) : advBack(); }
 function advBack() {
-  const A = ADV; ADV = null; stopQ(); if (!A || !HOLD) { HOLD = null; return map(); }
+  paceMark(); const A = ADV; ADV = null; stopQ(); if (A) paceAdd(A.sec); if (!A || !HOLD) { HOLD = null; return map(); }
   openWorld(A.zone); if (!W) return;
   W.p.safeT = 1.6; W.qCd = W.t + 1.2; const t = A.tgt, p = W.p, good = A.res === true;
   if (good) { p.energy = Math.min(100, p.energy + 35); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .12); }
   if (A.kind === 'mob' && t && !t.dead) shieldBreak(t, good);
-  if (A.kind === 'power') pickPower(good);
-  if (A.kind === 'shrine') shrineGive(t);
-  if (A.kind === 'chest') chestOpen(t, good);
+  if (A.kind === 'batch') { p.hp = p.maxHp; p.energy = 100; W.x.low = 0; huntBan(`🔋 能量充滿！${A.right ? `⭐ 金卡 ×${A.right}` : '出發！'}`); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 220, col: '#7ef29d', t: 0, max: .6 }); huntArc(p.x, p.y, 0, 220, 2, true); sStar(); }
   save(); refreshGoalHud();
 }
 // 新的世界接回剛剛的怪獸、寶物和位置
@@ -8779,7 +8807,12 @@ function holdRestore() {
 }
 function shieldHit(mob) {
   if (W.t - (mob._ps || -9) > .4) { mob._ps = W.t; tone([880, 660], .05, 'square', .06); W.floats.push({ x: mob.x, y: mob.y - mob.r - 30, txt: '🛡️ 護盾！', col: '#8fe4ff', t: 0, max: .7 }); }
-  mob.hitT = .1; if (W.p.targetMob !== mob && W.t - (W.manT == null ? -9 : W.manT) > .8) return; if (!W.ask && W.t > (W.qCd || 0)) W.ask = { t: .4, mob };
+  mob.hitT = .1;
+  if (!tutActive()) { // 平常：打幾下就破，不跳題
+    if (W.t - (mob.shT || -9) < .22) return; mob.shT = W.t; mob.shH = (mob.shH || 0) + 1; spawnSparks(mob.x, mob.y - 20, '#bff1ff', 5);
+    if (mob.shH >= (mob.isBoss ? 10 : 4)) { mob.shH = 0; shieldBreak(mob, !mob.isBoss); } return;
+  }
+  if (W.p.targetMob !== mob && W.t - (W.manT == null ? -9 : W.manT) > .8) return; if (!W.ask && W.t > (W.qCd || 0)) W.ask = { t: .4, mob };
 }
 function askTick(dt) {
   if (!W.ask) return false; W.ask.t -= dt; W.p.safeT = .5;
@@ -8907,7 +8940,7 @@ function learnSummary() {
       goal: g ? { em: g.em, title: g.title, cur: g.cur, need: g.need, lvBar: !!g.lvBar } : null,
       cyc: cyc ? { num: cyc.num, fullSt: cyc.fullSt, stations: cyc.stations } : null,
       growth: compactGrowth,
-      brain: D.path ? { doors: D.path.doors, done: D.path.done, day: D.path.day, fix: (D.fix || []).map(f => ({ st: f.st, tag: f.tag, text: f.text, parked: !!f.parked, day: f.day })), care: D.care, cur: D.cur ? { st: D.cur.st, i: D.cur.i, n: D.cur.qs.length } : null, lock: wildLock(), light: lightD().n } : null,
+      brain: D.path ? { doors: D.path.doors, done: D.path.done, day: D.path.day, fix: (D.fix || []).map(f => ({ st: f.st, tag: f.tag, text: f.text, parked: !!f.parked, day: f.day })), care: D.care, cur: D.cur ? { st: D.cur.st, i: D.cur.i, n: D.cur.qs.length } : null, lock: wildLock(), light: lightD().n, pace: D.pace && { q: Math.round(D.pace.q), p: Math.round(D.pace.p) } } : null,
     };
   } catch (e) { return null; }
 }
@@ -9254,7 +9287,7 @@ function showQ() {
       <div class="q-right"><div class="ans" id="ans"></div><div class="fb" id="fb"></div><div id="exp"></div></div>
     </div></div>`);
   SC = null;
-  $('#quit').onclick = () => { if (ctlOn || confirm(ADV ? '要先離開嗎？怪獸還會用同一題的護盾等你喔。' : '要先回城鎮嗎？題目會留著，下次從這一題接著做。')) leaveRound(); };
+  $('#quit').onclick = () => { if (ctlOn || confirm(ADV ? '要先離開嗎？題目會留著，下次出發時從這一題接著做。' : '要先回城鎮嗎？題目會留著，下次從這一題接著做。')) leaveRound(); };
   $('#hintb').onclick = () => { $('#hint').style.display = ''; if (!G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } fireAid(); live({ hint: true }); if (q.st === 'read' && q.ev >= 0 && q._ev) hlPassage(q.ev); };
     live({ scr: 'q', mode: G.mode, st: q.st, w: G.w || null, qi: G.i, qn: G.qs.length, dots: dotsState(), qid: q.qid, inp: {}, att: 0, hint: auto, qT0: G.qT0, hp: G.hp, hearts: G.hearts, fb: '', stuck: false, demo: !!q.demo });
   sendQ(q);
@@ -9719,6 +9752,7 @@ function roundEnd() {
   const scored = G.qs.map((q, k) => q.extra || q.demo ? null : G.first[k]).filter(v => v !== null && v !== undefined);
   const right = scored.filter(Boolean).length, tot = scored.length, pass = right >= passNeed(tot), L = levelsOf(G.st);
   D.seen.lv = D.seen.lv || {}; D.seen.lv[G.st + '_' + G.lv] = 1;
+  if (!ADV) paceAdd(Math.min(360, (Date.now() - G.t0) / 1000)); // 老師派的、城鎮做的題目也換冒險時間
   const before = D.stars[G.st] || 0; let gotStar = false;
   if (pass && before < L && G.lv === before) {
     D.stars[G.st] = before + 1; gotStar = true; todayStars(); D.today.stars++;
@@ -9765,7 +9799,7 @@ function roundEnd() {
     </div></div>`);
   if (loot) bindLootReveal(loot);
   if ($('#tomap')) $('#tomap').onclick = map;
-  $('#go2').onclick = () => { sTap(); if (ADV) return advBack(); monsterOpen() ? goGoal() : (nx2 => nx2 ? startRound(nx2.id) : map())(recommend()); };
+  $('#go2').onclick = () => { sTap(); if (ADV) return advNext(); monsterOpen() ? goGoal() : (nx2 => nx2 ? startRound(nx2.id) : map())(recommend()); };
   if (gMile && typeof showGrowthMilestone === 'function') setTimeout(() => showGrowthMilestone(gMile), 600);
 }
 function bossEnd(win) {
