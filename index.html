@@ -2381,7 +2381,7 @@ function traceBg(ctx, ch) {
 const LEVELS = {
   clock: ['撥整點', '撥幾點幾分', '經過幾小時', '幾小時後是幾點', '跨過中午', '往回推', '經過幾分鐘'],
   place: ['百、十、一是多少', '十太多了：綁成百', '幾個十（把百拆開）', '百和十換一換', '積木大挑戰'],
-  vert: ['二位數加法（進位）', '二位數減法（借位）', '三位數加法', '三位數減法', '連續進位、借位', '0 要怎麼借', '文字題：加還是減'],
+  vert: ['二位數加法（進位）', '二位數減法（借位）', '三位數加法', '三位數減法', '進位兩次、百位借位', '100 減多少', '文字題：加還是減'],
   est: ['最接近幾百', '加法估一估', '減法估一估', '估算大挑戰'],
   money: ['數錢', '付剛好的錢', '數更多錢', '當老闆：找錢', '換錢', '商店大挑戰'],
   two: ['先減再加', '連續減兩次', '比多少，再合起來', '公車站大挑戰'],
@@ -2509,12 +2509,12 @@ Object.assign(GEN, {
     else if (L === 4) {
       op = Math.random() < .5 ? '+' : '-';
       if (op === '+') do { a = ri(125, 689); b = ri(115, 899 - a); } while ((a + b > 999 || carriesOf(a, b) !== 2) && g++ < 500);
-      else do { a = ri(320, 980); b = ri(115, a - 30); } while ((borrowsOf(a, b) !== 2 || Math.floor(a / 10) % 10 === 0) && g++ < 500);
-    } else { op = '-'; do { a = ri(2, 9) * 100 + ri(0, 8); b = ri(101, a - 40); } while (b % 10 <= a % 10 && g++ < 500); }
+      else do { a = ri(320, 980); b = ri(115, a - 30); } while ((borrowsOf(a, b) !== 1 || a % 10 < b % 10) && g++ < 500);
+    } else { op = '-'; if (Math.random() < .6) { a = 100; b = ri(3, 88); if (b % 10 === 0) b++; } else { const o = ri(2, 9); a = ri(1, 9) * 100 + o; b = ri(2, 9) * 10 + ri(0, o); } }
     const ans = op === '+' ? a + b : a - b;
     let story = '';
-    if (lv === 6) story = op === '+' ? pick([`圖書館原本有 ${a} 本故事書，又買進 ${b} 本。現在有幾本？`, `哥哥存了 ${a} 元，媽媽又給他 ${b} 元。哥哥現在有幾元？`, `果園上午摘了 ${a} 顆橘子，下午摘了 ${b} 顆。一共摘了幾顆？`, `學校有 ${a} 個男生、${b} 個女生。一共有幾個學生？`, `農場第一天收了 ${a} 顆蛋，第二天收了 ${b} 顆。兩天一共收了幾顆？`, `音樂會賣出 ${a} 張大人票、${b} 張小孩票。一共賣出幾張票？`, `爸爸上個月走了 ${a} 公里，這個月又走了 ${b} 公里。兩個月一共走了幾公里？`, `一箱有 ${a} 枝鉛筆，老師又拿來 ${b} 枝。現在一共有幾枝？`])
-      : pick([`學校有 ${a} 個學生，其中 ${b} 個是男生。女生有幾個？`, `一本書有 ${a} 頁，妹妹讀了 ${b} 頁。還剩幾頁沒讀？`, `商店有 ${a} 顆氣球，賣掉 ${b} 顆。還剩幾顆？`, `紅色珠子有 ${a} 顆，藍色珠子有 ${b} 顆。紅色比藍色多幾顆？`, `停車場停了 ${a} 輛車，開走了 ${b} 輛。還剩幾輛？`, `姐姐有 ${a} 元，買玩具花了 ${b} 元。姐姐還剩幾元？`, `蘋果有 ${a} 顆，橘子有 ${b} 顆。橘子比蘋果少幾顆？`, `園遊會準備了 ${a} 個氣球，送出 ${b} 個。還剩幾個？`]);
+    if (lv === 6) story = op === '+' ? pick([`小樂有 ${a} 顆彈珠，小平比小樂多 ${b} 顆。小平有幾顆彈珠？`, `小勝有 ${a} 元，小利有 ${b} 元。兩個人合起來有幾元？`, `圖書館原本有 ${a} 本故事書，又買進 ${b} 本。現在有幾本？`, `哥哥存了 ${a} 元，媽媽又給他 ${b} 元。哥哥現在有幾元？`, `果園上午摘了 ${a} 顆橘子，下午摘了 ${b} 顆。一共摘了幾顆？`, `學校有 ${a} 個男生、${b} 個女生。一共有幾個學生？`, `農場第一天收了 ${a} 顆蛋，第二天收了 ${b} 顆。兩天一共收了幾顆？`, `音樂會賣出 ${a} 張大人票、${b} 張小孩票。一共賣出幾張票？`, `爸爸上個月走了 ${a} 公里，這個月又走了 ${b} 公里。兩個月一共走了幾公里？`, `一箱有 ${a} 枝鉛筆，老師又拿來 ${b} 枝。現在一共有幾枝？`])
+      : pick([`小樂有 ${a} 顆彈珠，小平比小樂少 ${b} 顆。小平有幾顆彈珠？`, `小泰看了 ${a} 頁書，小云看了 ${b} 頁書。兩個人相差幾頁？`, `學校有 ${a} 個學生，其中 ${b} 個是男生。女生有幾個？`, `一本書有 ${a} 頁，妹妹讀了 ${b} 頁。還剩幾頁沒讀？`, `商店有 ${a} 顆氣球，賣掉 ${b} 顆。還剩幾顆？`, `紅色珠子有 ${a} 顆，藍色珠子有 ${b} 顆。紅色比藍色多幾顆？`, `停車場停了 ${a} 輛車，開走了 ${b} 輛。還剩幾輛？`, `姐姐有 ${a} 元，買玩具花了 ${b} 元。姐姐還剩幾元？`, `蘋果有 ${a} 顆，橘子有 ${b} 顆。橘子比蘋果少幾顆？`, `園遊會準備了 ${a} 個氣球，送出 ${b} 個。還剩幾個？`]);
     return {
       text: story ? story + '' : `<span class="big">${a} ${op === '+' ? '＋' : '－'} ${b}</span>`,
       type: 'vert', a, b, op, ans, opTap: !!story, wantT: String(ans),
@@ -6774,8 +6774,17 @@ function openWorld(zoneId) {
     const raw = now - W.lastTs, dt = Math.min(0.05, raw / 1000);
     if (raw < 400 && W.t > 1) { W._n = (W._n || 0) + 1; W._ms = (W._ms || 0) + raw; if (W._n >= 45) { const a = W._ms / W._n; W._n = W._ms = 0; if (a > 26 && WQ > .55) { WQ = Math.max(.55, WQ - .15); W.onResize(); } } }
     W.lastTs = now; W.t += dt;
-    if (!W.pause) { updateWorld(dt); if (!W) return; if (huntTick(dt) || !W) return; if (askTick(dt)) return; tutTick(); }
-    if (!W.pause || !W._pd) { W._pd = W.pause; drawWorld(); } if (!W) return;
+    // 只有真的換了畫面（W 變了）才停；其他情況一律繼續排下一格，畫面才不會停住
+    const w0 = W;
+    try {
+      if (!W.pause) { updateWorld(dt); if (W === w0) huntTick(dt); if (W === w0) askTick(dt); if (W === w0) tutTick(); }
+      if (W === w0 && (!W.pause || !W._pd)) { W._pd = W.pause; drawWorld(); }
+      if (W === w0) W._bad = 0;
+    } catch (e) { // 一格出錯不讓整個遊戲停；連續出錯就重新進場
+      const er = D.errs = D.errs || [], s = String(e.stack || e).slice(0, 220); console.error(e); if (er[er.length - 1] !== s) { er.push(s); if (er.length > 8) er.shift(); }
+      if (W === w0 && (W._bad = (W._bad || 0) + 1) > 20) { const z = W.zone.id; closePanel(); return openWorld(z); }
+    }
+    if (W !== w0) return;
     W.raf = requestAnimationFrame(tick);
   };
   W.tick = tick; W.raf = requestAnimationFrame(tick);
@@ -8938,7 +8947,7 @@ function paceMark() { if (!ADV) return; const n = Date.now(); if (ADV.mk) ADV.se
 function useGold() { const P = paceD(); if (!(P.gold > 0)) return false; P.gold--; return true; }
 function clearAdv() { if (ADV && ADV.tot) { paceMark(); paceAdd(ADV.sec); } ADV = null; HOLD = null; }
 function advAsk(kind, tgt) {
-  if (!W || ADV) return;
+  if (!W) return; if (ADV) clearAdv(); // 人在世界裡，上一次出題一定已經結束
   const R = rpgD(), nx = recommend(); if (!nx) return;
   HOLD = W; ADV = { kind, tgt, zone: W.zone.id, n: 0, res: null, sec: 0, mk: 0, tot: 0, right: 0 }; stopWorld(); startRound(nx.id);
 }
@@ -8980,7 +8989,7 @@ function shieldHit(mob) {
 function askTick(dt) {
   if (!W.ask) return false; W.ask.t -= dt; W.p.safeT = .5;
   if (W.ask.t > 0) return false; const m = W.ask.mob; W.ask = null;
-  if (m.dead || !(m.sh > 0)) return false; advAsk('mob', m); return true;
+  if (m.dead || !(m.sh > 0)) return false; advAsk('mob', m); if (!ADV) { shieldBreak(m, false); return false; } return true;
 }
 function shieldBreak(m, good) {
   m.sh = 0; m.frozen = good ? 2.8 : 1; const say = (o, t, c) => W.floats.push({ x: o.x, y: o.y - o.r - 40, txt: t, col: c, big: true, t: 0, max: 1.5 });
