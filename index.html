@@ -1123,6 +1123,15 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .kb-bar i u{display:block;height:100%;background:#2fa84f}
 .kb-bar i u.g{background:#8b7bc9}
 .kb-gap{color:#a33a2c;font-weight:700;font-size:15px}
+.light-pill{line-height:1.15}.light-pill small{display:block;font-size:11px;color:#ffe58a}
+.light-card{text-align:center;max-width:620px}
+.lt-top{font-size:64px;line-height:1}
+.lt-keep{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.lt-keep div{background:rgba(255,210,76,.13);border-radius:12px;padding:8px;font-size:14px}.lt-keep b{display:block;font-size:19px}
+.lt-list{display:flex;flex-direction:column;gap:4px;margin:8px 0 14px;text-align:left}
+.lt-list div{display:grid;grid-template-columns:32px 96px 1fr auto;gap:8px;align-items:center;padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.12);opacity:.7}
+.lt-list div.on{opacity:1;background:rgba(255,210,76,.22)}.lt-list i{font-style:normal;font-weight:900}
+.gm-card.light-card{background:#fffaf0;color:#2b2140;opacity:1;animation:none}.light-ov{animation:none}
 </style>
 </head>
 <body class="student">
@@ -5101,7 +5110,7 @@ function rpgD() {
   R.act = R.act || 1;
   R.gender = R.gender || 'm';
   if (R.stam == null) R.stam = STAM_START;
-  if (R.stam > STAM_MAX) R.stam = STAM_MAX;
+
   if (R.trials == null) R.trials = Array.isArray(D.log) ? D.log.length : 0;
   R.sk = R.sk || {};
   R.bonusSp = R.bonusSp || 0;
@@ -5194,13 +5203,13 @@ function totalStats() {
     elem: null,
     powers: [],
   };
-  const aw = awakeInfo().k; // 裝備覺醒：真的學會越多，裝備越能發揮
+
   for (const k of SLOT_ORDER) {
     const it = R.eq[k];
     if (!it) continue;
     const is = itemStats(it);
     const shdMult = (k === 'shield' && C.id === 'paladin') ? 1.35 : 1.0; // 聖騎士盾牌防禦加成！
-    st.atk += Math.round(is.atk * aw); st.hp += Math.round(is.hp * aw); st.def += Math.round(is.def * shdMult * aw); st.crit += is.crit; st.mf += is.mf;
+    st.atk += is.atk; st.hp += is.hp; st.def += Math.round(is.def * shdMult); st.crit += is.crit; st.mf += is.mf;
     if (k === 'weapon' && it.elem) st.elem = it.elem;
     if (it.power && !st.powers.includes(it.power)) st.powers.push(it.power);
     if (it.power2 && !st.powers.includes(it.power2)) st.powers.push(it.power2);
@@ -5211,6 +5220,7 @@ function totalStats() {
   const defMul = 1 + skillRank('b_def') * 0.20 + skillRank('a_hp') * 0.14 + skillRank('m_def') * 0.20 + skillRank('p_def') * 0.22;
   st.hp = Math.round(st.hp * hpMul);
   st.def = Math.round(st.def * defMul);
+  st.atk = Math.round(st.atk * (1 + lightBonus())); st.hp = Math.round(st.hp * (1 + lightBonus())); // ✨ 星光只加不減
   st.crit += skillRank('b_crit') * 4 + skillRank('a_crit') * 5 + skillRank('m_crit') * 4 + skillRank('p_crit') * 4;
   st.mf += skillRank('a_mf') * 12 + skillRank('m_crit') * 10;
   if (st.powers.includes('luck')) st.mf += 25;
@@ -6046,7 +6056,7 @@ function partyPacket() {
   const R = rpgD();
   return {
     seat: SEAT, zone: W.zone.id, x: Math.round(W.p.x), y: Math.round(W.p.y), dir: W.p.dir,
-    cls: R.cls || 'barb', g: R.gender || 'm', lv: R.lv, dead: !!R.dead, slash: W.p.slashT > 0 ? 1 : 0,
+    cls: R.cls || 'barb', g: R.gender || 'm', lv: R.lv, dead: !!R.dead, li: lightD().n, slash: W.p.slashT > 0 ? 1 : 0,
     wRar: R.eq.weapon ? R.eq.weapon.rar : 'common', wSt: R.eq.weapon ? R.eq.weapon.style : 'sword', wEl: R.eq.weapon ? R.eq.weapon.elem : null,
     aRar: R.eq.armor ? R.eq.armor.rar : 'common', hSt: R.eq.helm ? R.eq.helm.style : null, hRar: R.eq.helm ? R.eq.helm.rar : 'common',
     sSt: R.eq.shield ? R.eq.shield.style : null, sRar: R.eq.shield ? R.eq.shield.rar : 'common',
@@ -6189,7 +6199,7 @@ function openWorld(zoneId) {
   render(`<div class="world-shell">
     <div class="w-top">
       <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${C.name}${R.gender === 'f' ? '👧' : '👦'} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
-      <span class="w-cycle-pill">🌟 學會 ${realCounts().solid}/${realCounts().total}・印記 ${R.trials || 0}</span><span class="w-cycle-pill" title="真的學會越多能力，裝備越強">⚔️ 裝備覺醒 ${Math.round(awakeInfo().k * 100)}%</span>
+      <span class="w-cycle-pill">🌟 學會 ${realCounts().solid}/${realCounts().total}・印記 ${R.trials || 0}</span>${lightPill()}
       <span class="w-cycle-pill" id="wStam" style="color:${(R.stam || 0) <= 2 ? '#ff7b7b' : '#7fd6ff'}" title="聖殿過關、弄懂錯題補體力；荒野打倒 1 隻魔物用 1 點">⚡ 體力 ${R.stam || 0}</span>
       <span class="w-cycle-pill" style="color:#ffd24c">🪙 ${D.coins}</span>
       <button class="btn sm rpg ${R.partyOn ? 'gold2' : ''}" id="wParty">${R.partyOn ? `🤝 組隊(${onlinePeers + 1})` : '👤 單人'}</button>
@@ -6279,6 +6289,8 @@ function openWorld(zoneId) {
   W.onResize = resize;
   window.addEventListener('resize', resize);
 
+  $('#wLight').onclick = () => { sTap(); lightMap(); };
+  setTimeout(() => { if (W && z.safe) lightCheck(); }, 500);
   $('#wBag').onclick = () => { sTap(); openRPG('bag'); };
   $('#wSk').onclick = () => { sTap(); openRPG('skills'); };
   $('#wCls').onclick = () => { sTap(); openClassSelect(false); };
@@ -7182,6 +7194,8 @@ function drawWorld() {
   });
 
   const list = [];
+  if (z.safe && lightD().n >= 6) drawNight(ctx, ox, oy, vw, vh);
+  drawTrail(ctx, lightD().n);
   const treeKind = z.theme === 'desert' ? 'cactus' : z.theme === 'fortress' ? 'brazier' : 'tree';
   W.trees.forEach(t => list.push({ y: t.y, fn: () => drawProp2D(ctx, t.x, t.y, treeKind) }));
   W.props.forEach(pr => list.push({ y: pr.y, fn: () => drawProp2D(ctx, pr.x, pr.y, pr.kind) }));
@@ -7192,10 +7206,10 @@ function drawWorld() {
   if (rpgD().partyOn) {
     for (const s in PEERS) {
       const o = PEERS[s];
-      if (o.zone === z.id && Date.now() - o.seen < 12000) list.push({ y: o.ry, fn: () => drawPeerHero2D(ctx, o) });
+      if (o.zone === z.id && Date.now() - o.seen < 12000) list.push({ y: o.ry, fn: () => { const q = { x: o.rx, y: o.ry }, n = o.li || 0; drawLightBack(ctx, q, n); drawPeerHero2D(ctx, o); drawLightFront(ctx, q, n); } });
     }
   }
-  list.push({ y: W.p.y, fn: () => drawHero2D(ctx, W.p, rpgD().cls || 'barb', rpgD().eq, rpgD().dead) });
+  list.push({ y: W.p.y, fn: () => { const n = lightD().n; drawLightBack(ctx, W.p, n); drawHero2D(ctx, W.p, rpgD().cls || 'barb', rpgD().eq, rpgD().dead); drawLightFront(ctx, W.p, n); } });
   list.sort((a, b) => a.y - b.y);
   for (const it of list) it.fn();
 
@@ -7691,6 +7705,106 @@ function blockMsg(bk) {
   return `現在開著的是：${D.path.doors.map(d => STATIONS[d.st].em + STATIONS[d.st].name).join('、')}。過關就會換新的一站！`;
 }
 
+// =========================================================
+// ✨ 第二季・星光之章（2026-12-28 Claude）
+// 老師：7 號覺得每次改版東西都變弱、不見了。原則：
+//   1. 孩子拿到的等級、裝備、寵物、體力一律不減、不重置
+//   2. 學習只會「往上加」：過一站或弄懂一種錯題 ＝ 1 點星光，永遠不會變少
+//   3. 星光換看得見的新變化，讓遊戲一直有新鮮感
+// =========================================================
+const LIGHTS = [
+  { n: 1,  em: '👣', name: '星光足跡', txt: '走過的地方會留下星光' },
+  { n: 3,  em: '🪽', name: '光之翅膀', txt: '背後長出發光的翅膀，同學也看得到' },
+  { n: 6,  em: '🌌', name: '星空城鎮', txt: '城鎮變成滿天流星的夜晚' },
+  { n: 9,  em: '🧚', name: '星靈夥伴', txt: '一顆小星靈會繞著你飛' },
+  { n: 13, em: '🌈', name: '彩虹翅膀', txt: '翅膀會一直變換顏色' },
+  { n: 18, em: '💫', name: '星環守護', txt: '腳下出現轉動的星星光環' },
+  { n: 24, em: '👑', name: '星光王者', txt: '頭上浮現星光王冠' },
+];
+function lightD() { return D.light = D.light || { n: 0, seen: 0, hi: false }; }
+const lightNext = () => LIGHTS.find(l => l.n > lightD().n) || null;
+const lightBonus = n => Math.min(.6, (n == null ? lightD().n : n) * .02); // 每點 +2%，最多 +60%
+function gainLight() { lightD().n++; }
+function lightPill() {
+  const L = lightD(), nx = lightNext();
+  return `<button class="btn sm rpg light-pill" id="wLight">✨ 星光 ${L.n}${nx ? `<small>再 ${nx.n - L.n} 點：${nx.em}${nx.name}</small>` : '<small>全部點亮了！</small>'}</button>`;
+}
+function lightCard(html, btn, done) {
+  document.querySelectorAll('.light-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'gm-overlay light-ov';
+  ov.innerHTML = `<div class="gm-card light-card">${html}<button class="btn primary lg" id="ltGo">${btn}</button></div>`;
+  document.body.append(ov);
+  ov.querySelector('#ltGo').onclick = () => { sTap(); ov.remove(); if (done) done(); };
+}
+function lightMap() {
+  const L = lightD();
+  lightCard(`<h2>✨ 我的星光：${L.n} 點</h2><p>過一站，或弄懂一種錯題，就點亮 1 點。<b>點亮的星光永遠不會消失。</b><br>攻擊和生命現在 <b>+${Math.round(lightBonus() * 100)}%</b></p>
+    <div class="lt-list">${LIGHTS.map(l => `<div class="${L.n >= l.n ? 'on' : ''}"><span>${l.em}</span><b>${l.name}</b><small>${l.txt}</small><i>${L.n >= l.n ? '已點亮' : `${l.n} 點`}</i></div>`).join('')}</div>`, '回去冒險');
+}
+// 進城鎮時：第一次先看「我的東西都在」，之後有新變化就慶祝
+function lightCheck() {
+  const L = lightD(), R = rpgD();
+  if (!R.cls || tutActive()) return;
+  if (!L.hi) {
+    L.hi = true; save();
+    if (!(R.kills > 0 || R.lv > 1)) return;
+    const gear = SLOT_ORDER.filter(k => R.eq[k]).length + R.bag.length, best = SLOT_ORDER.map(k => R.eq[k]).filter(Boolean).sort((a, b) => RARITY[b.rar].rank - RARITY[a.rar].rank)[0];
+    sStar();
+    lightCard(`<div class="lt-top">✨</div><h2>第二季・星光之章</h2><p>歡迎回來，初代英雄！<b>你的東西全部都在：</b></p>
+      <div class="lt-keep"><div>🎖️<b>Lv.${R.lv}</b>等級</div><div>⚔️<b>${gear} 件</b>裝備</div><div>🐾<b>${Object.keys(R.dex).length} 隻</b>怪獸</div><div>🪙<b>${D.coins}</b>金幣</div></div>
+      ${best ? `<p>你最厲害的裝備：<b style="color:${RARITY[best.rar].color}">${esc(best.name)}</b></p>` : ''}
+      <p>這一季，每過一站或弄懂一種錯題，就點亮 1 點<b>星光</b>。<br>你會變得更強，還會長出翅膀！</p>`, '開始第二季 ➜');
+    return;
+  }
+  const got = LIGHTS.filter(l => l.n <= L.n && l.n > L.seen).pop();
+  L.seen = L.n;
+  if (!got) return;
+  save(); sStar(); confetti();
+  const nx = lightNext();
+  lightCard(`<div class="lt-top">${got.em}</div><h2>點亮了「${got.name}」！</h2><p>${got.txt}。<br>這是你靠自己學會換來的，永遠都是你的。</p>${nx ? `<p>下一個：${nx.em} ${nx.name}（再 ${nx.n - L.n} 點）</p>` : ''}`, '去看看！');
+}
+
+// ---------- 畫出來 ----------
+function star5(ctx, x, y, r, col) {
+  ctx.fillStyle = col; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  ctx.closePath(); ctx.fill();
+}
+function drawLightBack(ctx, p, n) {
+  const t = W.t;
+  ctx.save();
+  if (n >= 18) for (let i = 0; i < 8; i++) { const a = t * .9 + i * Math.PI / 4; star5(ctx, p.x + Math.cos(a) * 54, p.y + 4 + Math.sin(a) * 21, 6, '#ffe58a'); }
+  if (n >= 3) {
+    const flap = Math.sin(t * 4) * .13;
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+      ctx.save(); ctx.translate(p.x + s * 7, p.y - 40); ctx.rotate(s * (-.95 + k * .42 + flap));
+      const len = 104 - k * 14, col = n >= 13 ? `hsl(${(t * 60 + k * 40) % 360} 95% 72%)` : ['#fff6c9', '#ffe99a', '#ffdc70', '#ffcf4d'][k];
+      ctx.globalAlpha = .88; ctx.fillStyle = col; ctx.strokeStyle = 'rgba(120,80,10,.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(s * len * .55, -28, s * len, -4); ctx.quadraticCurveTo(s * len * .5, 17, 0, 0); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function drawLightFront(ctx, p, n) {
+  const t = W.t; ctx.save();
+  if (n >= 9) { const a = t * 1.7, x = p.x + Math.cos(a) * 46, y = p.y - 58 + Math.sin(a * 2) * 12; drawGlow(ctx, x, y, 26, 'rgb(150,220,255)', .7); star5(ctx, x, y, 11, '#d9f4ff'); ctx.fillStyle = '#23405c'; ctx.beginPath(); ctx.arc(x - 3, y, 1.5, 0, 7); ctx.arc(x + 3, y, 1.5, 0, 7); ctx.fill(); }
+  if (n >= 24) { const y = p.y - 112 + Math.sin(t * 3) * 3; for (const [dx, r] of [[-15, 6], [0, 10], [15, 6]]) star5(ctx, p.x + dx, y - r / 2, r, '#ffd24c'); }
+  ctx.restore();
+}
+function drawTrail(ctx, n) {
+  if (n < 1) return;
+  const p = W.p, a = W.trail = W.trail || [], l = a[a.length - 1];
+  if (!l || Math.hypot(l.x - p.x, l.y - p.y) > 20) a.push({ x: p.x, y: p.y, t: W.t });
+  while (a.length && W.t - a[0].t > 1.6) a.shift();
+  ctx.save(); a.forEach((o, i) => { const k = 1 - (W.t - o.t) / 1.6; ctx.globalAlpha = k * .9; star5(ctx, o.x + (i % 2 ? 7 : -7), o.y + 4, 3 + k * 5, i % 3 ? '#ffe58a' : '#9fe3ff'); }); ctx.restore();
+}
+function drawNight(ctx, ox, oy, vw, vh) {
+  ctx.save(); ctx.fillStyle = 'rgba(28,18,96,.36)'; ctx.fillRect(ox, oy, vw, vh);
+  for (let i = 0; i < 46; i++) { ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(W.t * 1.4 + i)); star5(ctx, ox + (i * 197) % vw, oy + (i * 131) % vh, 1.5 + i % 3, '#fff3c4'); }
+  for (let i = 0; i < 3; i++) { const k = (W.t * .33 + i * .37) % 1, x = ox + vw * (1.05 - k * .9) - i * 60, y = oy + vh * (k * .75) + i * 30; ctx.globalAlpha = Math.sin(k * Math.PI); ctx.strokeStyle = '#d9f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 58, y - 40); ctx.stroke(); star5(ctx, x, y, 7, '#fff'); }
+  ctx.restore();
+}
+
 
 // =========================================================
 // 🧭 學生端：系統安排下一站、錯題弄懂才能走、沒做完會接著做
@@ -7746,7 +7860,7 @@ function doorOpen(id) {
 function pathAfterRound(st, pass, tag) {
   const P = D.path, S = STATIONS[st];
   if (pass) {
-    P.done++; P.tot = (P.tot || 0) + 1; delete D.care[st];
+    gainLight(); P.done++; P.tot = (P.tot || 0) + 1; delete D.care[st];
     if (D.dn[st]) D.dn[st]--;
   } else if (D.fail[st] >= 2) careFor(st, tag);
   else { D.dn[st] = Math.min(D.stars[st] || 0, (D.dn[st] || 0) + 1); save(); return; } // 門不關：降一階再試
@@ -7773,13 +7887,6 @@ function wildLock() {
 }
 const TEST_RULES = new URLSearchParams(location.search).has('rules'); // 測試時加 &rules=1，照孩子真正的規則走
 function wildToast() { const w = wildLock(); if (w) toast(`🔒 ${w.title}：${w.txt}`); }
-
-// ⚔️ 裝備覺醒：裝備都留著，但要靠「真的學會幾項」才會發揮全力
-const AWAKE_NEED = [3, 6, 9, 12];
-function awakeInfo() {
-  const have = realCounts().solid, need = AWAKE_NEED[Math.min(3, (rpgD().act || 1) - 1)];
-  return { have, need, k: .5 + .5 * Math.min(1, have / need) };
-}
 
 // ---------- 做到一半：存起來，下次從同一題接著做 ----------
 function keepRound() {
@@ -7859,8 +7966,8 @@ function chainPush() {
     const f = curFix(); if (!f) { G.ci++; continue; }
     if (f.got >= f.need) {
       D.fix = D.fix.filter(x => x !== f); G.cleared++; G.ci++;
-      const R = rpgD(); R.trials = (R.trials || 0) + 1; R.stam = Math.min(STAM_MAX, (R.stam || 0) + 2); G.stam = (G.stam || 0) + 2;
-      ev({ k: 'fixed', st: f.st, tag: f.tag }); sStar(); toast('🔓 弄懂了一種錯題！印記 +1、體力 +2'); continue;
+      const R = rpgD(); R.trials = (R.trials || 0) + 1; R.stam = Math.max(R.stam || 0, Math.min(STAM_MAX, (R.stam || 0) + 2)); gainLight(); G.stam = (G.stam || 0) + 2;
+      ev({ k: 'fixed', st: f.st, tag: f.tag }); sStar(); toast('🔓 弄懂了一種錯題！星光 +1、印記 +1、體力 +2'); continue;
     }
     if (f.n >= 6 || f.tries >= 3) { f.parked = true; careFor(f.st, f.tag); toast('🙋 這種題目先放著，老師會來陪你看'); G.ci++; continue; }
     if (f.tries >= 2 && !f.low) { f.low = 1; f.lv = Math.max(0, (f.lv || 0) - 1); const d = simQ(f); d.demo = true; d.fx = 'demo'; G.qs.push(d); }
@@ -8001,13 +8108,13 @@ function learnSummary() {
       goal: g ? { em: g.em, title: g.title, cur: g.cur, need: g.need, lvBar: !!g.lvBar } : null,
       cyc: cyc ? { num: cyc.num, fullSt: cyc.fullSt, stations: cyc.stations } : null,
       growth: compactGrowth,
-      brain: D.path ? { doors: D.path.doors, done: D.path.done, day: D.path.day, fix: (D.fix || []).map(f => ({ st: f.st, tag: f.tag, text: f.text, parked: !!f.parked, day: f.day })), care: D.care, cur: D.cur ? { st: D.cur.st, i: D.cur.i, n: D.cur.qs.length } : null, lock: wildLock(), awake: awakeInfo() } : null,
+      brain: D.path ? { doors: D.path.doors, done: D.path.done, day: D.path.day, fix: (D.fix || []).map(f => ({ st: f.st, tag: f.tag, text: f.text, parked: !!f.parked, day: f.day })), care: D.care, cur: D.cur ? { st: D.cur.st, i: D.cur.i, n: D.cur.qs.length } : null, lock: wildLock(), light: lightD().n } : null,
     };
   } catch (e) { return null; }
 }
 function sendLive() {
   lastSend = Date.now(); liveDirty = false;
-  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, learn: learnSummary(), prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length, br: { fix: D.fix, care: D.care, dn: D.dn } }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
+  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, learn: learnSummary(), prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length, br: { fix: D.fix, care: D.care, dn: D.dn, light: D.light } }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
 }
 // 畫面鏡像：整個畫面的 HTML（題目圖另外傳一次，省流量）
 let domLast = '', domV = 0, domT = 0;
@@ -8400,7 +8507,7 @@ function gainRight(q) {
   let pts = q.extra ? 0 : (G.attempt === 0 ? 10 : 4), combo = '', luck = '';
   if (!q.extra && !q.demo) { countOk(); questEv('right'); if (first) questEv('first'); }
   let stamTxt = '';
-  if (!q.extra && !q.demo) { const R = rpgD(), add = first ? 1 : 0, before = R.stam || 0; R.stam = Math.min(STAM_MAX, before + add); G.stam = (G.stam || 0) + (R.stam - before); if (R.stam > before) stamTxt = ` ⚡+${R.stam - before}`; }
+  if (!q.extra && !q.demo) { const R = rpgD(), add = first ? 1 : 0, before = R.stam || 0; R.stam = Math.max(before, Math.min(STAM_MAX, before + add)); G.stam = (G.stam || 0) + (R.stam - before); if (R.stam > before) stamTxt = ` ⚡+${R.stam - before}`; }
   if (first) { G.combo++; if (G.combo >= 3) { pts += 5; combo = ` 🔥 連對 ${G.combo} 題 +5`; } } else if (!q.extra) G.combo = 0;
   const x2 = pts && rushOn(); if (x2) { pts *= 2; combo = combo.replace('+5', '+10'); }
   G.coins += pts;
@@ -8785,7 +8892,7 @@ function roundEnd() {
   }
   D.fail[G.st] = pass ? 0 : (D.fail[G.st] || 0) + 1;
   G.ended = true; if (!G.coach) D.cur = null;
-  if (pass) { const R0 = rpgD(), b0 = R0.stam || 0; R0.stam = Math.min(STAM_MAX, b0 + 3); G.stam = (G.stam || 0) + R0.stam - b0; }
+  if (pass) { const R0 = rpgD(), b0 = R0.stam || 0; R0.stam = Math.max(b0, Math.min(STAM_MAX, b0 + 3)); G.stam = (G.stam || 0) + R0.stam - b0; }
   pathAfterRound(G.st, pass, ((G.wr || [])[0] || {}).tag);
   const sec = Math.round((Date.now() - G.t0) / 1000);
   let recMsg = '';
@@ -8819,6 +8926,7 @@ function roundEnd() {
         <div style="font-size:38px;font-weight:900;color:#ffd24c;line-height:1.1">破除 ${right} / ${tot}</div>
         <div style="font-size:18px">🪙 +${G.coins}　⏱️ ${fmtS(sec)}</div>
         <div style="font-size:17px;color:#7fd6ff;font-weight:900">⚡ 出征體力 +${G.stam || 0}（現在 ${R.stam || 0} 點）</div>
+        ${pass ? `<div style="font-size:17px;color:#ffe58a;font-weight:900">✨ 星光 +1（現在 ${lightD().n} 點，攻擊和生命 +${Math.round(lightBonus() * 100)}%）</div>` : ""}
         ${gMirror}
         <div class="res-goal">${(() => { const g = mainGoal(), dq = dailyQ(); return `<div>${g.em} <b>${g.title}</b>：${g.lvBar ? `Lv.${g.cur}／建議 Lv.${g.need}` : `${g.cur}／${g.need}`}</div><div class="wg-daily">${dq.list.map(q => `<span class="${q.got ? 'got' : q.cur >= q.need ? 'done' : ''}">${q.em} ${q.txt.replace(/^(在聖殿|在荒野|用封印卡)/, '')} ${q.got ? '✔' : `${q.cur}/${q.need}`}</span>`).join('')}</div>`; })()}</div>
         ${gotStar ? `<div style="font-size:18px;font-weight:900;color:#6be38c">${n >= L ? '🏅 這座聖殿已全部精通！' : `⭐ 聖殿升階！下一階：${LEVELS[G.st][n]}`}</div>`
