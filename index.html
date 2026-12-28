@@ -1094,6 +1094,35 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .gb-bot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
 .gb-tr{font-size:12.5px;color:#b2bec8;font-weight:700}
 .gb-tr.up{color:#7ef29d}
+
+/* 系統大腦：錯題、閱讀、老師首頁 */
+.whybox{margin-top:12px;border-top:2px dashed #d8c79c;padding-top:10px}
+.why-t{font-weight:900;font-size:19px;margin-bottom:8px}
+.why-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.why-b .btn:disabled{opacity:.4}
+.rgate{text-align:center;color:#f5ebd6;font-size:20px;line-height:1.6;padding:16px}
+.rgate b{font-size:26px;color:#ffd24c}
+.passage .s.pickable{cursor:pointer;border-radius:8px;outline:2px dashed #d2b57c;outline-offset:1px}
+.passage .s.miss{background:#f6d3cd}
+.loot-none{text-align:center;color:#f5ebd6;font-size:20px;padding:20px}
+.fixend{text-align:center;justify-content:center;align-items:center;gap:12px;font-size:20px}
+.fixend h1{color:#ffd24c;margin:0}
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-bottom:14px}
+.kb-c{border:2px solid #dbe5ee;display:flex;flex-direction:column;gap:12px;padding:16px !important}
+.kb-c.now{border-color:#d9483b}
+.kb-h{display:flex;align-items:center;gap:8px}
+.kb-h b{font-size:22px}
+.kb-do{background:#fff6d8;border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.6}
+.kb-do h4{margin:0 0 4px;font-size:18px}
+.kb-do.ok{background:#e9f7ee}
+.kb-do .kb-ev{font-size:15px;color:#5b5237;margin-top:6px}
+.kb-r{font-size:16px;line-height:1.65}
+.kb-r>span{display:block;color:#64748b;font-size:14px;font-weight:700}
+.kb-bar{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:15px}
+.kb-bar i{display:block;height:12px;border-radius:6px;background:#e5ebf1;overflow:hidden}
+.kb-bar i u{display:block;height:100%;background:#2fa84f}
+.kb-bar i u.g{background:#8b7bc9}
+.kb-gap{color:#a33a2c;font-weight:700;font-size:15px}
 </style>
 </head>
 <body class="student">
@@ -3147,6 +3176,79 @@ function growthBookHTML() {
 
 
 // =========================================================
+// 🧠 系統大腦（學生版＋老師版共用，2026-12-28 Claude）
+// 老師要求：不要再由老師指派，系統自己判斷孩子缺什麼、安排練什麼；
+// 老師只看結果，系統再告訴老師「可以為他做什麼」。
+// =========================================================
+
+// 真本事判定（只看第一次就答對的紀錄；重做、補練不算）
+// solid 學會了：至少 8 題、最近 8 題對八成，而且爬過一半以上的階
+// weak  還不會：最近 6 題對不到六成，或還有沒弄懂的錯題
+function realState(hist, stars, maxLv, openFix) {
+  const h = String(hist || ''), n = h.length;
+  const rate = k => { const s = h.slice(-k); return s ? [...s].filter(c => c === '1').length / s.length : 0; };
+  if (!n) return openFix ? 'weak' : stars > 0 ? 'mid' : 'none';
+  if (openFix || (n >= 2 && rate(6) < .6)) return 'weak';
+  if (n >= 8 && rate(8) >= .8 && stars >= Math.ceil(maxLv / 2)) return 'solid';
+  return 'mid';
+}
+const REAL_META = {
+  solid: { em: '✅', label: '學會了', cls: 'st-ok' },
+  mid:   { em: '🟡', label: '還在練', cls: 'st-mid' },
+  weak:  { em: '🔴', label: '還不會', cls: 'st-ng' },
+  none:  { em: '⬜', label: '還沒做', cls: 'st-none' },
+};
+// 越高分越先練。x = { state, hist, w(第幾週), fixN, focus }
+function needScore(x) {
+  const s = x.hist.slice(-6), acc = s ? [...s].filter(c => c === '1').length / s.length : 0;
+  let v = x.state === 'weak' ? 100 + (1 - acc) * 30 : x.state === 'mid' ? 60 + (1 - acc) * 15 : x.state === 'none' ? 50 - x.w : 5;
+  if (x.fixN) v += 20;
+  if (x.focus) v += 10; // 老師以前設過的優先目標只當參考
+  return v;
+}
+function needWhy(x) {
+  if (x.fixN) return '還有沒弄懂的錯題';
+  if (x.state === 'weak') { const s = x.hist.slice(-6); return `最近 ${s.length} 題只對 ${[...s].filter(c => c === '1').length} 題`; }
+  if (x.state === 'mid') return x.hist.length < 8 ? '做的題目還不夠多' : '快學會了，再穩一點';
+  if (x.state === 'none') return '還沒練過';
+  return '學會了，複習一下';
+}
+
+// 給老師的話：how＝孩子可能卡在哪裡；act＝老師 3 分鐘可以做什麼
+const TEACH = {
+  clock:    ['分不清「幾點」和「經過幾小時」', '拿真的時鐘，從開始的時刻一格一格撥，邊撥邊數「1 小時、2 小時」。'],
+  place:    ['10 個十和 1 個百換不過來', '用積木或 10 元硬幣，請他把 10 個綁成一堆，再換成一個百。'],
+  vert:     ['每一位夠不夠減、有沒有滿十，沒有先判斷', '請他指著個位說「上面幾、下面幾，夠不夠減」，說完才動筆。先做一題就好。'],
+  est:      ['看不出數字靠近哪個整百', '畫一條 300 到 400 的線，請他把 370 點上去，問「離哪邊比較近」。'],
+  money:    ['數錢時漏數，或找錢不會往上數', '拿真的零錢，從大的開始排好，一個一個移過去數。'],
+  two:      ['看到數字就算，沒有先想發生什麼事', '遮住數字，請他用自己的話說「先發生什麼、後來呢」，再問第一步要加還是減。'],
+  twomul:   ['分不出哪一步要加減、哪一步要乘', '請他先畫一份的樣子，再問「這樣的有幾份」。'],
+  inverse:  ['不知道哪個數是「全部」', '畫一長條分成兩段，請他指出全部是哪裡、不見的是哪一段。'],
+  ruler:    ['直接讀尾端的數字，沒有看從哪裡開始', '拿尺從 3 開始量鉛筆，陪他一格一格數。'],
+  perim:    ['有的邊沒有加到', '請他用手指沿著桌子或課本外圍走一圈，經過一邊就說一個長度。'],
+  unit:     ['以為量出來的數字大，東西就比較長', '用長、短兩種鉛筆量同一張桌子，問他「為什麼短的要比較多枝」。'],
+  capacity: ['只比杯數，沒有注意杯子大小', '拿大小不同的兩個杯子裝同一瓶水，請他說哪裡不公平。'],
+  mulmean:  ['「每份幾個」和「有幾份」放反', '用花片擺盤子，每擺一盤就說「一盤 4 個，有 3 盤」。'],
+  tt:       ['乘法記不牢', '從他會的那一句開始往下加一份，例如從 6×5 推到 6×6。'],
+  inout:    ['把線上的點也算成裡面', '請他用手指沿著線描一圈，再分別指出裡面、外面、剛好在線上。'],
+  write:    ['長得像或讀音一樣的字會混在一起', '挑他選錯的那兩個字並排寫，請他圈出不一樣的部分，再各說一個詞。'],
+  zhuyin:   ['沒有看整個詞就決定讀音', '請他把整個詞念出來，再說這個詞是什麼意思。'],
+  homo:     ['只聽讀音，沒有想字的意思', '請他用這個字說一個詞，再放回句子裡念念看通不通。'],
+  word:     ['詞語的意思不清楚', '請他用這個詞說一件自己真的發生過的事。'],
+  sent:     ['「因為、雖然、如果」這類詞的關係沒弄懂', '說一句跟他有關的話，例如「雖然下雨，但是……」，請他接下去說。'],
+  order:    ['沒有找「先、然後、最後」這些線索', '請他先找出最早發生的那一句，再問「接下來呢」。'],
+  punct:    ['不知道每個標點什麼時候用', '陪他把句子念出來，問他是在問問題、在列東西，還是有人要說話。'],
+  read:     ['沒有回到文章裡找答案就選', '坐在旁邊請他念一段，再問「哪一句告訴你的」，請他用手指出來。'],
+  measure:  ['量詞和東西配不起來', '指教室裡的東西輪流說：一張桌子、一枝筆。'],
+  antonym:  ['相反的意思抓不到', '用動作演出來，例如「快」和「慢」，再請他說一個相反的。'],
+  build:    ['詞語的先後順序排不通', '先問「誰」，再問「在做什麼」，排好後請他大聲念一次。'],
+  radical:  ['沒有把部首和字的意思連起來', '請他找出同一個部首的三個字，說說它們有什麼關係。'],
+};
+const WHY_LABEL = { read: '👀 題目沒看清楚', how: '🤔 不知道怎麼做', slip: '✏️ 會做，但看錯或算錯', guess: '🎲 用猜的' };
+const FIX_OPEN = f => !f.parked;
+
+
+// =========================================================
 // 操作教具：每一關都在畫面上「動手做」——轉時鐘、拆積木、往上數錢、列式、一組一組數……
 // 想的過程就在畫面上，老師的鏡像看得到；按鈕都可以讓老師遠端代按示範。
 // =========================================================
@@ -3161,7 +3263,7 @@ function P(msg, key) {
 }
 function procText() { return G && G.proc && G.proc.length ? G.proc.map(x => x.m + (x.n > 1 ? ` ×${x.n}` : '')).join('；') : undefined; }
 function snapAns() { const a = $('#ans'); if (!a) return undefined; const c = a.cloneNode(true); c.querySelectorAll('.pad').forEach(x => x.remove()); const h = c.innerHTML; return h.length > 12000 ? undefined : h; }
-function stageMiss(tag) { G.smiss = (G.smiss || 0) + 1; (G.stags = G.stags || []).push(tag); sBad(); P('✘ ' + tag); G.combo = 0; live({ fb: 'step' }); }
+function stageMiss(tag) { if (!G.lastTag) G.lastTag = tag; G.smiss = (G.smiss || 0) + 1; (G.stags = G.stags || []).push(tag); sBad(); P('✘ ' + tag); G.combo = 0; live({ fb: 'step' }); }
 function fbSay(html, cls = '') { const f = $('#fb'); if (f) { f.className = 'fb ' + cls; f.innerHTML = html; } }
 function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 // 延遲動作只在「同一題還在畫面上」時才做（孩子中途回地圖，就不會被拉回來）
@@ -3172,18 +3274,19 @@ const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 function toolFinish(okMsg, failHead) {
   const q = G.qs[G.i]; if (G.locked) return; G.locked = true;
   const n = G.smiss || 0, ok = n === 0, sec = Math.round((Date.now() - G.qT0) / 1000), tag = ok ? '' : (G.stags || [])[0] || '';
-  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: 0, extra: !!q.extra, given: ok ? (q.wantT || '全對') : `做完了，想錯 ${n} 步`, want: q.wantT || '', tag, sec, hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), snap: ok ? undefined : snapAns(), steps: !ok && G.vsteps && G.vsteps.length ? G.vsteps : undefined, q: ok ? undefined : qWire(q), tch: ctlOn || undefined });
+  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: G.attempt, extra: !!q.extra, given: ok ? (q.wantT || '全對') : `做完了，想錯 ${n} 步`, want: q.wantT || '', tag, sec, hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), snap: ok ? undefined : snapAns(), steps: !ok && G.vsteps && G.vsteps.length ? G.vsteps : undefined, q: ok ? undefined : qWire(q), tch: ctlOn || undefined });
   if (ok) {
     sGood(); const msg = gainRight(q); if (!q.extra) bossHit();
     fbSay(`${okMsg || '🎉 每一步都對！'}${msg}`, 'good');
     live({ fb: 'ok', dots: dotsState(), hp: G.hp, stuck: false });
     setTimeout(guard(next), 1500); return;
   }
-  if (!q.extra) G.first[G.i] = false; G.combo = 0; G.coins += q.extra ? 0 : 4;
+  G.lastTag = tag; chainResult(q, false);
+  if (!q.extra) { G.first[G.i] = false; noteWrong(q, tag, true); keepRound(); } G.combo = 0; G.coins += q.extra ? 0 : 4;
   if (G.mode === 'boss') { G.hearts--; const h = app.querySelector('.hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(3 - Math.max(0, G.hearts)); }
-  fbSay(`${failHead || ''}完成了！有 ${n} 個地方想錯，<b>${esc(tag)}</b>${G.mode === 'round' && !q.extra && G.extra < 2 ? '，等一下再練一題' : ''}`);
-  $('#exp').innerHTML = `<button class="btn primary lg" id="gotit">下一題 ➜</button>`;
-  $('#gotit').onclick = () => { addExtra(q); if (G.mode === 'boss' && G.hearts <= 0) return bossEnd(false); next(); };
+  fbSay(`${failHead || ''}完成了！有 ${n} 個地方想錯，<b>${esc(tag)}</b>`);
+  $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 看看怎麼想</div>${q.explain || ''}<div class="whybox"></div></div>`;
+  whyPanel(q, () => { addExtra(q); if (G.mode === 'boss' && G.hearts <= 0) return bossEnd(false); next(); });
   live({ fb: 'vdone', dots: dotsState(), hearts: G.hearts });
 }
 
@@ -4000,12 +4103,12 @@ const SKILL_TREES = {
 const ACT_SEALS = {
   // 2026-12-21 老師：孩子一直打怪、練習太少 → 門檻提高（原本 2／5／9／14）
   a1_boss:   { trials: 4,  recLv: 3,  name: '遺忘修道院結界' },
-  a2_boss:   { trials: 10, recLv: 7,  name: '塔拉夏古墓結界' },
-  a3_castle: { trials: 18, recLv: 11, name: '雷鳴修道院結界' },
-  a4_abyss:  { trials: 28, recLv: 15, name: '混沌魔殿終極結界' },
+  a2_boss:   { trials: 8, recLv: 7,  name: '塔拉夏古墓結界' },
+  a3_castle: { trials: 15, recLv: 11, name: '雷鳴修道院結界' },
+  a4_abyss:  { trials: 22, recLv: 15, name: '混沌魔殿終極結界' },
 };
 // ⚡ 出征體力：在聖殿答對才會補（第一次就答對 +2、再想一次答對 +1），荒野每打倒 1 隻魔物用掉 1 點
-const STAM_START = 8, STAM_MAX = 30;
+const STAM_START = 4, STAM_MAX = 12;
 
 // 城鎮建築世界觀稱號（把學習試煉完全融入暗黑奇幻世界，不講「關卡」！）
 const ST_LORE = {
@@ -4612,7 +4715,7 @@ function drawEntityArt(ctx, en) {
     drawGlow(ctx, x, y - 30, 120, locked ? 'rgb(255,70,70)' : 'rgb(90,190,255)', 0.42);
     drawArt(ctx, 'prop_portal', x, y + 26, 140, { gray: locked, sy: 1 + Math.sin(W.t * 4) * 0.03 });
     if (locked) { ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔒', x, y - 36); }
-    const lockTxt = sb ? `${en.name}（聖殿試煉 ${sb.cur}/${sb.need} 解封）` : (dst && dst.act > rpgD().act) ? `${en.name}（打贏本幕魔王解鎖）` : (locked && noStam()) ? `${en.name}（⚡體力用完）` : en.name;
+    const lockTxt = sb ? `${en.name}（聖殿試煉 ${sb.cur}/${sb.need} 解封）` : (dst && dst.act > rpgD().act) ? `${en.name}（打贏本幕魔王解鎖）` : (locked && noStam()) ? `${en.name}（🔒 ${wildLock().title}）` : en.name;
     drawTag(ctx, x, y - 124, lockTxt, locked ? '#ff9e8a' : '#7ee8fa');
     return true;
   }
@@ -4627,8 +4730,8 @@ function drawEntityArt(ctx, en) {
   drawArt(ctx, name, x, y + 16, h, { gray: !!bk, glow: isRec ? '#ffd24c' : null, glowR: 12 + Math.sin(W.t * 5) * 5 });
   const topY = y + 16 - h - 14;
   if (isSt) {
-    const lt = ST_LOOT[en.stId] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot], cnt = cycleCount(en.stId);
-    const sub = `${sl.em}${sl.name}${lt.seal ? '+🃏' : ''} ・ ${cnt >= FARM_MAX ? '✅滿' : `${cnt}/${FARM_MAX}`}`;
+    const lt = ST_LOOT[en.stId] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot];
+    const sub = bk ? '🔒 還沒輪到' : `${sl.em}${sl.name} ・ 現在要練的`;
     drawTag(ctx, x, topY, `${isRec ? '👉 ' : ''}${en.em} ${en.name}`, bk ? '#8f9ba8' : isRec ? '#ffd24c' : '#f5ebd6', sub);
   } else {
     drawTag(ctx, x, topY, en.name, '#ffd24c');
@@ -4655,12 +4758,11 @@ function drawMobBar(ctx, mob, by) {
 
 // ---------- 📅 今日任務 ----------
 const DQ_PRACTICE = [
-  { t: 'right', em: '✅', needs: [10, 15, 20], txt: n => `在聖殿答對 ${n} 題` },
+  { t: 'right', em: '✅', needs: [8, 12, 15], txt: n => `在聖殿答對 ${n} 題` },
   { t: 'first', em: '🎯', needs: [6, 9, 12], txt: n => `第一次就答對 ${n} 題` },
   { t: 'round', em: '🏛️', needs: [2, 3], txt: n => `完成 ${n} 次聖殿修煉` },
   { t: 'ma', em: '🧮', needs: [1, 2], txt: n => `完成 ${n} 次數學聖殿` },
   { t: 'zh', em: '📖', needs: [1, 2], txt: n => `完成 ${n} 次國語聖殿` },
-  { t: 'star', em: '⭐', needs: [1], txt: n => `拿到 ${n} 顆新的精通星` },
 ];
 const DQ_ADV = [
   { t: 'kill', em: '⚔️', needs: [3, 5, 6], txt: n => `在荒野打倒 ${n} 隻魔物` },
@@ -4719,23 +4821,23 @@ function bossZoneOf(act) { const zs = ACTS[act - 1].zones; return zs[zs.length -
 function mainGoal() {
   const R = rpgD(), act = Math.min(4, R.act || 1), bz = bossZoneOf(act), seal = ACT_SEALS[bz], trials = R.trials || 0;
   if (R.dead) return { em: '👻', title: '先復活！', txt: '到城鎮中央 ⚡ 復活祭壇答題復活', cur: 0, need: 1, go: 'altar' };
-  const focusIds = (D && D.t && Array.isArray(D.t.focus)) ? D.t.focus.filter(id => STATIONS[id]) : [];
-  if (focusIds.length) {
-    const fId = focusIds[0], fs = typeof studentSkillSnap === 'function' ? studentSkillSnap(fId) : null;
-    if (!fs || fs.state !== 'mastered') {
-      return { em: '🎯', title: `老師小目標：練熟${STATIONS[fId].name}`, txt: CAN_DO[fId] || STATIONS[fId].skill, cur: fs ? Math.min(100, fs.recentAcc || 0) : 0, need: 85, go: 'station' };
-    }
-  }
+  const nx = recommend(), door = nx && D.path.doors.find(d => d.st === nx.id), nm = nx ? `${STATIONS[nx.id].em} ${STATIONS[nx.id].name}` : '';
+  if (D.cur) return { em: '↩️', title: `接著做：${nm}`, txt: '上次做到一半，從同一題開始', cur: D.cur.i, need: D.cur.qs.length, go: 'station' };
+  if (openFix().length) return { em: '🔓', title: `先破解 ${openFix().length} 種錯題`, txt: '走進任何一座亮著的聖殿就會開始', cur: 0, need: openFix().length, go: 'station' };
+  if (!D.path.done && nx) return { em: '🎯', title: `今天第 1 站：${nm}`, txt: `${door ? door.why + '。' : ''}過關就能出征荒野`, cur: 0, need: 1, go: 'station' };
+  const rc = realCounts();
+  if (act >= 4 && R.beatDiablo && rc.solid < rc.total) return { em: '🌟', title: '真正的英雄：學會全部能力', txt: `下一站：${nm}`, cur: rc.solid, need: rc.total, go: 'station' };
   if (act >= 4 && R.beatDiablo) {
     const dex = Object.keys(R.dex || {}).length;
     return { em: '🏆', title: '傳奇英雄：收集全部怪獸', txt: '到荒野用封印卡收服沒抓過的怪獸', cur: dex, need: MONSTERS.length, go: 'portal' };
   }
   if (seal && trials < seal.trials) {
-    return { em: '🗝️', title: `第 ${act} 幕：解開${seal.name}`, txt: `到聖殿修煉「過關」，每過關 1 次得 1 道印記`, cur: trials, need: seal.trials, go: 'station' };
+    return { em: '🗝️', title: `第 ${act} 幕：解開${seal.name}`, txt: `下一站：${nm}（過關或弄懂錯題，印記 +1）`, cur: trials, need: seal.trials, go: 'station' };
   }
   const bossMon = MON_MAP[ZONES[bz].boss];
   if (!monsterOpen()) return { em: '🏛️', title: `第 ${act} 幕：準備挑戰魔王`, txt: '老師還沒開放荒野，先在聖殿修煉變強', cur: trials, need: trials, go: 'station' };
-  if ((R.stam || 0) <= 0 && !TEST) return { em: '⚡', title: '體力用完了', txt: '到聖殿答對題目補體力（第一次答對 +2）', cur: 0, need: 1, go: 'station' };
+  if ((R.stam || 0) <= 0 && !TEST) return { em: '⚡', title: '補充體力', txt: `下一站：${nm}`, cur: 0, need: 1, go: 'station' };
+  if (seal && R.lv < seal.recLv - 1 && nx) return { em: '💪', title: `再升 ${seal.recLv - R.lv} 級，就能打魔王`, txt: `下一站：${nm}（過關會升級）`, cur: R.lv, need: seal.recLv, go: 'station', lvBar: true };
   return { em: '👑', title: `第 ${act} 幕：打倒魔王`, txt: `前往【${ZONES[bz].name.replace(/^\S+\s/, '')}】打倒${bossMon ? bossMon.name : '守關魔王'}（建議 Lv.${seal ? seal.recLv : R.lv}）`, cur: R.lv, need: seal ? seal.recLv : R.lv, go: 'portal', lvBar: true };
 }
 
@@ -4811,7 +4913,7 @@ const TUT = [
   { id: 'hi', modal: true, btn: '開始冒險！', txt: '嗨！我是<b>貓頭鷹導師</b>。<br>這座島要靠<b>「答對題目」</b>變強：<br>🏛️ 在聖殿答對 → 得到 ⚡體力、裝備、經驗<br>⚔️ 帶著體力去荒野打怪、收服寵物<br>👑 集滿印記，打倒 4 幕魔王！' },
   { id: 'move', done: 'move', txt: '先走走看！用<b>左下角的搖桿</b>，或<b>直接點地面</b>（電腦也可以按方向鍵）。' },
   { id: 'st', done: 'enter', arrow: 'station', txt: '看到<b>金色箭頭</b>了嗎？走到那座聖殿，<b>點它</b>開始修煉！' },
-  { id: 'back', btn: '知道了', town: true, txt: '修煉完成！答對的題目變成了 <b>⚡ 體力</b>（上面可以看到）。<br>去荒野打倒 1 隻魔物用 1 點，用完就回來答題補充。' },
+  { id: 'back', btn: '知道了', town: true, txt: '修煉完成！過關會得到 <b>⚡ 體力</b>。<br>錯的題目要先弄懂，荒野才會打開喔！' },
   { id: 'goal', btn: '下一步', town: true, hl: '#wGoal', txt: '左上角是你的 <b>🎯 目標</b>：在聖殿<b>過關</b>集滿印記，就能解開魔王殿。<br>下面三格是<b>今天的任務</b>，完成後點它領獎勵！' },
   { id: 'out', done: 'wild', arrow: 'portal', txt: '出發吧！走到<b>北邊的藍色傳送門</b>，進入荒野。' },
   { id: 'kill', done: 'kill', wild: true, txt: '<b>點怪物</b>，或按右下的<b>攻擊鍵</b>。打倒 1 隻魔物試試！' },
@@ -4904,14 +5006,14 @@ function questsTabHTML() {
       <div class="dq-card chest ${dq.chest ? 'got' : allGot ? 'done' : ''}"><div class="dq-em">${dq.chest ? '📭' : '🎁'}</div><div class="dq-t">每日寶箱</div>
         ${dq.chest ? '<div class="dq-got">✔ 今天開過了</div>' : allGot ? '<button class="btn rpg gold2 sm" id="dqChest">打開！</button>' : `<div class="dq-rw">${dq.list.filter(q => q.got).length} / 3 領取後開啟</div>`}</div>
     </div>
-    <div class="q-sec-title">🏛️ 聖殿修煉 <small>（第 ${cyc.num} 輪：${cyc.fullSt}/${cyc.stations} 座圓滿；每座 ${FARM_MAX} 次，全城圓滿送遠古寶箱｜印記 ${R.trials || 0} 道）</small></div>
+    <div class="q-sec-title">🏛️ 聖殿修煉 <small>（亮著的是現在要練的；過關就換新的一站｜已學會 ${realCounts().solid}／${realCounts().total} 項｜印記 ${R.trials || 0} 道）</small></div>
     <div class="qst-grid mini">${open.map(s => {
       const S = STATIONS[s.id], lt = ST_LOOT[s.id] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot];
-      const cnt = cycleCount(s.id), full = cnt >= FARM_MAX, isRec = rec && rec.id === s.id;
+      const nd = needOf(s), full = !!blocked(s.id), isRec = rec && rec.id === s.id;
       const L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0);
       return `<button class="qst-card ${full ? 'full' : ''} ${isRec ? 'rec' : ''}" data-go-st="${s.id}">
         <div class="qc-top"><span>${S.em}</span><b>${sanctumTitle(s.id).split('・').pop()}</b></div>
-        <div class="qc-sub">${sl.em}${full ? '✅' : `${cnt}/${FARM_MAX}`}・⭐${n}/${L}${isRec ? '・👉推薦' : ''}</div>
+        <div class="qc-sub">${REAL_META[nd.state].em}${REAL_META[nd.state].label}・⭐${n}/${L}${full ? '・🔒' : isRec ? '・👉現在去' : '・可以去'}</div>
       </button>`;
     }).join('')}</div>
   </div></div>`;
@@ -4999,6 +5101,7 @@ function rpgD() {
   R.act = R.act || 1;
   R.gender = R.gender || 'm';
   if (R.stam == null) R.stam = STAM_START;
+  if (R.stam > STAM_MAX) R.stam = STAM_MAX;
   if (R.trials == null) R.trials = Array.isArray(D.log) ? D.log.length : 0;
   R.sk = R.sk || {};
   R.bonusSp = R.bonusSp || 0;
@@ -5091,12 +5194,13 @@ function totalStats() {
     elem: null,
     powers: [],
   };
+  const aw = awakeInfo().k; // 裝備覺醒：真的學會越多，裝備越能發揮
   for (const k of SLOT_ORDER) {
     const it = R.eq[k];
     if (!it) continue;
     const is = itemStats(it);
     const shdMult = (k === 'shield' && C.id === 'paladin') ? 1.35 : 1.0; // 聖騎士盾牌防禦加成！
-    st.atk += is.atk; st.hp += is.hp; st.def += Math.round(is.def * shdMult); st.crit += is.crit; st.mf += is.mf;
+    st.atk += Math.round(is.atk * aw); st.hp += Math.round(is.hp * aw); st.def += Math.round(is.def * shdMult * aw); st.crit += is.crit; st.mf += is.mf;
     if (k === 'weapon' && it.elem) st.elem = it.elem;
     if (it.power && !st.powers.includes(it.power)) st.powers.push(it.power);
     if (it.power2 && !st.powers.includes(it.power2)) st.powers.push(it.power2);
@@ -5231,11 +5335,10 @@ function rollRoundLoot(stId, right, tot, sec, pass) {
   const info = ST_LOOT[stId] || { slot: pick(SLOT_ORDER), seal: false, sealRate: 0.25 };
   const acc = tot ? right / tot : 0;
   const isMa = STATIONS[stId] && STATIONS[stId].subj === 'ma';
-  const targetSec = tot * (isMa ? 28 : 18);
 
   const accPts = Math.round(acc * 80);
-  const spdRatio = acc >= 0.6 ? Math.max(0, Math.min(1, (targetSec * 1.45 - sec) / (targetSec * 0.95))) : 0;
-  const spdPts = Math.round(spdRatio * 50 * acc);
+  // 不再比速度（會鼓勵亂按）：全部答對，或把錯的弄懂，才加運氣
+  const spdPts = acc === 1 ? 40 : G && G.chains && G.chains.length && G.cleared >= G.chains.length ? 30 : 0;
   const mfPts = ts.mf;
   const luck = accPts + spdPts + mfPts + (rushOn() ? 20 : 0);
   const grade = luck >= 135 ? 'S' : luck >= 95 ? 'A' : luck >= 60 ? 'B' : 'C';
@@ -5340,7 +5443,7 @@ function lootRevealHTML(L, cyc) {
       <div class="luck-meter">
         <span class="luck-grade">${L.grade}</span>
         <div style="text-align:left">
-          <div>準確率 <b>${L.acc}%</b> (+${L.accPts}) ＋ 速度 <b>${fmtS(L.sec)}</b> (+${L.spdPts}) ＋ 裝備尋寶 (+${L.mfPts})</div>
+          <div>準確率 <b>${L.acc}%</b> (+${L.accPts}) ＋ 全對或弄懂錯題 (+${L.spdPts}) ＋ 裝備尋寶 (+${L.mfPts})</div>
           <div>冒險經驗 <b>+${L.expGain}</b>${L.lvUps ? `　🎉 <b style="color:#ffd24c">升到 Lv.${rpgD().lv}！獲得 +${L.lvUps} 技能點！</b>` : ''}</div>
         </div>
       </div>
@@ -6011,8 +6114,8 @@ function buildWildEntities(z) {
   return { ents, mobs, props };
 }
 
-function noStam() { return !TEST && (rpgD().stam || 0) <= 0; }
-function stamToast() { toast('⚡ 出征體力用完了！到城鎮聖殿答對題目就能補體力（第一次答對 +2）'); }
+function noStam() { return !!wildLock(); }
+function stamToast() { wildToast(); }
 
 function bossSealBlocked(zoneId) {
   if (TEST) return null;
@@ -6086,8 +6189,8 @@ function openWorld(zoneId) {
   render(`<div class="world-shell">
     <div class="w-top">
       <div class="w-zone-name">${z.name} <span style="font-size:13px;color:${C.color}">${C.em}${C.name}${R.gender === 'f' ? '👧' : '👦'} Lv.${R.lv}</span><span style="font-size:12.5px;color:#cfc6e0">戰力 ${ts.power}</span></div>
-      <span class="w-cycle-pill">📜 試煉 ${cyc.fullSt}/${cyc.stations}・印記 ${R.trials || 0}</span>
-      <span class="w-cycle-pill" id="wStam" style="color:${(R.stam || 0) <= 2 ? '#ff7b7b' : '#7fd6ff'}" title="在聖殿答對題目補體力；荒野打倒 1 隻魔物用 1 點">⚡ 體力 ${R.stam || 0}</span>
+      <span class="w-cycle-pill">🌟 學會 ${realCounts().solid}/${realCounts().total}・印記 ${R.trials || 0}</span><span class="w-cycle-pill" title="真的學會越多能力，裝備越強">⚔️ 裝備覺醒 ${Math.round(awakeInfo().k * 100)}%</span>
+      <span class="w-cycle-pill" id="wStam" style="color:${(R.stam || 0) <= 2 ? '#ff7b7b' : '#7fd6ff'}" title="聖殿過關、弄懂錯題補體力；荒野打倒 1 隻魔物用 1 點">⚡ 體力 ${R.stam || 0}</span>
       <span class="w-cycle-pill" style="color:#ffd24c">🪙 ${D.coins}</span>
       <button class="btn sm rpg ${R.partyOn ? 'gold2' : ''}" id="wParty">${R.partyOn ? `🤝 組隊(${onlinePeers + 1})` : '👤 單人'}</button>
       <div class="w-top-btns">
@@ -6916,7 +7019,7 @@ function updateWorld(dt) {
       if (near) {
         if (near.kind === 'station') {
           const bk = blocked(near.stId);
-          box.innerHTML = `<button class="w-ibtn" id="wDoInt">${bk ? `🔒 ${near.name}（本輪修煉圓滿）` : `💬 進入「${near.em} ${near.name}」修煉`}</button>`;
+          box.innerHTML = `<button class="w-ibtn" id="wDoInt">${bk ? `🔒 ${near.name}（還沒輪到）` : `💬 進入「${near.em} ${near.name}」修煉`}</button>`;
         } else if (near.kind === 'altar') {
           box.innerHTML = `<button class="w-ibtn rev" id="wDoInt">${R.dead ? '⚡ 啟動復活祭壇（收集 3 道聖光復活）' : '⚡ 靈魂復活祭壇'}</button>`;
         } else if (near.kind === 'shrine') {
@@ -7293,8 +7396,8 @@ function drawEntity2D(ctx, en) {
 
   const topY = en.bld === 'npc' ? y - 78 : y - (en.bld === 'tower' ? 116 : 92);
   if (isSt) {
-    const lt = ST_LOOT[en.stId] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot], cnt = cycleCount(en.stId);
-    const sub = `${sl.em}${sl.name}${lt.seal ? '+🃏' : ''} ・ ${cnt >= FARM_MAX ? '✅滿' : `${cnt}/${FARM_MAX}`}`;
+    const lt = ST_LOOT[en.stId] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot];
+    const sub = bk ? '🔒 還沒輪到' : `${sl.em}${sl.name} ・ 現在要練的`;
     drawTag(ctx, x, topY, `${isRec ? '👉 ' : ''}${en.name}`, bk ? '#8f9ba8' : isRec ? '#ffd24c' : '#f5ebd6', sub);
   } else {
     drawTag(ctx, x, topY, en.name, '#ffd24c');
@@ -7570,40 +7673,245 @@ function drawMinimap(ctx, vw) {
   ctx.restore();
 }
 
-// =========================================================
-// 刷題限制與重置規則（全面換新版）：
-// 1. 每個已開放的關卡，一輪最多只能刷 2 次（FARM_MAX = 2）
-// 2. 刷滿 2 次就會鎖住，必須把目前開放的全部關卡都刷滿 2 次，才會解除限制重新計次！
-// 3. 推薦系統會優先推薦還沒刷滿、且和上一輪不同科目的關卡
-// 老師派的關卡、測試列的「直接玩」不受限制。
-// =========================================================
-function blockOf(id) {
-  // 老師指定的優先加強單元不受每輪 2 次鎖住限制
-  if (typeof D !== 'undefined' && D && D.t && Array.isArray(D.t.focus) && D.t.focus.includes(id)) return null;
-  const cnt = cycleCount(id);
-  if (cnt >= FARM_MAX) return { k: 'farm', txt: `🔒 本輪修煉圓滿 ${cnt}/${FARM_MAX}（全城圓滿解封）` };
-  return null;
-}
+// 哪些聖殿開著：由系統大腦（path.js）決定，數學、國語各開一扇門
+function blockOf(id) { return doorOpen(id) ? null : { k: 'path' }; }
 function blocked(id) {
   return openStations().some(s => !blockOf(s.id)) ? blockOf(id) : null;
 }
 function recommend(exclude) {
   const open = openStations();
-  const cand = open.filter(s => s.id !== exclude && !blocked(s.id));
-  if (!cand.length) return null;
-  const focusIds = (typeof D !== 'undefined' && D && D.t && Array.isArray(D.t.focus)) ? D.t.focus : [];
-  const lastLog = D.log[D.log.length - 1];
-  const lastSj = lastLog && STATIONS[lastLog.st] ? STATIONS[lastLog.st].subj : null;
-  const score = s => {
-    const cnt = cycleCount(s.id);
-    const L = levelsOf(s.id), n = Math.min(L, D.stars[s.id] || 0);
-    const focBonus = focusIds.includes(s.id) ? -40 : 0;
-    return focBonus + cnt * 20 + (lastSj && STATIONS[s.id].subj === lastSj ? 8 : 0) + (n >= L ? 3 : n / L) + Math.random() * .3;
-  };
-  return cand.sort((a, b) => score(a) - score(b))[0];
+  if (D.cur) return open.find(s => s.id === D.cur.st) || null;
+  const c = D.path.doors.map(d => open.find(s => s.id === d.st)).filter(Boolean);
+  if (!c.length) return open[0] || null;
+  const last = STATIONS[D.path.last]; // 剛做完數學就先指國語，兩科輪流
+  return c.find(s => last && STATIONS[s.id].subj !== last.subj) || c[0];
 }
 function blockMsg(bk) {
-  return '這座聖殿本輪已修煉圓滿 2 次囉！先去其他聖殿完成試煉，全城圓滿就會解除封印並領取遠古寶箱！';
+  if (D.cur) return `先把做到一半的「${STATIONS[D.cur.st].name}」做完，其他聖殿就會打開！`;
+  return `現在開著的是：${D.path.doors.map(d => STATIONS[d.st].em + STATIONS[d.st].name).join('、')}。過關就會換新的一站！`;
+}
+
+
+// =========================================================
+// 🧭 學生端：系統安排下一站、錯題弄懂才能走、沒做完會接著做
+// D.path  = { day, doors:[{st, why, sj}], cnt:{ma,zh}, done:今天完成幾站, rest:{st:還要休息幾站} }
+// D.fix   = [{ id, st, lv, tag, text, need, got, tries, n, parked, day }]  還沒弄懂的錯題（同一種錯合成一筆）
+// D.care  = { st:{ t, tag, n, day } }  系統試過還是不行，需要老師
+// D.cur   = 做到一半的那一輪
+// D.dn    = { st: 往下降幾階 }
+// =========================================================
+function brainInit() {
+  D.fix = D.fix || []; D.care = D.care || {}; D.dn = D.dn || {};
+  D.path = D.path || { day: '', doors: [], cnt: { ma: 0, zh: 0 }, done: 0, rest: {}, tot: 0 };
+  if (D.path.day !== todayStr()) {
+    Object.assign(D.path, { day: todayStr(), doors: [], done: 0, rest: {} });
+    D.fix.forEach(f => { f.parked = false; f.tries = 0; f.n = 0; f.got = 0; }); // 新的一天，再試一次
+  }
+  fillDoors();
+}
+const openFix = () => (D.fix || []).filter(FIX_OPEN);
+function needOf(s) {
+  const g = growthStore()[s.id] || {}, L = levelsOf(s.id), stars = Math.min(L, D.stars[s.id] || 0);
+  const fixN = (D.fix || []).filter(f => f.st === s.id).length;
+  const x = { id: s.id, w: s.w, hist: g.hist || '', stars, L, fixN, focus: !!(D.t && Array.isArray(D.t.focus) && D.t.focus.includes(s.id)) };
+  x.state = realState(x.hist, stars, L, fixN > 0);
+  x.score = needScore(x); x.why = needWhy(x);
+  return x;
+}
+function realCounts() {
+  const c = { solid: 0, mid: 0, weak: 0, none: 0, total: PLAN.stations.length };
+  PLAN.stations.forEach(s => c[needOf(s).state]++); return c;
+}
+// 數學、國語各開一扇門。每三站有一站換成比較順手的，才不會整節都在做最不會的
+function fillDoors() {
+  const P = D.path, open = openStations(), curSt = D.cur && D.cur.st;
+  P.doors = P.doors.filter(d => open.some(s => s.id === d.st));
+  for (const sj of ['ma', 'zh']) {
+    if (P.doors.some(d => d.sj === sj)) continue;
+    let cand = open.filter(s => STATIONS[s.id].subj === sj);
+    const awake = cand.filter(s => !(P.rest[s.id] > 0)); if (awake.length) cand = awake;
+    if (cand.length > 1) cand = cand.filter(s => s.id !== P.last || s.id === curSt);
+    if (!cand.length) continue;
+    const list = cand.map(needOf).sort((a, b) => b.score - a.score);
+    const light = (P.cnt[sj] || 0) % 3 === 2 && list.find(x => x.state === 'mid' || x.state === 'none');
+    const x = curSt && list.find(x => x.id === curSt) || light || list[0];
+    P.doors.push({ st: x.id, sj, why: x.why });
+  }
+}
+function doorOpen(id) {
+  if (D.cur && D.cur.st) return D.cur.st === id;
+  return D.path.doors.some(d => d.st === id);
+}
+// 一輪結束：過關換下一站；連兩輪沒過就先休息、通知老師
+function pathAfterRound(st, pass, tag) {
+  const P = D.path, S = STATIONS[st];
+  if (pass) {
+    P.done++; P.tot = (P.tot || 0) + 1; delete D.care[st];
+    if (D.dn[st]) D.dn[st]--;
+  } else if (D.fail[st] >= 2) careFor(st, tag);
+  else { D.dn[st] = Math.min(D.stars[st] || 0, (D.dn[st] || 0) + 1); save(); return; } // 門不關：降一階再試
+  for (const k in P.rest) if (P.rest[k] > 0) P.rest[k]--;
+  if (!pass) P.rest[st] = 2;
+  P.cnt[S.subj] = (P.cnt[S.subj] || 0) + 1; P.last = st;
+  P.doors = P.doors.filter(d => d.st !== st);
+  fillDoors(); save();
+}
+function careFor(st, tag) {
+  const c = D.care[st];
+  D.care[st] = { t: Date.now(), day: todayStr(), tag: tag || (c && c.tag) || '', n: ((c && c.n) || 0) + 1 };
+  D.dn[st] = Math.min(D.stars[st] || 0, (D.dn[st] || 0) + 1);
+  ev({ k: 'care', st, tag: D.care[st].tag, n: D.care[st].n });
+}
+// 為什麼現在不能去荒野（null＝可以去）
+function wildLock() {
+  if (TEST && !TEST_RULES) return null;
+  if (D.cur) return { title: '先把做到一半的完成', txt: `「${STATIONS[D.cur.st].name}」還剩幾題，做完才能出征` };
+  const f = openFix(); if (f.length) return { title: `先破解 ${f.length} 種錯題`, txt: '弄懂以後，才能出征荒野' };
+  if (!D.path.done) return { title: '今天先完成 1 站', txt: '在聖殿過關 1 次，荒野就會打開' };
+  if ((rpgD().stam || 0) <= 0) return { title: '體力用完了', txt: '再完成一站，就有體力出征' };
+  return null;
+}
+const TEST_RULES = new URLSearchParams(location.search).has('rules'); // 測試時加 &rules=1，照孩子真正的規則走
+function wildToast() { const w = wildLock(); if (w) toast(`🔒 ${w.title}：${w.txt}`); }
+
+// ⚔️ 裝備覺醒：裝備都留著，但要靠「真的學會幾項」才會發揮全力
+const AWAKE_NEED = [3, 6, 9, 12];
+function awakeInfo() {
+  const have = realCounts().solid, need = AWAKE_NEED[Math.min(3, (rpgD().act || 1) - 1)];
+  return { have, need, k: .5 + .5 * Math.min(1, have / need) };
+}
+
+// ---------- 做到一半：存起來，下次從同一題接著做 ----------
+function keepRound() {
+  if (!G || G.mode !== 'round' || G.coach || G.ended) return;
+  const o = {}; for (const k of ['mode', 'st', 'lv', 'qs', 'i', 'first', 'coins', 'combo', 'stam', 'pushed', 'fixOnly', 'wr', 'chains', 'ci', 'chained', 'cleared', 'stop']) if (G[k] !== undefined) o[k] = G[k];
+  o.used = Date.now() - G.t0;
+  D.cur = o; save();
+}
+function resumeRound() {
+  const o = D.cur; G = Object.assign({ extra: 0 }, o, { t0: Date.now() - (o.used || 0) });
+  while (G.i < G.qs.length - 1 && G.first[G.i] === true) G.i++;
+  toast('↩️ 接著上次做到一半的題目');
+  if (G.first[G.i] === true) return next();
+  showQ();
+}
+function leaveRound() {
+  if (G && G.mode === 'round') {
+    if (LIVE.fb === 'step' && !G.qs[G.i].extra) { G.first[G.i] = false; noteWrong(G.qs[G.i], (G.stags || [])[0] || '', true); }
+    ev({ k: 'quit', st: G.qs[G.i].st, i: G.i, n: G.qs.length });
+    keepRound();
+  }
+  map();
+}
+
+// ---------- 錯題：想原因 → 同一題再做 → 同類題連對 ----------
+function noteWrong(q, tag, heavy) {
+  if (!G || G.mode !== 'round' || q.extra || q.demo) return;
+  G.wr = G.wr || [];
+  const o = G.wr.find(w => w.qi === G.i);
+  if (o) { o.heavy = o.heavy || heavy; o.tag = o.tag || tag; }
+  else G.wr.push({ qi: G.i, st: q.st, lv: q.lv || 0, tag: tag || '', heavy: !!heavy, text: stripHtml(q.text).slice(0, 60) });
+}
+function redoQ(q) {
+  const c = JSON.parse(JSON.stringify(q));
+  if (c.choices && !c.tool) c.choices = shuffle(c.choices);
+  delete c.lucky; c.extra = true; c.fx = 'redo'; return c;
+}
+function simQ(c) {
+  let q;
+  if (c.st === 'read') { const i = ri(0, READ_BANK.length - 1); q = readQs([i], true)[0]; }
+  else q = makeQ(c.st, c.lv);
+  q.lv = c.lv; q.extra = true; q.fx = 'sim'; return q;
+}
+// 「看懂了」要先看幾秒，再選剛剛為什麼錯
+function whyPanel(q, cont) {
+  const box = $('#exp').querySelector('.whybox'); if (!box) return;
+  const isFx = !!q.extra, wait = 4;
+  box.innerHTML = `<div class="why-t">${isFx ? '看懂了再往下' : '剛剛這題，是哪裡卡住了？'}</div><div class="why-b">${isFx ? '<button class="btn primary lg" data-why="">我看懂了 ➜</button>' : Object.entries(WHY_LABEL).map(([k, t]) => `<button class="btn" data-why="${k}">${t}</button>`).join('')}</div>`;
+  const bs = box.querySelectorAll('[data-why]');
+  bs.forEach(b => {
+    b.disabled = true;
+    b.onclick = () => {
+      bs.forEach(x => x.disabled = true); sTap();
+      if (b.dataset.why) ev({ k: 'why', st: q.st, qid: q.qid, why: b.dataset.why, tag: G.lastTag || '', text: stripHtml(q.text).slice(0, 60) });
+      if (G.mode === 'round' && !q.extra) G.qs.splice(G.i + 1, 0, redoQ(q));
+      cont();
+    };
+  });
+  setTimeout(guard(() => bs.forEach(b => b.disabled = false)), ctlOn ? 0 : wait * 1000);
+}
+// 正式題做完 → 每一種錯各練同類題（這一輪最多 2 種，其他留著下次先做）
+function planChains() {
+  if (G.chained) return; G.chained = true; G.cleared = 0;
+  const by = {};
+  (G.wr || []).forEach(w => { const k = w.st + '|' + w.tag, o = by[k] = by[k] || Object.assign({ need: 1, c: 0 }, w); o.c++; if (w.heavy || o.c > 1) o.need = 2; });
+  Object.values(by).forEach(w => {
+    let f = D.fix.find(x => x.st === w.st && x.tag === w.tag);
+    if (!f) { f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), st: w.st, tag: w.tag, day: todayStr() }; D.fix.push(f); }
+    Object.assign(f, { lv: w.lv, text: w.text, need: w.need, got: 0, tries: 0, n: 0, parked: false });
+  });
+  if (D.fix.length > 8) D.fix.splice(0, D.fix.length - 8);
+  G.chains = Object.keys(by).slice(0, G.stop ? 1 : 2).map(k => D.fix.find(f => f.st + '|' + f.tag === k)).filter(Boolean).map(f => f.id); G.ci = 0; save();
+}
+const curFix = () => G && G.chains && D.fix.find(f => f.id === G.chains[G.ci]);
+function chainPush() {
+  while (G.chains && G.ci < G.chains.length) {
+    const f = curFix(); if (!f) { G.ci++; continue; }
+    if (f.got >= f.need) {
+      D.fix = D.fix.filter(x => x !== f); G.cleared++; G.ci++;
+      const R = rpgD(); R.trials = (R.trials || 0) + 1; R.stam = Math.min(STAM_MAX, (R.stam || 0) + 2); G.stam = (G.stam || 0) + 2;
+      ev({ k: 'fixed', st: f.st, tag: f.tag }); sStar(); toast('🔓 弄懂了一種錯題！印記 +1、體力 +2'); continue;
+    }
+    if (f.n >= 6 || f.tries >= 3) { f.parked = true; careFor(f.st, f.tag); toast('🙋 這種題目先放著，老師會來陪你看'); G.ci++; continue; }
+    if (f.tries >= 2 && !f.low) { f.low = 1; f.lv = Math.max(0, (f.lv || 0) - 1); const d = simQ(f); d.demo = true; d.fx = 'demo'; G.qs.push(d); }
+    f.n++; G.qs.push(simQ(f)); save(); return true;
+  }
+  return false;
+}
+function chainResult(q, ok) {
+  if (q.fx !== 'sim') return;
+  const f = curFix(); if (!f) return;
+  if (ok) f.got++; else { f.got = 0; f.tries++; }
+}
+// 上次留下的錯題：進任何聖殿前先破解
+function startFix() {
+  const list = openFix().slice(0, 2);
+  G = { mode: 'round', st: list[0].st, lv: list[0].lv || 0, qs: [], i: -1, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), fixOnly: true, chained: true, cleared: 0, chains: list.map(f => f.id), ci: 0, wr: [] };
+  list.forEach(f => { f.got = 0; f.tries = 0; f.n = 0; });
+  toast('🔓 先破解上次還沒弄懂的錯題'); next();
+}
+function fixEnd() {
+  G.ended = true; D.cur = null; D.coins += G.coins; fillDoors(); save();
+  const left = openFix().length, nx = recommend();
+  live({ scr: 'result', st: G.st, qid: null, inp: null, res: { r: G.cleared, t: G.chains.length }, stuck: false });
+  setRpgLock(true); if (G.cleared) confetti();
+  render(`<div class="rpg-wrap fixend"><div style="font-size:60px">${G.cleared ? '🔓' : '🙋'}</div><h1>${G.cleared ? `弄懂了 ${G.cleared} 種錯題！` : '這種題目先放著，老師會來陪你看'}</h1>
+    <p>${left ? `還有 ${left} 種要破解` : '沒有欠的錯題了，可以往下走！'}</p><div class="row" style="justify-content:center">${nx ? `<button class="btn rpg gold2 lg" id="fxGo">${left ? '➜ 繼續破解' : `➜ 下一站：${STATIONS[nx.id].em} ${STATIONS[nx.id].name}`}</button>` : ''}<button class="btn rpg lg" id="fxTown">🏰 回城鎮</button></div></div>`);
+  if ($('#fxGo')) $('#fxGo').onclick = () => startRound(nx.id);
+  $('#fxTown').onclick = map;
+}
+
+// ---------- 📖 閱讀：先指出答案在哪一句，才能作答 ----------
+function readGate(A, q, start) {
+  const ps = [...app.querySelectorAll('.passage .s')], t0 = Date.now(); let miss = 0;
+  if (q.ev < 0) { // 要看完整篇的題目：先讀一下
+    const len = ps.map(p => p.textContent).join('').length, sec = Math.min(20, Math.max(8, Math.round(len / 10)));
+    A.innerHTML = `<div class="rgate"><b>📖 先把整篇讀一遍</b><p>這一題要看完全部才知道。<br>選項等一下會出現。</p></div>`;
+    setTimeout(guard(() => start()), sec * 1000); return;
+  }
+  A.innerHTML = '<div class="rgate"><b>👈 答案藏在哪一句？</b><p>先讀文章，再點出告訴你答案的那一句。<br>找到了，選項就會出現。</p></div>';
+  ps.forEach(p => {
+    p.classList.add('pickable');
+    p.onclick = () => {
+      if (busy() || q._ev) return;
+      const k = +p.dataset.p, ok = k === q.ev;
+      if (ok || miss >= 2) {
+        q._ev = 1; ps.forEach(x => { x.classList.remove('pickable', 'miss'); x.onclick = null; }); hlPassage(q.ev);
+        ev({ k: 'evid', st: 'read', qid: q.qid, ok: miss === 0, miss, sec: Math.round((Date.now() - t0) / 1000) });
+        sGood(); if (!ok) toast('答案在黃色的這一句，讀讀看'); G.qT0 = Date.now(); start();
+      } else { miss++; p.classList.add('miss'); sBad(); toast('這一句沒有說到，再讀讀看其他句'); }
+    };
+  });
 }
 
 // =========================================================
@@ -7632,7 +7940,7 @@ function slimEv(e) {
 }
 function slimPending(list) {
   let heavy = 0;
-  for (let i = list.length - 1; i >= 0; i--) { const e = list[i]; if (e.snap || e.q || e.sc || e.tr) { heavy++; if (heavy > 8) { delete e.snap; delete e.q; delete e.sc; delete e.tr; delete e.g; } } }
+  for (let i = list.length - 1; i >= 0; i--) { const e = list[i]; if (e.snap || e.q || e.sc || e.tr) { heavy++; if (heavy > 40) { delete e.snap; delete e.q; delete e.sc; delete e.tr; delete e.g; } } }
   return list;
 }
 function save() { try { localStorage.setItem(KEYS(), JSON.stringify(D)); } catch (e) { } }
@@ -7693,12 +8001,13 @@ function learnSummary() {
       goal: g ? { em: g.em, title: g.title, cur: g.cur, need: g.need, lvBar: !!g.lvBar } : null,
       cyc: cyc ? { num: cyc.num, fullSt: cyc.fullSt, stations: cyc.stations } : null,
       growth: compactGrowth,
+      brain: D.path ? { doors: D.path.doors, done: D.path.done, day: D.path.day, fix: (D.fix || []).map(f => ({ st: f.st, tag: f.tag, text: f.text, parked: !!f.parked, day: f.day })), care: D.care, cur: D.cur ? { st: D.cur.st, i: D.cur.i, n: D.cur.qs.length } : null, lock: wildLock(), awake: awakeInfo() } : null,
     };
   } catch (e) { return null; }
 }
 function sendLive() {
   lastSend = Date.now(); liveDirty = false;
-  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, learn: learnSummary(), prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
+  tx({ t: 'st' }, Object.assign({}, LIVE, { rs: D.seen.rst || null, learn: learnSummary(), prog: { stars: D.stars, coins: D.coins, boss: D.boss, rpg: D.rpg, n: D.log.length, br: { fix: D.fix, care: D.care, dn: D.dn } }, wk: curWeek(), sc: SC ? SC.strokes : [], w: app.offsetWidth, vh: innerHeight, dv: domV }));
 }
 // 畫面鏡像：整個畫面的 HTML（題目圖另外傳一次，省流量）
 let domLast = '', domV = 0, domT = 0;
@@ -7756,10 +8065,12 @@ function applyCmd(c) {
     t.focus = c.focus.slice(); changed = true;
     if (typeof refreshGoalHud === 'function') refreshGoalHud();
   }
+  // 老師電腦裡比較完整的舊紀錄，補進來讓系統判斷得更準
+  if (c.hs) { const gs = growthStore(); let up = false; for (const st in c.hs) { const h = c.hs[st], g = gs[st] = gs[st] || { hist: '', tot: 0, ok: 0, baseR: 0, baseT: 0, tags: {}, masteredAt: 0, lastDeltaShown: 0 }; if (h.tot > (g.tot || 0)) { Object.assign(g, h); up = true; } } if (up) { if (!D.cur) D.path.doors = []; fillDoors(); changed = true; if (typeof refreshGoalHud === 'function') refreshGoalHud(); } }
   let acked = false;
   if (Array.isArray(c.ack) && c.ack.length) { const s = new Set(c.ack); const n0 = D.pending.length; D.pending = D.pending.filter(e => !s.has(e.id)); acked = D.pending.length !== n0; }
   if (acked && !changed) save();
-  if (c.prog && c.prog.n > (D.log.length || 0) && !D.seen.restored) { Object.assign(D, { stars: c.prog.stars || {}, coins: c.prog.coins || 0, boss: c.prog.boss || {}, rpg: c.prog.rpg || D.rpg }); D.seen.restored = 1; changed = true; toast('已從老師那邊取回進度'); if (LIVE.scr === 'map') map(); }
+  if (c.prog && c.prog.n > (D.log.length || 0) && !D.seen.restored) { Object.assign(D, { stars: c.prog.stars || {}, coins: c.prog.coins || 0, boss: c.prog.boss || {}, rpg: c.prog.rpg || D.rpg, growth: c.prog.growth || D.growth }, c.prog.br || {}); brainInit(); D.seen.restored = 1; changed = true; toast('已從老師那邊取回進度'); if (LIVE.scr === 'map') map(); }
   if (changed) save();
   setFreeze(!!c.fz); setLight(c.light || null); setCtl(!!c.ctl);
   if (c.peers && typeof updatePeers === 'function') updatePeers(c.peers);
@@ -7874,7 +8185,7 @@ function pickSeat() {
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { location.hash = b.dataset.s; });
 }
 function applyReset(r) { if (TEST || !r || !r.id || D.seen.rst === r.id) return false; try { localStorage.removeItem(KEYS()); } catch (e) { } D = loadD(); D.seen.rst = r.id; save(); return true; }
-function enter(seat) { SEAT = seat; PLAN = PLANS[seat]; D = loadD(); applyReset(RESETS[seat]); TID = PREFIX + CODE; if (!peer) newPeer(); else hello(); map(); }
+function enter(seat) { SEAT = seat; PLAN = PLANS[seat]; D = loadD(); applyReset(RESETS[seat]); brainInit(); TID = PREFIX + CODE; if (!peer) newPeer(); else hello(); map(); }
 window.addEventListener('hashchange', () => { const s = hashSeat(); if (s && s !== SEAT) enter(s); });
 
 // ---------- 地圖（直接進入 2.5D 暗黑冒險大世界！）----------
@@ -7927,7 +8238,7 @@ function makeQ(stId, lv) {
   rec.push(best._sig); if (rec.length > 30) rec.splice(0, rec.length - 30); delete best._sig;
   best.st = stId; best.lv = lv || 0; return best;
 }
-function curLv(stId) { const L = levelsOf(stId), n = D.stars[stId] || 0; return n >= L ? ri(0, L - 1) : n; }
+function curLv(stId) { const L = levelsOf(stId), n = D.stars[stId] || 0; return Math.max(0, (n >= L ? ri(0, L - 1) : n) - ((D.dn || {})[stId] || 0)); }
 function readQs(pis, onlyEv) {
   const qs = [];
   for (const pi of pis) {
@@ -7965,6 +8276,7 @@ function showCoachIntro(stId, note) {
 }
 function startRound(stId, pushed, forceLv, opt = {}) {
   stopWorld();
+  if (!pushed && forceLv == null) { if (D.cur) { LAST_ST = D.cur.st; return resumeRound(); } if (openFix().length) return startFix(); }
   LAST_ST = stId;
   const isCoach = !!opt.coach;
   let qs = [];
@@ -7980,7 +8292,7 @@ function startRound(stId, pushed, forceLv, opt = {}) {
     for (let i = 0; i < cnt; i++) qs.push(makeQ(stId, lv));
     // 上一輪沒過，或老師啟動「🛟 支架帶學」：先看一題範例（不計分），再開始
     markLucky(qs);
-    if (isCoach || ((D.fail[stId] || 0) >= 1 && (D.stars[stId] || 0) < levelsOf(stId))) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
+    if (isCoach || (D.fail[stId] || 0) >= 1) { const dq = makeQ(stId, lv); dq.demo = true; qs.unshift(dq); }
     G = { mode: 'round', st: stId, lv, qs, i: 0, first: [], extra: 0, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed, coach: isCoach };
     return showQ();
   }
@@ -8004,8 +8316,9 @@ let SC = null; // 計算紙（可用可不用）
 function showQ() {
   setRpgLock(true);
   const q = G.qs[G.i];
-  G.attempt = 0; G.locked = false; G.qT0 = Date.now(); G.usedHint = false; G.stuckShown = false; G.proc = []; G.smiss = 0; G.stags = []; G.tagFn = null; G.vsteps = null;
+  G.attempt = G.first[G.i] === false && !q.extra ? 1 : 0; G.locked = false; G.afterWhy = null; G.lastTag = ''; G.qT0 = Date.now(); G.usedHint = false; G.stuckShown = false; G.proc = []; G.smiss = 0; G.stags = []; G.tagFn = null; G.vsteps = null;
   q.qid = SEAT + '-' + Date.now().toString(36);
+  keepRound();
   const S = STATIONS[q.st], R = rpgD(), C = heroClass();
   const lt = ST_LOOT[q.st] || { slot: 'weapon' }, sl = RPG_SLOTS[lt.slot];
   let head = `<div class="q-head"><button class="btn sm rpg" id="quit">← 回城鎮</button><div class="gname">${G.mode === 'revive' ? `⚡ 靈魂復活儀式（${sanctumTitle(q.st)}）` : G.mode === 'boss' ? `${PLAN.boss.em} ${G.w === 6 ? '遠古魔主' : '本週魔主'}討伐` : `${S.em} ${sanctumTitle(q.st)}<span class="lvtag">第 ${G.lv + 1} 階・${(LEVELS[G.st] || [])[G.lv] || ''}</span>`}</div>
@@ -8021,9 +8334,9 @@ function showQ() {
   }
   const auto = needAutoHint();
   const tagHTML = q.demo ? '<div class="tag" style="display:inline-block;margin-bottom:5px;background:#d8f5df;color:#1b6e32">👀 先看一題範例（不計分）</div>'
-    : q.extra ? '<div class="tag" style="display:inline-block;margin-bottom:5px;background:#efe9ff;color:#5a3eb8">🔁 再練一題（不計分）</div>'
+    : q.extra ? `<div class="tag" style="display:inline-block;margin-bottom:5px;background:#efe9ff;color:#5a3eb8">${q.fx === 'sim' && curFix() ? `🔓 破解錯題：連對 ${curFix().need} 題就過關（現在 ${curFix().got}／${curFix().need}）` : '🔁 剛剛這題，自己再做一次'}</div>`
     : q.lucky ? '<div class="tag lucky">🎁 幸運題：第一次答對掉額外驚喜！</div>' : '';
-  const heroStrip = `<div class="q-hero-strip">${heroPortraitSVG(R.cls || 'barb', R.eq, 42)}<div style="flex:1;line-height:1.25"><b style="color:${C.color}">${C.em} Lv.${R.lv} ${C.name}</b><div style="font-size:12px;color:#cfc6e0">秘境戰利品：${sl.em}${sl.name}${lt.seal ? ' ＋🃏封印卡' : ''} ＋ 大量經驗與聖殿印記（越快越準越易出傳奇／🔴神武！）</div></div></div>`;
+  const heroStrip = `<div class="q-hero-strip">${heroPortraitSVG(R.cls || 'barb', R.eq, 42)}<div style="flex:1;line-height:1.25"><b style="color:${C.color}">${C.em} Lv.${R.lv} ${C.name}</b><div style="font-size:12px;color:#cfc6e0">秘境戰利品：${sl.em}${sl.name}${lt.seal ? ' ＋🃏封印卡' : ''} ＋ 大量經驗與聖殿印記（過關才會掉寶，弄懂錯題運氣更好！）</div></div></div>`;
 
   render(`<div class="q-shell">${head}
     <div class="q-arena">
@@ -8032,12 +8345,12 @@ function showQ() {
       <div class="q-right"><div class="ans" id="ans"></div><div class="fb" id="fb"></div><div id="exp"></div></div>
     </div></div>`);
   SC = null;
-  $('#quit').onclick = () => { if (ctlOn || confirm('要離開這座聖殿回城鎮嗎？這次修煉不會記入戰果。')) map(); };
-  $('#hintb').onclick = () => { $('#hint').style.display = ''; if (!G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } live({ hint: true }); if (q.st === 'read' && q.ev >= 0) hlPassage(q.ev); };
-  if (auto && q.st === 'read' && q.ev >= 0) hlPassage(q.ev);
-  live({ scr: 'q', mode: G.mode, st: q.st, w: G.w || null, qi: G.i, qn: G.qs.length, dots: dotsState(), qid: q.qid, inp: {}, att: 0, hint: auto, qT0: G.qT0, hp: G.hp, hearts: G.hearts, fb: '', stuck: false, demo: !!q.demo });
+  $('#quit').onclick = () => { if (ctlOn || confirm('要先回城鎮嗎？做到一半的題目會留著，下次從這一題接著做。')) leaveRound(); };
+  $('#hintb').onclick = () => { $('#hint').style.display = ''; if (!G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } live({ hint: true }); if (q.st === 'read' && q.ev >= 0 && q._ev) hlPassage(q.ev); };
+    live({ scr: 'q', mode: G.mode, st: q.st, w: G.w || null, qi: G.i, qn: G.qs.length, dots: dotsState(), qid: q.qid, inp: {}, att: 0, hint: auto, qT0: G.qT0, hp: G.hp, hearts: G.hearts, fb: '', stuck: false, demo: !!q.demo });
   sendQ(q);
   if (q.demo) return showDemo(q);
+  if (q.st === 'read' && G.mode !== 'boss' && !q._ev) return readGate($('#ans'), q, () => uiChoice($('#ans'), q));
   if (q.type === 'tool') return TOOLS[q.tool]($('#ans'), q);
   ({ choice: uiChoice, num: uiNum, vert: uiVert, pay: uiPay, order: uiOrder, write: uiChoice }[q.type])($('#ans'), q);
 }
@@ -8080,13 +8393,14 @@ const busy = () => G.locked || freezeOn;
 
 // ----- 答對了：金幣、連對 -----
 function gainRight(q) {
-  const first = G.attempt === 0 && !q.extra;
+  const first = G.attempt === 0 && !q.extra && G.first[G.i] !== false;
+  if (G.attempt === 0) chainResult(q, true);
   if (first) G.first[G.i] = true;
   if (G.mode === 'revive') G.okCnt = (G.okCnt || 0) + 1;
   let pts = q.extra ? 0 : (G.attempt === 0 ? 10 : 4), combo = '', luck = '';
   if (!q.extra && !q.demo) { countOk(); questEv('right'); if (first) questEv('first'); }
   let stamTxt = '';
-  if (!q.extra && !q.demo) { const R = rpgD(), add = first ? 2 : 1, before = R.stam || 0; R.stam = Math.min(STAM_MAX, before + add); G.stam = (G.stam || 0) + (R.stam - before); if (R.stam > before) stamTxt = ` ⚡+${R.stam - before}`; }
+  if (!q.extra && !q.demo) { const R = rpgD(), add = first ? 1 : 0, before = R.stam || 0; R.stam = Math.min(STAM_MAX, before + add); G.stam = (G.stam || 0) + (R.stam - before); if (R.stam > before) stamTxt = ` ⚡+${R.stam - before}`; }
   if (first) { G.combo++; if (G.combo >= 3) { pts += 5; combo = ` 🔥 連對 ${G.combo} 題 +5`; } } else if (!q.extra) G.combo = 0;
   const x2 = pts && rushOn(); if (x2) { pts *= 2; combo = combo.replace('+5', '+10'); }
   G.coins += pts;
@@ -8100,8 +8414,9 @@ function answered(ok, given, retryable = true) {
   const q = G.qs[G.i];
   if (G.locked) return;
   const sec = Math.round((Date.now() - G.qT0) / 1000);
+  const fast = !ok && sec < 3 && !!q.choices && !ctlOn;
   const tag = ok ? '' : ((given && given.tag) || (G.tagFn && G.tagFn(given || {})) || diagnose(q, given || {}));
-  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: G.attempt, extra: !!q.extra, given: givenText(q, given), want: wantText(q), tag, sec, hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), snap: ok || q.type !== 'tool' ? undefined : snapAns(), q: ok ? undefined : qWire(q), g: ok ? undefined : given, tch: ctlOn || undefined });
+  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: G.attempt, extra: !!q.extra, given: givenText(q, given), want: wantText(q), tag, sec, fast: fast || undefined, hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), snap: ok || q.type !== 'tool' ? undefined : snapAns(), q: ok ? undefined : qWire(q), g: ok ? undefined : given, tch: ctlOn || undefined });
   if (ok) {
     G.locked = true; sGood();
     const msg = gainRight(q);
@@ -8112,7 +8427,8 @@ function answered(ok, given, retryable = true) {
     return;
   }
   sBad(); G.combo = 0;
-  if (G.attempt === 0 && !q.extra) G.first[G.i] = false;
+  if (G.attempt === 0) { G.lastTag = tag; chainResult(q, false); }
+  if (!q.extra) { G.first[G.i] = false; noteWrong(q, tag, G.attempt > 0 || !retryable); keepRound(); }
   if (G.mode === 'boss' && G.attempt === 0) { G.hearts--; const h = app.querySelector('.hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(3 - Math.max(0, G.hearts)); }
   const qc = app.querySelector('.q-scroll') || app.querySelector('.qcard'); if (qc) { qc.classList.remove('shake'); void qc.offsetWidth; qc.classList.add('shake'); }
   if (G.attempt === 0 && retryable) {
@@ -8120,20 +8436,20 @@ function answered(ok, given, retryable = true) {
     $('#fb').className = 'fb bad'; $('#fb').textContent = '再想一想，看看小提示 💡';
     $('#hint').style.display = '';
     if (q.st === 'read' && q.ev >= 0) hlPassage(q.ev);
+    if (fast) { G.locked = true; $('#fb').textContent = '太快了！先把題目讀完，等一下再選 👀'; setTimeout(guard(() => { G.locked = false; $('#fb').textContent = '好，再想一想，看看小提示 💡'; }), 5000); }
     live({ fb: 'retry', att: 1, hint: true, dots: dotsState(), hearts: G.hearts });
     return 'retry';
   }
   G.locked = true;
   $('#fb').className = 'fb bad'; $('#fb').textContent = '沒關係，我們一起看怎麼想 👇';
-  $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 看看怎麼想</div>${q.explain || ''}<div style="margin-top:12px"><button class="btn primary lg" id="gotit">我懂了 ➜</button></div></div>`;
+  $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 看看怎麼想</div>${q.explain || ''}<div class="whybox"></div></div>`;
   live({ fb: 'explain', att: 2, dots: dotsState(), hearts: G.hearts });
-  $('#gotit').onclick = () => { addExtra(q); if (G.mode === 'boss' && G.hearts <= 0) return bossEnd(false); next(); };
+  whyPanel(q, () => { if (G.afterWhy) return G.afterWhy(); addExtra(q); if (G.mode === 'boss' && G.hearts <= 0) return bossEnd(false); next(); });
   $('#exp').scrollIntoView({ behavior: 'smooth', block: 'center' });
   return 'shown';
 }
 function addExtra(q) {
   if (G.mode === 'revive') { G.qs.push(makeReviveQ()); return; }
-  if (G.mode === 'round' && !q.extra && G.extra < 2 && q.st !== 'read') { const nq = makeQ(q.st); nq.extra = true; G.qs.push(nq); G.extra++; }
 }
 function givenText(q, g) {
   if (!g) return '';
@@ -8160,8 +8476,15 @@ function next() {
     return showQ();
   }
   if (G.mode === 'boss') { if (G.hp <= 0) return bossEnd(true); if (G.hearts <= 0) return bossEnd(false); }
+  // 錯太多就提早停：剩下的不做了，先把一種錯弄懂，下一輪換簡單一點
+  if (G.mode === "round" && !G.chained && !G.stop && !G.qs[G.i].extra && (G.wr || []).filter(w => w.heavy).length >= 3 && G.first.filter(x => x === true).length < 3) G.stop = true;
+  if (G.stop && !G.chained && !(G.qs[G.i + 1] || {}).extra) { G.qs = G.qs.slice(0, G.i + 1); toast("先停一下，我們把這種題目弄懂 💪"); }
   G.i++;
-  if (G.i >= G.qs.length) return G.mode === 'boss' ? bossEnd(G.hp <= 0) : roundEnd();
+  if (G.i >= G.qs.length) {
+    if (G.mode === 'boss') return bossEnd(G.hp <= 0);
+    planChains(); if (chainPush()) return showQ();
+    return G.fixOnly ? fixEnd() : roundEnd();
+  }
   showQ();
 }
 
@@ -8186,7 +8509,7 @@ function uiChoice(A, q) {
       const r = answered(false, { v: c.v }, q.choices.length > 2);
       if (r === 'shown') {
         A.querySelectorAll('.choice').forEach(x => { if (q.choices[+x.dataset.k].v === q.answer) x.classList.add('yes'); });
-        if (q.type === 'write') { const g = $('#gotit'); g.onclick = () => { addExtra(q); traceStep(q); }; g.textContent = '描寫一次 ✍️'; }
+        if (q.type === 'write') G.afterWhy = () => { addExtra(q); traceStep(q); };
       }
     }
   });
@@ -8461,6 +8784,9 @@ function roundEnd() {
     D.stars[G.st] = before + 1; gotStar = true; todayStars(); D.today.stars++;
   }
   D.fail[G.st] = pass ? 0 : (D.fail[G.st] || 0) + 1;
+  G.ended = true; if (!G.coach) D.cur = null;
+  if (pass) { const R0 = rpgD(), b0 = R0.stam || 0; R0.stam = Math.min(STAM_MAX, b0 + 3); G.stam = (G.stam || 0) + R0.stam - b0; }
+  pathAfterRound(G.st, pass, ((G.wr || [])[0] || {}).tag);
   const sec = Math.round((Date.now() - G.t0) / 1000);
   let recMsg = '';
   if (pass && before >= L && right === tot) { const r0 = D.rec[G.st]; if (!r0 || sec < r0) { D.rec[G.st] = sec; if (r0) { G.coins += 20; recMsg = `<div class="luckpop">⏱️ 打破自己的紀錄！${fmtS(r0)} → ${fmtS(sec)}　+20 🪙</div>`; } } }
@@ -8468,7 +8794,7 @@ function roundEnd() {
   // 累計本關刷題次數（刷滿 2 次鎖定，全部關卡都刷滿 2 次立即重置＋送大寶箱）
   const cyc = G.pushed ? { reset: false } : recordFarmRun(G.st);
   // 依答對率＋速度＋尋寶運抽出裝備與封印卡
-  const loot = rollRoundLoot(G.st, right, tot, sec, pass);
+  const loot = pass ? rollRoundLoot(G.st, right, tot, sec, pass) : null;
   const st = D.stats[G.st] = D.stats[G.st] || { r: 0, t: 0 }; st.r += right; st.t += tot;
   D.log.push({ d: todayStr(), st: G.st, r: right, t: tot, star: gotStar ? D.stars[G.st] : 0, sec, rev: before >= L || undefined });
   if (G.mode === 'round') { questEv('round'); if (STATIONS[G.st]) questEv(STATIONS[G.st].subj); if (gotStar) questEv('star'); }
@@ -8479,11 +8805,12 @@ function roundEnd() {
   const S = STATIONS[G.st], n = Math.min(L, D.stars[G.st] || 0);
   const bk = blocked(G.st), rec = recommend(G.st);
   let other = null;
-  if (D.fail[G.st] >= 2 || bk) other = rec;
+  if (bk) other = rec;
+  const wl = wildLock();
   if (gotStar) { sStar(); confetti(); }
   setRpgLock(true);
   const R = rpgD();
-  render(`<div class="rpg-wrap"><div class="rpg-top"><div class="title">${S.em} ${sanctumTitle(G.st)}・試煉結算</div><span class="w-cycle-pill">本輪修煉 ${cycleCount(G.st)} / ${FARM_MAX}・印記 ${R.trials || 0} 道</span></div>
+  render(`<div class="rpg-wrap"><div class="rpg-top"><div class="title">${S.em} ${sanctumTitle(G.st)}・試煉結算</div><span class="w-cycle-pill">今天完成 ${D.path.done} 站・印記 ${R.trials || 0} 道</span></div>
     <div class="res-grid">
       <div class="res-left">
         ${heroPortraitSVG(R.cls || 'barb', R.eq, 128)}
@@ -8498,19 +8825,19 @@ function roundEnd() {
           : pass ? '<div style="font-size:17px;color:#6be38c">✨ 試煉成功！獲得聖殿印記 +1</div>'
             : `<div style="font-size:16px;color:#ffd8b8">破除 ${passNeed(tot)} 題即可完成試煉${other ? '' : '，下次先看秘卷範例 💪'}</div>`}
         ${recMsg}
-        ${other ? `<div style="font-size:14px;background:rgba(255,210,76,.14);border:1px solid #ffd24c;border-radius:10px;padding:6px 10px;color:#ffe699">${bk ? blockMsg(bk) : '建議轉往下一座聖殿：'} <b>${STATIONS[other.id].em} ${sanctumTitle(other.id)}</b></div>` : ''}
+        ${other ? `<div style="font-size:14px;background:rgba(255,210,76,.14);border:1px solid #ffd24c;border-radius:10px;padding:6px 10px;color:#ffe699">下一站： <b>${STATIONS[other.id].em} ${sanctumTitle(other.id)}</b></div>` : ''}
         <div class="row" style="justify-content:center;margin-top:6px">
-          ${other ? `<button class="btn sm rpg gold2" id="go2">➜ 前往${ST_LORE[other.id] || STATIONS[other.id].name}</button>${bk ? '' : '<button class="btn sm rpg" id="again">🔁 再次修煉</button>'}` : bk ? '' : `<button class="btn sm rpg gold2" id="again">${gotStar && n < L ? '➜ 挑戰下一階' : '🔁 再次修煉'}</button>`}
-          <button class="btn sm rpg fire" id="tomon">👹 出征荒野</button>
+          ${other ? `<button class="btn sm rpg gold2" id="go2">➜ 前往${ST_LORE[other.id] || STATIONS[other.id].name}</button>` : bk ? '' : `<button class="btn sm rpg gold2" id="again">${pass ? '➜ 繼續' : '💪 先看範例，再試一次'}</button>`}
+          ${wl ? `<button class="btn sm rpg" id="tomon" title="${wl.txt}">🔒 ${wl.title}</button>` : '<button class="btn sm rpg fire" id="tomon">👹 出征荒野</button>'}
           <button class="btn sm rpg" id="tomap">🏰 回城鎮</button>
         </div>
       </div>
-      <div class="res-right">${lootRevealHTML(loot, cyc)}</div>
+      <div class="res-right">${loot ? lootRevealHTML(loot, cyc) : `<div class="loot-none"><div style="font-size:54px">🔧</div><b>這一輪還沒過關，先不掉寶</b><p>${G.cleared ? `不過你弄懂了 ${G.cleared} 種錯題，印記已經 +${G.cleared}！` : '把不會的弄懂，寶物會留著等你。'}</p></div>`}</div>
     </div></div>`);
-  bindLootReveal(loot);
+  if (loot) bindLootReveal(loot);
   if ($('#again')) $('#again').onclick = () => startRound(G.st);
   $('#tomap').onclick = () => openWorld(currentTownId());
-  $('#tomon').onclick = () => { sTap(); const a = ACTS[Math.min(3, (rpgD().act || 1) - 1)]; openWorld(rpgD().dead || !monsterOpen() ? a.town : a.zones[1]); };
+  $('#tomon').onclick = () => { if (wildLock()) { sBad(); wildToast(); return; } sTap(); const a = ACTS[Math.min(3, (rpgD().act || 1) - 1)]; openWorld(rpgD().dead || !monsterOpen() ? a.town : a.zones[1]); };
   if (other) $('#go2').onclick = () => startRound(other.id);
   if (gMile && typeof showGrowthMilestone === 'function') setTimeout(() => showGrowthMilestone(gMile), 600);
 }
