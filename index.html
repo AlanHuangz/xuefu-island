@@ -2240,10 +2240,12 @@ const RARE = '🦌'; // 稀有貼紙：小鹿
 
 
 // =========================================================
+const BKTAG = { clock: '看鐘面報讀幾點幾分不熟', place: '三位數比大小不熟（要從百位開始比）', est: '估算：找最接近的整十、整百不熟', inverse: '加和減的關係（驗算）不熟', unit: '個別單位：用得少的每一個比較長，不熟', capacity: '容量比較不熟', inout: '有沒有圍起來（周界）分不清', tt: '從會的乘法推下一個，不熟' };
 // 盲點判讀：依孩子給的錯誤答案，推測是哪一種想法
 // g：{vals:[數字]} / {v:選項值} / {res,op} / {sum} / {seq}
 // =========================================================
 function diagnose(q, g) {
+  if (q.bk && BKTAG[q.st]) return BKTAG[q.st];
   const m = q.meta || {}, v0 = g.vals ? g.vals[0] : undefined;
   switch (q.st) {
     case 'clock':
@@ -2583,7 +2585,7 @@ Object.assign(GEN, {
         st = [{ ask: `① ${T[2]} ${b} ${T[4]}後，還剩幾${T[4]}？`, a, op: '-', b, ans: a1 }, { ask: `② ${T[3]} ${c} ${T[4]}，現在有幾${T[4]}？`, a: a1, op: '+', b: c, ans: a1 + c }];
       }
     } else if (lv === 1) {
-      const a = ri(50, 95), b = ri(12, 30), c = ri(10, 25), a1 = a - b;
+      const a = ri(62, 98), b = ri(12, 30), c = ri(10, 25), a1 = a - b;
       const T = pick([['哥哥有 #a 元，買書花了 #b 元，又買筆花了 #c 元。最後剩幾元？', '① 買書後，還剩幾元？', '② 又買筆，最後剩幾元？'],
         ['水果攤有 #a 顆蘋果，上午賣掉 #b 顆，下午賣掉 #c 顆。最後剩幾顆？', '① 上午賣完，還剩幾顆？', '② 下午又賣掉，最後剩幾顆？'],
         ['一本書有 #a 頁，妹妹第一天讀了 #b 頁，第二天讀了 #c 頁。還剩幾頁沒讀？', '① 第一天讀完，還剩幾頁？', '② 第二天又讀了，還剩幾頁？'],
@@ -2936,6 +2938,122 @@ WEEKS.splice(0, WEEKS.length,
   { n: 5, date: '12/14', theme: '自由練習、補星星' },
   { n: 6, date: '12/21', theme: '總複習大頭目' },
 );
+
+// =========================================================
+// 冊子裡有、遊戲原本沒有的數學題型（數A、數B2、數C 學生頁）
+// 作法：每一階原本的題目保留一部分，其餘換成冊子的題型。階數不變，孩子的星星不受影響。
+// =========================================================
+Object.assign(LEVELS, {
+  clock: ['撥整點', '撥幾點幾分', '經過幾小時', '幾小時後是幾點', '跨過中午', '往回推', '看鐘面寫幾點幾分'],
+  place: ['百、十、一是多少', '哪一個數比較大', '□ 可以填哪些數字', '百和十換一換', '位值大挑戰'],
+  est: ['最接近幾十、幾百', '加法估一估', '減法估一估', '答案合不合理'],
+  two: ['先加減、再加減', '連續減兩次', '比多少，再合起來', '連續加、大挑戰'],
+  twomul: ['先加再乘', '先減再乘', '先算有幾份', '工廠大挑戰'],
+  inverse: ['部分和全部', '□＋b＝s', 'a－□＝r', '原來有多少', '比多比少'],
+  perim: ['長方形周長', '正方形周長', '三角形周長', '三邊一樣長的三角形', '周長大挑戰'],
+  unit: ['用鉛筆量一量', '哪一種比較長', '用短的量，數量多還是少'],
+  capacity: ['倒倒看比杯數', '比水位高低', '總共幾杯、多幾杯'],
+  tt: ['2 和 5 的乘法', '多一排、少一排', '比多幾個', '從會的推下一個'],
+  inout: ['塗顏色分一分', '內部的星星', '外部的星星', '有沒有周界'],
+});
+const MB = (() => {
+  const big = s => `<span class="big">${s}</span>`, opt = (a, o) => shuffle([a, ...o]).map(x => ({ t: x, v: x }));
+  const ch = (text, a, o, hint, explain, fig) => ({ type: 'choice', text, choices: opt(a, o), answer: a, wantT: a, hint, explain, fig: fig || '', bk: 1 });
+  const num = (text, fields, hint, explain, fig, wantT) => ({ type: 'num', text, fields, hint, explain, fig: fig || '', wantT: wantT || fields.map(f => `${f.pre || ''}${f.ans}${f.post || ''}`).join(' '), bk: 1 });
+  const F = (ans, post = '', pre = '') => ({ pre, ans, post });
+  const story = (text, stages, hint, ops) => ({ type: 'tool', tool: 'story', text, stages, ops: ops || ['+', '-'], chips: [], em: pick(['🍬', '🍪', '🟡', '🔵']), hint, wantT: stages.map(s => `${s.a} ${OPN[s.op]} ${s.b} = ${s.ans}`).join('，'), explain: `<b>${stages.map(s => `${s.a} ${OPN[s.op]} ${s.b} = ${s.ans}`).join('，')}</b>`, bk: 1 });
+  const S = (ask, a, op, b) => ({ ask, a, op, b, ans: op === '+' ? a + b : op === '-' ? a - b : a * b });
+  const TX = 'font-weight="900" font-family="Noto Sans TC,sans-serif" text-anchor="middle"';
+  const cups = (n, h = 40) => `<svg viewBox="0 0 ${n * 34 + 6} ${h + 10}" width="${n * 34 + 6}" height="${h + 10}">${Array.from({ length: n }, (_, i) => `<path d="M${i * 34 + 6} 5 l4 ${h} h16 l4 -${h}z" fill="#8fd3ff" stroke="#23323f" stroke-width="3"/>`).join('')}</svg>`;
+  const glass = (w, l, nm) => `<svg viewBox="0 0 120 190" width="120" height="190"><rect x="${60 - w / 2}" y="${150 - l}" width="${w}" height="${l}" fill="#7cc8ff"/><path d="M${60 - w / 2} 20 V150 H${60 + w / 2} V20" fill="none" stroke="#23323f" stroke-width="5"/><text x="60" y="180" font-size="22" ${TX}>${nm}</text></svg>`;
+  const row = s => `<div style="display:flex;gap:18px;justify-content:center;align-items:flex-end">${s}</div>`;
+  const digi = m => `<b style="font-family:Consolas,monospace;font-size:34px">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}</b>`;
+  const near10 = (lo, hi) => { let x; do { x = ri(lo, hi); } while (x % 10 === 0 || x % 10 === 5); return [x, Math.round(x / 10) * 10]; };
+  return {
+    clock: { 6() {
+      const h = ri(1, 12), mm = pick([ri(1, 59), ri(1, 59), ri(1, 11) * 5]), M = h % 12 * 60 + mm, f = Math.floor(mm / 5) * 5;
+      const fig = clockSVG(h, mm, 270), hint = `先看短針：走過 ${h} 了，還沒到 ${h % 12 + 1}。再看長針：一大格是 5 分，先 5 個 5 個數，再數小格。`, ex = `短針在 ${h} 和 ${h % 12 + 1} 之間，是 ${h} 點。長針先數到 ${f} 分${mm - f ? `，再走 ${mm - f} 小格` : ''}，是 <b>${h} 點 ${mm} 分</b>。`;
+      if (Math.random() < .3) { const ws = uniq([h % 12 * 60 + (mm + 5) % 60, (h % 12 + 1) % 12 * 60 + mm, Math.round(mm / 5) % 12 * 60 + h % 12 * 5]).filter(x => x !== M).slice(0, 2), dd = v => digi(v < 60 ? v + 720 : v); return { type: 'choice', text: '哪一個數字鐘，和這個鐘的時刻一樣？', fig, choices: shuffle([M, ...ws]).map(v => ({ t: dd(v), v })), answer: M, wantT: `${h} 點 ${mm} 分`, hint, explain: ex, meta: { s: 0, e: M, d: 0 }, bk: 1 }; }
+      return num('鐘面上的時刻，是幾點幾分？', [F(h, '點'), F(mm, '分')], hint, ex, fig);
+    } },
+    place: {
+      1() { // 比大小
+        const h = ri(1, 9), t = ri(0, 9), k = ri(0, 3); let a = h * 100 + t * 10 + ri(0, 9), b;
+        do { b = k === 0 ? ri(1, 9) * 100 + ri(0, 99) : k === 1 ? h * 100 + ri(0, 99) : k === 2 ? h * 100 + t * 10 + ri(0, 9) : +String(a).split('').reverse().join(''); if (b < 100 || b === a) { b = 0; a = h * 100 + ri(0, 99); } } while (!b);
+        const A = String(a), B = String(b), i = [0, 1, 2].find(q => A[q] !== B[q]);
+        return ch(`${big(`${a} ○ ${b}`)}<br>○ 裡要填哪一個？`, a > b ? '＞' : '＜', [a > b ? '＜' : '＞', '＝'], '從百位開始比。百位一樣大，再比十位；十位也一樣大，才比個位。開口朝向大的數。', `${i ? `前面的數字一樣，` : ''}比${['百', '十', '個'][i]}位：${A[i]} 比 ${B[i]} ${A[i] > B[i] ? '大' : '小'}，所以 <b>${a} ${a > b ? '＞' : '＜'} ${b}</b>`);
+      },
+      2() { // □ 可以填哪些：把可以的都點出來
+        let c, ok, s, t; do { const p = ri(0, 2), n = ri(2, 9) * 100 + ri(1, 8) * 10 + ri(1, 8), d = String(n).split(''); d[p] = '□'; if (p < 2) d[2] = String(ri(0, 9)); const lt = Math.random() < .5; s = d.join(''); c = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => p || x); ok = c.filter(x => { const v = +s.replace('□', x); return lt ? v < n : v > n; }); t = `${s} ${lt ? '＜' : '＞'} ${n}`; } while (!ok.length || ok.length > 5 || ok.length === c.length);
+        const sh = Math.random() < .5; // 一半問幾個、一半問最大／最小
+        const mx = ok[ok.length - 1], mn = ok[0], w = Math.random() < .5;
+        return sh ? num(`${big(t)}<br>□ 裡可以填的數字，一共有幾個？`, [F(ok.length, '個')], `把 ${c[0]} 到 9 一個一個放進 □ 裡試試看。`, `可以填 <b>${ok.join('、')}</b>，一共 ${ok.length} 個。`)
+          : num(`${big(t)}<br>□ 裡可以填的數字，最${w ? '大' : '小'}是多少？`, [F(w ? mx : mn)], `把 ${c[0]} 到 9 一個一個放進 □ 裡試試看。`, `可以填 ${ok.join('、')}，最${w ? '大' : '小'}是 <b>${w ? mx : mn}</b>。`);
+      },
+    },
+    est: {
+      0() { const [x, A] = near10(11, 98), lo = Math.floor(x / 10) * 10; return num(`${big(x)} 最接近哪一個整十？`, [F(A)], `${x} 在 ${lo} 和 ${lo + 10} 的中間，看它離哪一邊比較近。`, `${x} 離 ${A} 只差 ${Math.abs(x - A)}，所以最接近 <b>${A}</b>。`); },
+      1() { let a, A, b, B; do { [a, A] = near10(11, 58); [b, B] = near10(11, 39); } while (Math.abs(a + b - A - B) > 4); const s = A + B; return ch(`${big(`${a} ＋ ${b}`)}<br>先看成整十再算，大約是多少？`, String(s), [String(s + 10), String(s - 10)], `先想：${a} 最接近幾十？${b} 最接近幾十？`, `${a} 接近 ${A}，${b} 接近 ${B}，${A} ＋ ${B} = <b>${s}</b>`); },
+      2() { let a, A, b, B; do { [a, A] = near10(52, 98); [b, B] = near10(11, 39); } while (Math.abs(a - b - A + B) > 4); const s = A - B; return ch(`${big(`${a} － ${b}`)}<br>先看成整十再算，大約是多少？`, String(s), [String(s + 10), String(s - 10)], `先想：${a} 最接近幾十？${b} 最接近幾十？`, `${a} 接近 ${A}，${b} 接近 ${B}，${A} － ${B} = <b>${s}</b>`); },
+      3() { // 答案合不合理
+        const op = Math.random() < .5 ? '+' : '-', nr = (l, h) => { const H = ri(l, h) * 100; return [H + pick([-1, 1]) * ri(4, 24), H]; }, [a, A] = op === '+' ? nr(2, 5) : nr(6, 9), [b, B] = op === '+' ? nr(2, 4) : nr(2, 4), r = op === '+' ? a + b : a - b, E = op === '+' ? A + B : A - B, good = Math.random() < .5;
+        const w = good ? r : pick([r * 10, op === '+' ? Math.abs(a - b) : a + b, r + 300]);
+        return ch(`小明算出 ${big(`${a} ${OPN[op]} ${b} ＝ ${w}`)}<br>先估一估，這個答案合理嗎？`, good ? '合理' : '不合理', [good ? '不合理' : '合理'], `${a} 接近幾百？${b} 接近幾百？算一算大約是多少。`, `${A} ${OPN[op]} ${B} = ${E}，答案應該在 ${E} 附近。${w} ${good ? '很接近' : '差太多'}，所以<b>${good ? '合理' : '不合理'}</b>。`);
+      },
+    },
+    two: {
+      0() { const a = ri(18, 40), b = ri(12, 28), c = ri(8, 25), T = pick([['爸爸有 #a 元，媽媽又給他 #b 元，買飲料花了 #c 元。爸爸現在有幾元？', '元'], ['圖書角有 #a 本書，老師又放進 #b 本，被借走 #c 本。圖書角現在有幾本書？', '本'], ['盒子裡有 #a 顆彈珠，又放進 #b 顆，再拿走 #c 顆。盒子裡現在有幾顆？', '顆']]); return story(T[0].replace('#a', a).replace('#b', b).replace('#c', c), [S(`① 先加 ${b} 以後，有幾${T[1]}？`, a, '+', b), S(`② 再少掉 ${c}，現在有幾${T[1]}？`, a + b, '-', c)], '照事情發生的順序，一步一步算：多了用加，少了用減。'); },
+      3() { const a = ri(14, 32), b = ri(12, 28), c = ri(11, 26), T = pick([['紅花有 #a 朵，黃花有 #b 朵，白花有 #c 朵。三種花一共有幾朵？', '朵'], ['妹妹星期一看了 #a 頁書，星期二看了 #b 頁，星期三看了 #c 頁。三天一共看了幾頁？', '頁'], ['公車上有 #a 個人，第一站上來 #b 個人，第二站又上來 #c 個人。現在車上有幾個人？', '個人']]); return story(T[0].replace('#a', a).replace('#b', b).replace('#c', c), [S(`① 前面兩個合起來，是幾${T[1]}？`, a, '+', b), S(`② 再加上第三個，一共幾${T[1]}？`, a + b, '+', c)], '三個數都要合起來：先加兩個，再加第三個。'); },
+    },
+    twomul: {
+      0() { const p = ri(5, 9) + ri(0, 1), add = ri(1, 10 - Math.min(9, p) || 1), n = ri(2, 6); return story(`一個麵包原來 ${p} 元，現在貴了 ${add} 元。買 ${n} 個麵包要付幾元？`, [S('① 現在一個麵包幾元？', p, '+', add), S(`② ${n} 個麵包幾元？`, p + add, '×', n)], '先算「現在一個」多少元，再算幾個。', ['+', '-', '×']); },
+      1() { const p = ri(9, 15), c = p - ri(3, 8), n = ri(2, 6), d = p - c; return story(`一枝原子筆 ${p} 元，今天每枝便宜 ${d} 元。買 ${n} 枝要付幾元？`, [S('① 今天一枝幾元？', p, '-', d), S(`② ${n} 枝幾元？`, c, '×', n)], '先算「今天一枝」多少元，再算幾枝。', ['+', '-', '×']); },
+      2() { // 份數先加減
+        const k = ri(2, 6), minus = Math.random() < .45, a = minus ? ri(6, 9) : ri(2, 5), b = minus ? ri(1, a - 3) : ri(2, 5), N = minus ? a - b : a + b;
+        const T = pick(minus ? [['一盒蛋糕有 #k 塊，原來有 #a 盒，送人 #b 盒。還剩幾塊蛋糕？', '盒', '塊'], ['一包貼紙有 #k 張，姐姐買了 #a 包，用掉 #b 包。還剩幾張貼紙？', '包', '張']] : [['一盤有 #k 顆草莓，左邊有 #a 盤，右邊有 #b 盤。一共有幾顆草莓？', '盤', '顆'], ['一枝筆 #k 元，哥哥買 #a 枝，弟弟買 #b 枝。一共要付幾元？', '枝', '元'], ['一袋有 #k 顆橘子，上午賣出 #a 袋，下午賣出 #b 袋。一共賣出幾顆橘子？', '袋', '顆']]);
+        return story(T[0].replace('#k', k).replace('#a', a).replace('#b', b), [S(`① ${minus ? '還剩' : '一共有'}幾${T[1]}？`, a, minus ? '-' : '+', b), S(`② 一${T[1]} ${k} ${T[2]}，${N} ${T[1]}是幾${T[2]}？`, k, '×', N)], `先算有幾${T[1]}，再用乘法。`, ['+', '-', '×']);
+      },
+    },
+    inverse: {
+      0() { const a = ri(18, 58); let b = ri(12, 39); if (b === a) b++; const t = a + b, m = Math.random() < .5; return ch(`小華算出 ${big(m ? `${t} － ${a} ＝ ${b}` : `${a} ＋ ${b} ＝ ${t}`)}<br>要檢查對不對，可以用哪一個算式？`, m ? `${a} ＋ ${b}` : `${t} － ${b}`, m ? [`${t} ＋ ${a}`, `${t} ＋ ${b}`] : [`${t} ＋ ${b}`, `${a} － ${b}`], m ? '拿走的和剩下的合起來，會變回原來的數。' : '全部拿走一部分，會剩下另一部分。', m ? `${a} ＋ ${b} = ${t}，變回原來的數，就算對了。` : `${t} － ${b} = ${a}，變回另一部分，就算對了。`); },
+      4() { // 比多比少（含反過來說）
+        const s = ri(18, 58), d = ri(12, 35), B = s + d, [x, y] = shuffle(['小美', '小安', '哥哥', '妹妹']).slice(0, 2), u = pick([['張貼紙', '張'], ['顆彈珠', '顆'], ['元', '元'], ['本書', '本']]), k = ri(0, 4);
+        const q = [[`${x}有 ${s} ${u[0]}，${y}比${x}多 ${d} ${u[1]}。${y}有幾${u[1]}？`, s, '+', d], [`${x}有 ${B} ${u[0]}，${y}比${x}少 ${d} ${u[1]}。${y}有幾${u[1]}？`, B, '-', d], [`${x}有 ${B} ${u[0]}，${x}比${y}多 ${d} ${u[1]}。${y}有幾${u[1]}？`, B, '-', d], [`${x}有 ${s} ${u[0]}，${x}比${y}少 ${d} ${u[1]}。${y}有幾${u[1]}？`, s, '+', d], [`${x}有 ${B} ${u[0]}，${y}有 ${s} ${u[0]}。${x}比${y}多幾${u[1]}？`, B, '-', s]][k];
+        const o = k === 4 ? y : '', dd = k === 4 ? '？' : d, bigN = k === 0 || k === 3 ? y : x, smN = bigN === x ? y : x, W = 420, ws = W * s / B;
+        const pic = `<svg viewBox="0 0 540 120" width="540" height="120"><text x="45" y="42" font-size="22" ${TX}>${bigN}</text><rect x="95" y="14" width="${W}" height="38" fill="#ffd6a5" stroke="#23323f" stroke-width="3"/><text x="45" y="98" font-size="22" ${TX}>${smN}</text><rect x="95" y="70" width="${ws}" height="38" fill="#bde0fe" stroke="#23323f" stroke-width="3"/><rect x="${95 + ws}" y="70" width="${W - ws}" height="38" fill="none" stroke="#e2493b" stroke-width="3" stroke-dasharray="7 5"/><text x="${95 + ws + (W - ws) / 2}" y="97" font-size="22" fill="#e2493b" ${TX}>${dd}</text></svg>`;
+        const st = S(k === 4 ? `看圖列式：多幾${u[1]}？` : `看圖列式：${y}有幾${u[1]}？`, q[1], q[2], q[3]); const r = story(q[0], [st], `先想：誰比較多？${bigN}比較多，${smN}比較少。<div>${pic}</div>`); r.meta = { k: 9 }; r.explain = `${bigN}比較多，${smN}比較少。<br><b>${r.wantT}</b>`; return r;
+      },
+    },
+    perim: { 3() { const a = ri(3, 12); return { type: 'tool', tool: 'fence', shape: 'tri', sides: [a, a, a], ans: a * 3, text: `正三角形的三條邊一樣長，每一邊都是 ${a} 公分。<br>周長是幾公分？`, wantT: `${a * 3} 公分`, hint: '正三角形有 3 條邊，每一條都一樣長。', explain: `${a} ＋ ${a} ＋ ${a} = <b>${a * 3} 公分</b>`, meta: { k: 2 }, bk: 1 }; } },
+    unit: { 1() { // 幾個小的和幾個大的一樣長
+      const T = pick([['迴紋針', '夾子', '枚', '個', '長', '短'], ['課本', '字典', '本', '本', '厚', '薄'], ['積木', '鉛筆', '個', '枝', '長', '短']]), n = ri(2, 4), m = n * ri(2, 4) + ri(0, 1), w = Math.random() < .5, a = w ? T[1] : T[0], X = T[4] === '厚' ? '疊起來一樣高' : '排起來一樣長';
+      return ch(`${m} ${T[2]}${T[0]}和 ${n} ${T[3]}${T[1]}，${X}。<br>一${w ? T[3] : T[2]}${T[0]}和一${T[3]}${T[1]}，哪一種比較${w ? T[4] : T[5]}？`.replace(`一${w ? T[3] : T[2]}${T[0]}`, `一${T[2]}${T[0]}`), a, [w ? T[0] : T[1], '一樣'], `${X}，${T[1]}只要 ${n} ${T[3]}，${T[0]}要 ${m} ${T[2]}。用得比較少的，每一${T[3]}比較${T[4]}。`, `${T[1]}只用 ${n} ${T[3]}就夠，所以${T[1]}比較${T[4]}，${T[0]}比較${T[5]}。答案是 <b>${a}</b>。`);
+    } },
+    capacity: {
+      1() { // 一樣的杯子比水位／水位一樣比杯子
+        const same = Math.random() < .5, A = same ? [60, ri(30, 110)] : [pick([36, 90]), 80], B = same ? [60, ri(30, 110)] : [A[0] === 36 ? 90 : 36, 80]; if (same && Math.abs(A[1] - B[1]) < 18) B[1] = A[1] > 70 ? A[1] - 35 : A[1] + 35;
+        const a = A[0] * A[1] > B[0] * B[1] ? '甲' : '乙'; return ch('哪一杯的水比較多？', a, [a === '甲' ? '乙' : '甲', '一樣多'], same ? '杯子一樣大，看哪一杯的水比較高。' : '水一樣高，看哪一個杯子比較寬。', same ? `杯子一樣大，${a}的水比較高，所以<b>${a}</b>比較多。` : `水一樣高，${a}的杯子比較寬，所以<b>${a}</b>比較多。`, row(glass(A[0], A[1], '甲') + glass(B[0], B[1], '乙')));
+      },
+      2() { const a = ri(4, 9); let b = ri(3, 8); if (b === a) b--; const s = Math.random() < .5, hi = Math.max(a, b), lo = Math.min(a, b), fig = `<div style="font-size:22px;font-weight:900;text-align:left">水壺 ${cups(a)}<br>茶壺 ${cups(b)}</div>`; return s ? num('水壺和茶壺的水，倒進一樣大的杯子裡。<br>兩壺水總共是幾杯？', [F(a + b, '杯')], '數一數兩邊各有幾杯，再合起來。', `${a} ＋ ${b} = <b>${a + b} 杯</b>`, fig) : num(`水壺和茶壺的水，倒進一樣大的杯子裡。<br>${a > b ? '水壺' : '茶壺'}的水比較多，多幾杯？`, [F(hi - lo, '杯')], '數一數兩邊各有幾杯，再想差幾杯。', `${hi} － ${lo} = <b>${hi - lo} 杯</b>`, fig); },
+    },
+    inout: { 3() { // 有缺口就沒有周界
+      const gap = Math.random() < .5, sh = ri(0, 2), c = pick(['#1b6fa8', '#2fa84f', '#d9822b']), P = [['M120 40 H340 V220 H120 Z', 'M230 40 H340 V220 H120 V40 H185'], ['M230 30 L370 220 H90 Z', 'M260 71 L370 220 H90 L230 30'], ['M230 30 A95 95 0 1 1 229 30 Z', 'M265 37 A95 95 0 1 1 215 31']][sh][gap ? 1 : 0];
+      return ch('這個圖形有沒有周界？', gap ? '沒有周界' : '有周界', [gap ? '有周界' : '沒有周界'], '用手指沿著邊走一圈，看看能不能走回原來的地方。', gap ? '邊上有缺口，沒有圍起來，分不出裡面和外面，所以<b>沒有周界</b>。' : '邊從頭到尾都接起來了，圍成一圈，所以<b>有周界</b>。', `<svg viewBox="60 10 340 230" width="340" height="230"><path d="${P}" fill="none" stroke="${c}" stroke-width="9"/></svg>`);
+    } },
+    tt: { 3() { const a = pick([2, 5]), n = ri(2, 8), d = ri(1, 2), up = Math.random() < .6 || n <= d + 1, m = up ? n + d : n - d; return num(`已經知道 ${big(`${a} × ${n} ＝ ${a * n}`)}<br>${a} × ${m} 是多少？`, [F(a * m, '', `${a} × ${m} ＝`)], `${m} 個 ${a}，比 ${n} 個 ${a} ${up ? '多' : '少'} ${d} 個 ${a}。`, `${a * n} ${up ? '＋' : '－'} ${a * d} = <b>${a * m}</b>`); } },
+  };
+})();
+// 冊子題型出現的比例；1 = 這一階全部換成冊子的題型
+const MB_RATE = { clock: { 6: 1 }, place: { 1: 1, 2: 1 }, est: { 0: .5, 1: .5, 2: .5, 3: .6 }, two: { 0: .4, 3: .5 }, twomul: { 0: .35, 1: .35, 2: .7 }, inverse: { 0: .3, 4: .75 }, perim: { 3: 1 }, unit: { 1: .5 }, capacity: { 1: .5, 2: .5 }, inout: { 3: .5 }, tt: { 3: .6 } };
+for (const st in MB) { const old = GEN[st]; GEN[st] = (opt = {}) => {
+  const lv = opt.lv || 0; let use = lv;
+  if (st === 'place' && lv === 4) use = pick([1, 2, 9]); if (st === 'twomul' && lv === 3) use = pick([0, 1, 2, 9]);
+  const f = MB[st][use], rate = (MB_RATE[st] || {})[use] || 0; let q;
+  if (f && Math.random() < rate) { q = f(); if (q.tool === 'story') { const seen = []; q.stages.forEach(s => { [s.a, s.b].forEach(v => { if (!seen.includes(v) && !(s !== q.stages[0] && v === q.stages[0].ans)) seen.push(v); }); }); q.chips = shuffle(seen); } return q; }
+  return old(st === 'perim' && lv === 4 ? Object.assign({}, opt, { lv: pick([0, 1, 2]) }) : opt); // 冊子沒有繩子題
+}; }
+// 6 號冊子只有 2 和 5 的乘法表
+GEN.tt = (old => (opt = {}) => { let q, i = 0; do q = old(opt); while (q.tool === 'array' && ![2, 5].includes(q.a) && ++i < 200); return q; })(GEN.tt);
 
 // =========================================================
 // 2026-12-21 題庫擴充（老師：題目量擴充到兩倍、重複出現不要那麼多）
@@ -3972,7 +4090,7 @@ TOOLS.ruler = (A, q) => {
 // 🐑 周長：自己想要加哪幾條邊；答錯或按提示才可以沿著邊走一圈
 TOOLS.fence = (A, q) => {
   const walked = [], k = 30; let geo, aid = false;
-  if (q.shape === 'tri') { const P1 = [70, 200], P2 = [330, 200], P3 = [170, 50]; geo = { w: 400, h: 240, sides: [[P1, P2], [P1, P3], [P3, P2]], lab: [[200, 232], [92, 120], [285, 120]], show: [1, 1, 1] }; }
+  if (q.shape === 'tri') { const eq = q.sides[0] === q.sides[1] && q.sides[1] === q.sides[2], P1 = eq ? [110, 200] : [70, 200], P2 = eq ? [294, 200] : [330, 200], P3 = eq ? [202, 41] : [170, 50]; geo = { w: 400, h: 240, sides: [[P1, P2], [P1, P3], [P3, P2]], lab: [[200, 232], [92, 120], [285, 120]], show: [1, 1, 1] }; }
   else {
     const L = q.sides[0] * k, W = q.sides[1] * k, x = 95, y = 40, c = [[x, y], [x + L, y], [x + L, y + W], [x, y + W]];
     geo = { w: L + 200, h: W + 90, sides: [[c[0], c[1]], [c[1], c[2]], [c[2], c[3]], [c[3], c[0]]], lab: [[x + L / 2, y - 12], [x + L + 12, y + W / 2 + 8], [x + L / 2, y + W + 32], [x - 12, y + W / 2 + 8]], anchor: ['middle', 'start', 'middle', 'end'], show: q.shape === 'rect' ? [1, 1, 0, 0] : [1, 0, 0, 0] };
