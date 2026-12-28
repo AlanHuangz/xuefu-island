@@ -6440,6 +6440,10 @@ function makeMobObj(monId, x, y, isBoss) {
 // =========================================================
 // 🚀 啟動四幕 2.5D 暗黑世界
 // =========================================================
+// 一隻手按著搖桿時，另一隻手點按鈕不會有「點擊」，所以改成手指一碰就算
+function tapNow(b, f) { let t = -1e9; b.onpointerdown = e => { e.stopPropagation(); t = performance.now(); f(); }; b.onclick = () => { if (performance.now() - t > 900) f(); }; }
+// 保險：畫面更新萬一停住，1 秒多就自動接回來
+setInterval(() => { if (W && W.tick && LIVE.scr === 'world' && !document.hidden && performance.now() - W.lastTs > 1500) { cancelAnimationFrame(W.raf); W.lastTs = performance.now(); W.raf = requestAnimationFrame(W.tick); } }, 700);
 function openWorld(zoneId) {
   stopWorld(); stopQ();
   const R = rpgD();
@@ -6586,10 +6590,10 @@ function openWorld(zoneId) {
   });
   if (TEST) bindTestBar();
 
-  $('#btnSlash').onclick = () => doAttack();
-  $('#btnSpin').onclick = () => doUltimate();
-  $('#btnPot').onclick = () => doPotion();
-  $('#btnSeal').onclick = () => doThrowSeal();
+  tapNow($('#btnSlash'), () => doAttack());
+  tapNow($('#btnSpin'), () => doUltimate());
+  tapNow($('#btnPot'), () => doPotion());
+  tapNow($('#btnSeal'), () => doThrowSeal());
 
   const joyEl = $('#joy'), knob = $('#joyk');
   let joyPid = null;
@@ -6656,7 +6660,7 @@ function openWorld(zoneId) {
     if (!W.pause || !W._pd) { W._pd = W.pause; drawWorld(); } if (!W) return;
     W.raf = requestAnimationFrame(tick);
   };
-  W.raf = requestAnimationFrame(tick);
+  W.tick = tick; W.raf = requestAnimationFrame(tick);
   if (!z.safe) tutEv('wild');
   tutRender();
   // 進入新區域：大標題淡入淡出
@@ -8095,7 +8099,7 @@ function huntTick(dt) {
   const caps = W.mobs.filter(m => m.cap || z.id === 'tower'); if (z.id !== 'tower' && caps.length && !X.king && caps.every(m => m.dead)) { X.king = { kind: 'chest', king: 1, used: false, x: p.x + p.dir * 150, y: Math.min(z.h - 90, p.y + 10), r: 40, name: '👑 王者寶箱', em: '👑' }; X.king.x = Math.max(90, Math.min(z.w - 90, X.king.x)); W.ents.push(X.king); huntBan('👑 隊長全部打倒！打開王者寶箱！'); sStar(); if (typeof confetti === 'function') confetti(); }
   if (X.nw > 0 && (X.nw -= dt) <= 0) { W.ents = W.ents.filter(e => e !== X.king); X.king = null; RUN.wave++; caps.forEach(m => { m.respawn = 0; m.maxHp = Math.round(m.maxHp * 1.25); }); huntBan(`⚔️ 第 ${RUN.wave} 波！新的隊長來了`); }
   // 力量滿了 → 答 1 題 → 挑能力
-  if (!tut && !W.ask && RUN.xp >= runNeed() && W.t > (W.qCd || 0) && !p.fly && Object.keys(PWS).some(k => pw(k) < PWMAX)) { if (X.rd == null) { X.rd = .7; huntBan('⚡ 力量滿了！'); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 160, col: '#ffd24c', t: 0, max: .6 }); tone([523, 659, 784, 1047], .08, 'triangle', .13); } p.safeT = .5; X.rd -= dt; if (X.rd <= 0) { X.rd = null; pickPower(useGold()); return true; } }
+  if (!tut && !W.ask && RUN.xp >= runNeed() && W.t > (W.qCd || 0) && !p.fly && Object.keys(PWS).some(k => pw(k) < PWMAX)) { if (X.rd == null) { X.rd = .7; huntBan('⚡ 力量滿了！'); W.fx.push({ kind: 'spin', x: p.x, y: p.y - 14, r: 160, col: '#ffd24c', t: 0, max: .6 }); tone([523, 659, 784, 1047], .08, 'triangle', .13); } p.safeT = .5; X.rd -= dt; if (X.rd <= 0) { X.rd = null; pickPower(useGold()); return false; } }
   return false;
 }
 function huntSkills(dt) {
@@ -8119,7 +8123,7 @@ function pickPower(good) {
   if (!W || !RUN) return; const ks = shuffle(Object.keys(PWS).filter(k => pw(k) < PWMAX)).slice(0, 3); RUN.xp = 0; RUN.n++; if (!ks.length) return; const up = good ? 2 : 1;
   panel(`<h2 class="pw-h">${good ? '⭐ 金卡！能力<b>加倍</b>，選一個！' : '⚡ 選一個能力！'}</h2><div class="pw-row">${ks.map(k => { const o = PWS[k], a = pw(k), b = Math.min(PWMAX, a + up); return `<button class="pw-c ${good ? 'gold' : ''}" data-p="${k}" style="--pc:${o.c}"><span>${o.em}</span><b>${o.n}</b><small>${o.d}</small><i>${[1, 2, 3, 4, 5].map(q => `<u class="${q <= a ? 'on' : q <= b ? 'new' : ''}">★</u>`).join('')}</i></button>`; }).join('')}</div>`, el => {
     $('#npX').remove(); el.onpointerdown = e => e.stopPropagation(); if (good) sStar(); else sGood();
-    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = b.dataset.p; RUN.pw[k] = Math.min(PWMAX, pw(k) + up); ev({ k: 'power', name: PWS[k].n, lv: RUN.pw[k] }); closePanel(); huntPower(); W.p.safeT = 1.5; W.fx.push({ kind: 'spin', x: W.p.x, y: W.p.y - 14, r: 230, col: PWS[k].c, t: 0, max: .6 }); huntArc(W.p.x, W.p.y, 0, 230, 2, true); say(W.p.x, W.p.y - 120, `${PWS[k].em} ${PWS[k].n}！`, '#ffd24c', true, 1.6); addShake(8, .2); sStar(); });
+    const t0 = performance.now(); let done = false; el.querySelectorAll('[data-p]').forEach(b => { const go = () => { if (done || !W || !RUN) return; done = true; const k = b.dataset.p; RUN.pw[k] = Math.min(PWMAX, pw(k) + up); ev({ k: 'power', name: PWS[k].n, lv: RUN.pw[k] }); closePanel(); huntPower(); W.p.safeT = 1.5; W.fx.push({ kind: 'spin', x: W.p.x, y: W.p.y - 14, r: 230, col: PWS[k].c, t: 0, max: .6 }); huntArc(W.p.x, W.p.y, 0, 230, 2, true); say(W.p.x, W.p.y - 120, `${PWS[k].em} ${PWS[k].n}！`, '#ffd24c', true, 1.6); addShake(8, .2); sStar(); }; b.onclick = go; b.onpointerdown = e => { e.stopPropagation(); if (performance.now() - t0 > 450) go(); }; });
   });
 }
 
