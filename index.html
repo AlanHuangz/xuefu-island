@@ -1176,6 +1176,143 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .tv-c.lock{filter:grayscale(.85) brightness(.75)}
 .th-forest{background:linear-gradient(#8fd66a,#3b9448)}.th-rock{background:linear-gradient(#a9d8f5,#4b86b8)}.th-dungeon{background:linear-gradient(#b9a2ef,#6446a8)}.th-desert{background:linear-gradient(#ffd98a,#d98e32)}.th-lava{background:linear-gradient(#ff9d5c,#b8322a)}.th-jungle{background:linear-gradient(#6fdcb0,#1f8061)}.th-fortress{background:linear-gradient(#8fa5ff,#4148b5)}.th-abyss{background:linear-gradient(#e07ad0,#6b2070)}
 #tvTown{margin-top:12px}
+
+/* =========================================================
+   答題畫面（2026-12-28）：明亮、東西放大、少文字；操作用 👆 示範
+   ========================================================= */
+.q-shell{background:linear-gradient(180deg,#2f6f98,#235578);border-color:#f0c35a;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.q-shell::before{display:none}
+.q-head{border-bottom-color:rgba(255,255,255,.25)}
+.q-head .gname{color:#ffe28a}
+.q-head .dot{background:#1b4461;border-color:#8fc1dd}
+.q-arena{grid-template-columns:minmax(260px,.62fr) 1.38fr}
+.q-arena.rd{grid-template-columns:1.25fr 1fr}
+.q-scroll{box-shadow:0 4px 10px rgba(0,0,0,.25);padding:16px 18px;background:#fffaf0}
+.q-hero-strip{background:rgba(18,48,70,.6);border-color:rgba(255,255,255,.25)}
+.q-shell .qtext{font-size:clamp(21px,3.5vh,30px);line-height:1.6}
+.q-shell .rd .qtext{font-size:clamp(18px,2.8vh,24px)}
+.q-shell .qtext .big{font-size:clamp(30px,5.2vh,46px);line-height:1.35}
+.q-shell .qtext u{text-decoration-thickness:4px;text-underline-offset:6px}
+.q-shell .hintbox{font-size:clamp(16px,2.5vh,20px)}
+.q-shell .hintbox svg{max-width:100%;height:auto}
+.q-right{position:relative;background:linear-gradient(180deg,#3f8cb8,#2f719a);border-color:#a8d6ee;box-shadow:none}
+.q-right .clkday,.q-right .stask,.q-right .calchd,.q-right .fstrip,.q-right .icount{color:#fff}
+.q-right .slots{color:#fff;font-size:clamp(24px,3.8vh,32px);font-weight:900}
+.q-right .slot{min-width:92px;height:clamp(52px,8vh,64px);font-size:clamp(28px,4.6vh,38px);background:#fff;border-color:#23323f}
+.q-right .slot.f{border-color:#ffb400;box-shadow:0 0 0 4px rgba(255,210,76,.6)}
+.q-right .slot.good{background:#d9f7df}.q-right .slot.badv{background:#ffd9d4}
+.q-right .pad{gap:8px}
+.q-right .pad button{height:clamp(48px,8vh,62px);font-size:clamp(24px,4vh,32px);background:#fff;border-color:#23323f;box-shadow:0 4px 0 #1d4259}
+.q-right .pad .go{background:linear-gradient(180deg,#38b85d,#219144);border-color:#0f5a27}
+.q-right .choices{gap:14px}
+.q-right .choice{background:#fff;border-color:#23323f;box-shadow:0 5px 0 #1d4259;font-size:clamp(22px,3.6vh,30px);min-height:clamp(64px,11vh,92px)}
+.q-right .choice .kai{font-size:clamp(40px,7vh,58px)!important}
+.q-right .fb{min-height:0;font-weight:900}
+.q-right .fb:not(:empty){background:#fff;border-radius:14px;padding:8px 14px;color:#24313d}
+.q-right .fb.good{color:#1d7835}.q-right .fb.bad{color:#b3261e}
+.q-right .clkbtns .opt,.q-right .nlcard .opt{background:#fff;border:2px solid #23323f;font-size:clamp(18px,3vh,24px);height:clamp(48px,7.4vh,58px)}
+/* 左邊動手、右邊寫答案 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,31%,270px);gap:14px;align-items:center}
+.two .pad{grid-template-columns:repeat(3,1fr);margin:10px 0 0}
+.two .pad .go{grid-column:1/-1}.two .pad .del{grid-column:span 2}
+.two .slots{white-space:nowrap}
+@media (max-width:820px){.two{grid-template-columns:1fr}.q-arena,.q-arena.rd{grid-template-columns:1fr}}
+.cempty{font-size:34px;opacity:.45;text-align:center;width:100%}
+/* 👆 示範手勢 */
+.hand{position:absolute;left:0;top:0;font-size:54px;line-height:1;z-index:30;pointer-events:none;transition:transform .5s ease;filter:none}
+.hand.tap{animation:handtap .85s ease}
+@keyframes handtap{0%,55%{opacity:1;margin-top:0}75%{margin-top:-14px}100%{margin-top:0}}
+.pulse{animation:pul 1s ease infinite alternate}@keyframes pul{to{transform:scale(1.07)}}
+/* 時鐘 */
+.q-right .clk{width:min(420px,50vh)}
+.two .clk{width:min(400px,52vh)}
+.q-right .clkday{font-size:26px;margin-top:-14px}
+/* 積木 */
+.q-right .bmat{grid-template-columns:1.35fr 1.2fr .8fr}
+.q-right .bcol{background:#fff}
+.q-right .bbody{min-height:clamp(150px,30vh,230px);width:100%;align-items:flex-start;gap:5px}
+.q-right .bk100{width:clamp(42px,7vh,54px);height:clamp(42px,7vh,54px)}
+.q-right .bk10{width:9px;height:clamp(42px,7vh,54px)}.q-right .bk1{width:17px;height:17px}
+.two .bk100{width:40px;height:40px}.two .bk10{height:40px;width:8px}
+.bb{font-size:26px;border:2px solid #23323f;min-width:58px}.bb.plus{background:#ffd24c}.bb.wide{font-size:19px;flex:1 1 100%}
+/* 數線 */
+.q-right .nlcard{background:#fff}.nlp{cursor:pointer}
+/* 錢 */
+.q-right .ctable{background:#fff;border:3px solid #23323f;margin-bottom:8px}
+.q-right .ctable.got{background:#fff4cf;min-height:96px}
+.crow{border-bottom:0;gap:3px;padding:1px 0}.csub{margin-left:auto;color:#8f2414;font-size:18px}
+.shopc{display:flex;gap:26px;justify-content:center;margin-bottom:8px}
+.shc{background:#fff;border-radius:16px;padding:8px 18px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px}
+.ptag{background:#e2493b;color:#fff;border-radius:10px;padding:4px 14px;font-size:30px}
+.cup-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:6px 12px;margin-bottom:8px;font-size:20px}.cup-line span{color:#1b6fa8}.cup-line em{margin-left:auto;font-style:normal;font-weight:900;color:#b3261e}
+.exto{width:100%;text-align:center;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.q-right .paid{background:#fff4cf;border:3px solid #23323f}
+/* 列式 */
+.q-right .eqrow{background:#fff;border-radius:16px;padding:10px 6px;flex-wrap:nowrap;gap:7px}
+.q-right .eqs{min-width:70px;height:60px;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.q-right .eqs.op{min-width:54px}.q-right .eqs.empty{background:#eef4f8}
+.eqs.res{border-color:#9aa5b1;border-style:dashed;min-width:82px}.eqs.res.f{border-color:#ffb400;border-style:solid;box-shadow:0 0 0 4px rgba(255,210,76,.6)}
+.q-right .chip{border:2px solid #23323f;font-size:28px;color:#24313d}
+.stdone{position:relative}.rowx{position:absolute;right:8px;top:5px;width:34px;height:34px;border-radius:50%;background:#ffd9d4;font-weight:900}
+.scr{position:relative;margin-top:8px}.scr canvas{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:none;display:block;max-height:24vh}.scr .btn{position:absolute;right:6px;top:6px}
+/* 直式 */
+.q-right .vwrap2{background:#fff;border-color:#23323f}
+.vf .vgrid{--cell:clamp(58px,10.5vh,80px);font-size:clamp(36px,6.6vh,52px)}
+.vf .vn{font-size:clamp(38px,7vh,54px)}
+.vnote{height:clamp(32px,5.4vh,42px);width:70%;justify-self:center;border:2px dashed #b9c6d0;border-radius:9px;background:#fbfdff;font-size:clamp(20px,3.4vh,26px);font-weight:900;color:#c0392b}
+.vslot{height:var(--cell);border:3px solid #9fb3c2;border-radius:12px;background:#f7fbfd;font-size:clamp(36px,6.6vh,52px);font-weight:900;color:#1b6fa8}
+.vnote.f,.vslot.f{border:3px solid #ffb400;box-shadow:0 0 0 4px rgba(255,210,76,.55)}
+.vops{display:flex;gap:14px;justify-content:center;margin-bottom:8px}.vops button{width:92px;height:58px;border-radius:14px;background:#fff;border:3px solid #23323f;font-size:34px;font-weight:900}.vops .on{background:#ffd24c}
+/* 盤子、點點 */
+.q-right .plate{width:clamp(112px,21vh,150px);min-height:clamp(96px,18vh,130px);font-size:clamp(24px,4.4vh,34px);position:relative;border-color:#23323f}
+.plate.add{border-style:dashed;background:rgba(255,255,255,.55);font-weight:900}.px{position:absolute;right:-4px;top:-4px;width:32px;height:32px;line-height:32px;border-radius:50%;background:#ffd9d4;color:#b3261e;font-size:18px}
+.addrow.big{color:#fff;font-size:clamp(32px,6vh,48px);font-weight:900;margin-bottom:18px}
+.two .groups.rows{gap:3px}.two .groups.rows .gbox{padding:3px 48px 3px 10px;border-radius:11px}.two .dot1{width:16px;height:16px}
+/* 直尺、周長 */
+.q-right .rwrap{background:#fff;border-radius:14px;padding:6px}
+.q-right .rsvg{max-width:none}.q-right .fsvg{max-height:44vh}
+.fside{stroke:#23323f;stroke-width:9}.fside.on{stroke-width:14}
+/* 個別單位、倒水 */
+.q-right .iwrap{background:#fff;border-radius:14px;padding:10px}
+.q-right .iwrap .icount{color:#23323f}.itrack{height:40px}.ipen{height:36px}.ipen.st{position:static;display:inline-block;width:56px;height:20px;margin-left:8px;vertical-align:middle}
+.pcol{background:#fff;cursor:pointer;min-height:clamp(230px,44vh,320px);width:44%;border:3px solid #23323f}
+.pcol .pgo{background:#ffd24c;border-radius:12px;padding:6px 22px;font-weight:900;font-size:22px;margin-top:auto}
+.q-right .pwrap{margin-bottom:12px;flex-wrap:nowrap}
+.pcol .cups{max-width:none}
+/* 星星 */
+.q-right .fwrap svg{max-height:52vh}
+.q-right #cls{background:#fff;border-radius:14px;margin-bottom:10px}
+.brush{font-size:24px;padding:10px 26px}
+/* 字放進空格 */
+.fillp{background:#fff;border-radius:18px;padding:22px 24px;font-size:clamp(26px,5vh,38px);font-weight:900;line-height:2;color:#24313d}
+.fslot{width:clamp(58px,10vh,74px);height:clamp(58px,10vh,74px);border:4px dashed #9fb3c2;border-radius:14px;background:#f2f8fc;font-family:var(--kai);font-size:clamp(38px,7vh,54px);font-weight:700;vertical-align:middle;margin:0 4px;line-height:1}
+.fslot.f{border:4px solid #ffb400}.fslot.good{border:4px solid #2fa84f;background:#d9f7df}.fslot.badv{border:4px solid #c0392b;background:#ffd9d4}
+.fchips{display:flex;gap:18px;justify-content:center;margin-top:20px}
+.fchip{width:clamp(72px,13vh,96px);height:clamp(72px,13vh,96px);border-radius:18px;background:#ffd24c;border:3px solid #23323f;font-family:var(--kai);font-size:clamp(44px,8vh,62px);font-weight:700;box-shadow:0 5px 0 #1d4259}
+.q-right .oitem{background:#fff;border-color:#23323f;font-size:clamp(20px,3.3vh,27px);padding:13px 14px}
+/* 數字鍵：下方擺放時 6 格一排，剛好兩排 */
+.q-right .pad .go{grid-column:span 1;font-size:20px;padding:0}
+.q-right .pad .del{grid-column:span 1}
+.q-right .two .pad .go{grid-column:1/-1;font-size:clamp(24px,4vh,32px)}.q-right .two .pad .del{grid-column:span 2}
+.q-right .pad{max-width:600px}
+.q-shell .qtext .big{word-break:keep-all}
+.iwrap:empty{display:none}
+.q-right .rsvg{max-height:36vh}
+.q-shell .passage{font-size:clamp(18px,3vh,24px);line-height:1.7}
+.q-shell .passage .ttl{font-size:clamp(20px,3.2vh,26px)}
+.jug b{position:static;display:inline-block;font-size:26px;vertical-align:middle;margin-left:4px;color:#24313d}
+.jug{font-size:clamp(46px,8vh,62px)}
+.q-right .tray{background:#fff;border:3px solid #23323f;border-radius:16px;gap:14px;padding:10px}
+/* 看解說時，把按鍵收起來 */
+.q-right .ans,.q-right .fb,.q-right #exp{flex:none}
+.q-right.exp .pad,.q-right.exp .clkbtns,.q-right.exp .tray,.q-right.exp #ans .btn{display:none}
+.q-right.exp .explain{font-size:clamp(18px,2.8vh,23px)}.q-right.exp .clk{width:min(260px,30vh)}
+.q-right .vstatus{font-size:clamp(22px,3.6vh,30px)}
+.q-right .vctl .opt{background:#fff;border-color:#23323f;height:clamp(48px,8vh,62px);min-width:58px;font-size:clamp(22px,3.6vh,30px)}
+.q-right .vctl .opt.wide{font-size:clamp(20px,3.2vh,26px)}
+.why-b .btn{font-size:19px}
+.vf .vgrid{margin:auto}
+@media (max-height:640px){.q-right .clkday{font-size:20px}.q-right #cls{margin-bottom:4px}.q-right .fwrap svg{max-height:46vh}}
 </style>
 </head>
 <body class="student">
@@ -1234,6 +1371,8 @@ function numOpts(ans, wrongs, n = 3) {
 
 // ---------- 聲音 ----------
 let AC = null;
+// 第一次點畫面就先把音效準備好，免得打怪打到一半才啟動而停頓
+window.addEventListener('pointerdown', () => tone([440], .02, 'sine', .0011), { once: true, capture: true });
 function tone(freqs, dur = .12, type = 'sine', vol = .15) {
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -1803,7 +1942,7 @@ const GEN = {
     const sent = w.s.replace('＿', `<span style="color:#c0392b">（${w.z}）</span>`);
     const choices = shuffle([w.a, ...w.o]).map(c => ({ t: `<span class="kai">${c}</span>`, v: c }));
     return {
-      text: `${sent}<br><span style="font-size:20px" class="muted">（　）裡要寫哪一個字？選好以後，再描寫一次。</span>`,
+      text: `${sent}`,
       say: w.s.replace('＿', w.a) + '。括號裡要寫哪一個字？',
       type: 'write', choices, answer: w.a, char: w.a,
       hint: '先看注音，再想一想句子的意思：這個字和什麼有關？（水、心、木、絲、身體……）看部首來選！', explain: `正確的字是「<span class="kai" style="font-size:40px">${w.a}</span>」<br>${w.tip}`
@@ -1813,17 +1952,16 @@ const GEN = {
     const q = deckPick('ZHUYIN', ZHUYIN_BANK);
     const sent = q.s.replace(/「(.)」/, '「<b style="color:#c0392b;font-size:34px">$1</b>」');
     return {
-      text: `${sent}<br><span style="font-size:20px" class="muted">「　」裡的字要念哪一個注音？</span>`, say: '括號裡的字，要念哪一個注音？請自己讀讀看句子。',
+      text: `${sent}<br>紅色的字怎麼念？`, say: '括號裡的字，要念哪一個注音？請自己讀讀看句子。',
       type: 'choice', choices: shuffle([q.a, ...q.o]).map(z => ({ t: z, v: z })), answer: q.a,
       hint: '想一想這個字在句子裡是什麼意思，再念念看哪一個讀音通順。', explain: `「${q.w}」念 <b>${q.a}</b>。${q.tip || ''}`
     };
   },
   homo() {
     const q = deckPick('HOMO', HOMO_BANK);
-    const opts = shuffle([q.a, ...q.o]).map(x => ({ t: `<span class="kai" style="font-size:38px">${x}</span>`, v: x }));
+    const ans = q.a.split('／'), chars = shuffle(uniq([q.a, ...q.o].join('／').split('／'))); let k = 0;
     return {
-      text: q.s.replace(/□/g, '<span style="display:inline-block;width:46px;height:46px;border:3px solid #c0392b;border-radius:8px;vertical-align:middle"></span>') + '<br><span style="font-size:20px" class="muted">□ 裡依序填入哪一組字？</span>',
-      say: q.s + '。空格裡要填哪一組字？', type: 'choice', choices: opts, answer: q.a, hint: '每個空格分開想：把字放進句子念一念，看部首想意思。', explain: `答案是「${q.a}」。${q.tip}`
+      text: '把對的字，放進空格裡。', rec: q.s, say: q.s + '。空格裡要填哪一組字？', type: 'tool', tool: 'fill', s: q.s, ans, chars, wantT: q.s.replace(/□/g, () => `【${ans[k++]}】`), hint: '每個空格分開想：把字放進句子念一念，看部首想意思。', explain: `答案是「${q.a}」。${q.tip}`
     };
   },
   word() {
@@ -1846,7 +1984,7 @@ const GEN = {
     const labels = ['甲', '乙', '丙', '丁'];
     const items = shuffle(q.map((s, i) => ({ s, i })));
     return {
-      text: '下面的句子，照事情發生的順序排一排。<br><span style="font-size:20px" class="muted">依序點：最先發生的點第 1 個。</span>', say: '把下面的句子，照事情發生的順序排一排。' + items.map((it, k) => labels[k] + '，' + it.s).join(''),
+      text: '下面的句子，照事情發生的順序，一句一句點。', say: '把下面的句子，照事情發生的順序排一排。' + items.map((it, k) => labels[k] + '，' + it.s).join(''),
       type: 'order', items: items.map((it, k) => ({ s: it.s, i: it.i, lab: labels[k] })),
       hint: '先找「開始」的句子；有「接著」「後來」「最後」的，放在後面。', explain: '正確的順序：<br>' + q.map((s, i) => `${i + 1}. ${s}`).join('<br>')
     };
@@ -1855,7 +1993,7 @@ const GEN = {
     const q = deckPick('PUNCT', PUNCT_BANK);
     const pool = uniq([q.a, ...shuffle(['，', '。', '：', '？', '！', '、']).filter(x => x !== q.a)]).slice(0, 4);
     return {
-      text: q.s.replace('□', '<span style="display:inline-block;width:46px;height:46px;border:3px solid #c0392b;border-radius:8px;vertical-align:middle"></span>') + '<br><span style="font-size:20px" class="muted">□ 裡填哪一個標點符號？</span>',
+      text: q.s.replace('□', '<span style="display:inline-block;width:46px;height:46px;border:3px solid #c0392b;border-radius:8px;vertical-align:middle"></span>') + '<br>空格裡是哪一個標點符號？',
       say: '空格裡要填哪一個標點符號？', type: 'choice', choices: shuffle(pool).map(x => ({ t: `<span style="font-size:44px">${x}</span> <span style="font-size:18px" class="muted">${PNAME[x]}</span>`, v: x })), answer: q.a,
       hint: '說話的內容前面用冒號；問問題用問號；很驚訝用驚嘆號；列出好幾樣用頓號；話沒說完用逗號；說完了用句號。', explain: `要用「${q.a}」${PNAME[q.a]}。${q.tip}`
     };
@@ -2098,6 +2236,9 @@ function diagnose(q, g) {
       if (m.k === 1 && v0 === (m.n % 100) / 10) return '只看十位數字，沒把「百」也換成「十」';
       if (m.k === 2) { if (v0 === m.h) return '沒有把百換成十'; if (v0 === m.h * 100) return '「幾個十」和「數值多少」搞混'; }
       if (m.k === 3) return '百位、十位、個位分不清';
+      if (m.k === 5) return !m.t && v0 === +`${m.h}${m.o}` ? '沒有的那一位，忘了補 0' : '百位、十位、個位分不清';
+      if (m.k === 6) return v0 === m.d ? '只看數字，不知道它在那一位代表多少' : '百位、十位、個位分不清';
+      if (m.k === 7) return Math.abs(v0 - m.n) === m.add ? '「幾個十、幾個百」當成「幾個一」' : '多幾個十（百），加錯位置';
       return '位值換算不熟';
     case 'vert': {
       if (g.op && g.op !== q.op) return '文字題判斷加減錯誤（讀題）';
@@ -2214,10 +2355,10 @@ function traceBg(ctx, ch) {
 // =========================================================
 const LEVELS = {
   clock: ['撥整點', '撥幾點幾分', '經過幾小時', '幾小時後是幾點', '跨過中午', '往回推', '經過幾分鐘'],
-  place: ['用積木拿出數', '十太多了：綁成百', '幾個十（把百拆開）', '百和十換一換', '積木大挑戰'],
+  place: ['百、十、一是多少', '十太多了：綁成百', '幾個十（把百拆開）', '百和十換一換', '積木大挑戰'],
   vert: ['二位數加法（進位）', '二位數減法（借位）', '三位數加法', '三位數減法', '連續進位、借位', '0 要怎麼借', '文字題：加還是減'],
   est: ['最接近幾百', '加法估一估', '減法估一估', '估算大挑戰'],
-  money: ['數錢（邊數邊加）', '付剛好的錢', '自己數錢', '找錢：往上數', '換錢', '商店大挑戰'],
+  money: ['數錢', '付剛好的錢', '數更多錢', '當老闆：找錢', '換錢', '商店大挑戰'],
   two: ['先減再加', '連續減兩次', '比多少，再合起來', '公車站大挑戰'],
   twomul: ['先加再乘', '先減再乘', '先算一組再乘', '工廠大挑戰'],
   inverse: ['部分和全部', '□＋b＝s', 'a－□＝r', '原來有多少', '天平大挑戰'],
@@ -2226,8 +2367,8 @@ const LEVELS = {
   unit: ['用鉛筆量一量', '哪一種鉛筆比較長', '用短的量，數量多還是少'],
   capacity: ['倒倒看比杯數', '倒進桶子比水位', '杯子不一樣大'],
   mulmean: ['擺擺看', '看圖寫乘法', '連加變乘法', '乘法文字題'],
-  tt: ['點點陣列', '多一排、少一排', '比多幾個', '乘法大挑戰'],
-  inout: ['塗顏色分一分', '數一數內部', '數一數外部', '周界上的星星'],
+  tt: ['乘法', '多一排、少一排', '比多幾個', '乘法大挑戰'],
+  inout: ['塗顏色分一分', '內部的星星', '外部的星星', '周界上的星星'],
   write: ['第 1 關', '第 2 關', '第 3 關'], zhuyin: ['第 1 關', '第 2 關', '第 3 關'], homo: ['第 1 關', '第 2 關', '第 3 關'],
   word: ['第 1 關', '第 2 關', '第 3 關'], sent: ['第 1 關', '第 2 關', '第 3 關'], order: ['第 1 關', '第 2 關', '第 3 關'],
   punct: ['第 1 關', '第 2 關', '第 3 關'], read: ['第 1 關', '第 2 關', '第 3 關'],
@@ -2265,25 +2406,25 @@ Object.assign(GEN, {
     if (lv === 2 || lv === 4) {
       let s, d; if (lv === 2) { s = ri(7, 9); d = ri(2, 11 - s); if (Math.random() < .35) { s = ri(13, 15); d = ri(2, 4); } } else { s = ri(9, 11); d = ri(13, 15) - s; }
       const e = s + d;
-      return Object.assign(base, { mode: 'elapsed', start: s * 60, end: e * 60, d, text: `${tName(s * 60)}開始，${tName(e * 60)}結束。<br>自己轉轉看：經過了幾小時？`, wantT: `${d} 小時`,
+      return Object.assign(base, { mode: 'elapsed', start: s * 60, end: e * 60, d, text: `${tName(s * 60)}開始，${tName(e * 60)}結束。<br>經過了幾小時？`, wantT: `${d} 小時`,
         hint: lv === 4 ? '經過中午 12 點時要繼續數：11 點、12 點、1 點、2 點……' : '把時鐘從開始的時間轉到結束的時間。時針每走 1 大格（從一個數字到下一個數字），就是 1 小時。',
         explain: hopsExplain(s, d), meta: { s, e, d } });
     }
     if (lv === 3) {
       let s = ri(7, 10), d = ri(2, 4); if (Math.random() < .4) { s = ri(13, 15); d = ri(1, 3); }
       const act = pick(['畫畫', '看書', '爬山', '練琴', '做蛋糕', '打掃', '露營烤肉', '逛動物園', '騎腳踏車', '拼拼圖']), who = pick(['小華', '小明', '小美', '小安', '哥哥', '姐姐']);
-      return Object.assign(base, { mode: 'after', start: s * 60, d, text: `${who}${tName(s * 60)}開始${act}，${act}了 ${d} 小時。<br>把時鐘往後轉，${act}完是幾點？`, wantT: tName((s + d) * 60),
+      return Object.assign(base, { mode: 'after', start: s * 60, d, text: `${who}${tName(s * 60)}開始${act}，${act}了 ${d} 小時。<br>${act}完是幾點？把時鐘轉好。`, wantT: tName((s + d) * 60),
         hint: `從 ${tName(s * 60)} 開始，分針轉 1 圈就是 1 小時。轉 ${d} 圈，看看時針走到哪裡。`, explain: hopsExplain(s, d), meta: { s, d } });
     }
     if (lv === 5) {
       const e = ri(13, 17), d = ri(2, 4), s = e - d;
       const act = pick(['上課', '打球', '寫功課', '游泳', '練跳舞', '看電影', '參觀博物館', '下棋']);
-      return Object.assign(base, { mode: 'before', start: e * 60, d, text: `${tName(e * 60)}${act}結束，前面${act}了 ${d} 小時。<br>把時鐘往回轉，幾點開始${act}？`, wantT: tName(s * 60),
+      return Object.assign(base, { mode: 'before', start: e * 60, d, text: `${tName(e * 60)}${act}結束，前面${act}了 ${d} 小時。<br>是幾點開始${act}的？把時鐘轉好。`, wantT: tName(s * 60),
         hint: `往回轉：分針倒著轉 1 圈，就是往回 1 小時。往回轉 ${d} 圈。`, explain: `從 ${tName(e * 60)} 往回數 ${d} 小時：<div>${timelineSVG(s, e)}</div>開始的時間是 <b>${tName(s * 60)}</b>。`, meta: { s, e, d } });
     }
     // lv 6：經過幾分鐘
     const h = ri(1, 11), mm = ri(2, 11) * 5;
-    return Object.assign(base, { mode: 'elmin', start: h * 60, end: h * 60 + mm, mins: mm, text: `${h} 點開始，${h} 點 ${mm} 分結束。<br>轉轉分針看：經過了幾分鐘？`, wantT: `${mm} 分鐘`,
+    return Object.assign(base, { mode: 'elmin', start: h * 60, end: h * 60 + mm, mins: mm, text: `${h} 點開始，${h} 點 ${mm} 分結束。<br>經過了幾分鐘？`, wantT: `${mm} 分鐘`,
       hint: '分針走 1 小格是 1 分鐘，走 1 大格是 5 分鐘。5、10、15……一大格一大格數。', explain: `分針從 12 走到 ${mm / 5}，走了 ${mm / 5} 大格：5 個 5 個數，是 <b>${mm} 分鐘</b>。`, meta: { h, mm } });
   },
 
@@ -2291,6 +2432,11 @@ Object.assign(GEN, {
   place(opt = {}) {
     let lv = opt.lv || 0; if (lv === 4) lv = pick([1, 2, 3, 5]);
     const base = { type: 'tool', tool: 'blocks' };
+    if (lv === 0 && Math.random() < .5) { // 打亂順序、有的位是 0，照抄就會錯
+      const h = ri(1, 9), z = Math.random() < .6, t = z ? 0 : ri(1, 9), o = ri(1, 9), n = h * 100 + t * 10 + o, bits = shuffle([`${h} 個百`, `${o} 個一`].concat(z ? [] : [`${t} 個十`]));
+      if (z) bits.splice(0, 2, `${o} 個一`, `${h} 個百`); else if (bits[0].includes('百') && bits[1].includes('十')) bits.reverse();
+      return { type: 'num', fields: [{ pre: '', ans: n, post: '' }], text: `<span class="big">${bits.join('、')}</span><br>合起來是多少？`, wantT: String(n), hint: '先找幾個百，寫在百位；再找十位、個位。沒有的那一位要寫 0。', explain: `${h} 個百、${t} 個十、${o} 個一 = <b>${n}</b>`, meta: { k: 5, h, t, o } };
+    }
     if (lv === 0) {
       const N = ri(1, 9) * 100 + ri(0, 9) * 10 + ri(1, 9);
       return Object.assign(base, { mode: 'build', start: { h: 0, t: 0, o: 0 }, n: N, text: `用積木拿出 <span class="big">${N}</span>`, wantT: String(N),
@@ -2314,6 +2460,12 @@ Object.assign(GEN, {
         hint: '10 條十可以綁成 1 片百板。綁綁看，可以綁幾片？', explain: `10 個十 = 1 個百，所以 ${h * 10} 個十 = <b>${h} 個百</b>`, meta: { k: 4, h } });
     }
     const n = ri(2, 9) * 100 + ri(1, 9) * 10 + ri(0, 9), h = Math.floor(n / 100), tt = Math.floor(n % 100 / 10), o = n % 10;
+    { // 數字代表多少／多幾個十、少幾個百
+      const w = ri(0, 2), add = ri(2, 4), up = Math.random() < .5 || h <= add;
+      if (w === 0) { const p = Math.random() < .5, v = p ? h * 100 : tt * 10, d = p ? h : tt; if (h !== tt && h !== o && tt !== o) return { type: 'num', fields: [{ pre: '', ans: v, post: '' }], text: `<span class="big">${String(n).split('').map((x, i) => i === (p ? 0 : 1) ? `<u>${x}</u>` : x).join('')}</span><br>畫線的 ${d}，表示多少？`, wantT: String(v), hint: `${d} 在${p ? '百' : '十'}位，表示 ${d} 個${p ? '百' : '十'}。`, explain: `${d} 在${p ? '百' : '十'}位，是 ${d} 個${p ? '百' : '十'} = <b>${v}</b>`, meta: { k: 6, d } }; }
+      const u = w === 1 ? 10 : 100, a = up ? n + add * u : n - add * u;
+      if (a < 1000) return { type: 'num', fields: [{ pre: '', ans: a, post: '' }], text: `比 <span class="big">${n}</span> ${up ? '多' : '少'} ${add} 個${u === 10 ? '十' : '百'}，是多少？`, wantT: String(a), hint: `${add} 個${u === 10 ? '十' : '百'}是 ${add * u}，只有${u === 10 ? '十位（和百位）' : '百位'}會變。`, explain: `${n} ${up ? '＋' : '－'} ${add * u} = <b>${a}</b>`, meta: { k: 7, n, add, u } };
+    }
     return Object.assign(base, { mode: 'ask', start: { h, t: tt, o }, fields: [{ pre: '', ans: h, post: '個百' }, { pre: '', ans: tt, post: '個十' }, { pre: '', ans: o, post: '個一' }], text: `<span class="big">${n}</span> 是幾個百、幾個十、幾個一？`, wantT: `${h} 個百 ${tt} 個十 ${o} 個一`,
       hint: '看看積木：百板有幾片？十有幾條？一有幾個？', explain: `${n}：百位是 ${h}、十位是 ${tt}、個位是 ${o}。`, meta: { k: 3 } });
   },
@@ -2339,7 +2491,7 @@ Object.assign(GEN, {
     if (lv === 6) story = op === '+' ? pick([`圖書館原本有 ${a} 本故事書，又買進 ${b} 本。現在有幾本？`, `哥哥存了 ${a} 元，媽媽又給他 ${b} 元。哥哥現在有幾元？`, `果園上午摘了 ${a} 顆橘子，下午摘了 ${b} 顆。一共摘了幾顆？`, `學校有 ${a} 個男生、${b} 個女生。一共有幾個學生？`, `農場第一天收了 ${a} 顆蛋，第二天收了 ${b} 顆。兩天一共收了幾顆？`, `音樂會賣出 ${a} 張大人票、${b} 張小孩票。一共賣出幾張票？`, `爸爸上個月走了 ${a} 公里，這個月又走了 ${b} 公里。兩個月一共走了幾公里？`, `一箱有 ${a} 枝鉛筆，老師又拿來 ${b} 枝。現在一共有幾枝？`])
       : pick([`學校有 ${a} 個學生，其中 ${b} 個是男生。女生有幾個？`, `一本書有 ${a} 頁，妹妹讀了 ${b} 頁。還剩幾頁沒讀？`, `商店有 ${a} 顆氣球，賣掉 ${b} 顆。還剩幾顆？`, `紅色珠子有 ${a} 顆，藍色珠子有 ${b} 顆。紅色比藍色多幾顆？`, `停車場停了 ${a} 輛車，開走了 ${b} 輛。還剩幾輛？`, `姐姐有 ${a} 元，買玩具花了 ${b} 元。姐姐還剩幾元？`, `蘋果有 ${a} 顆，橘子有 ${b} 顆。橘子比蘋果少幾顆？`, `園遊會準備了 ${a} 個氣球，送出 ${b} 個。還剩幾個？`]);
     return {
-      text: story ? story + '<br><span class="muted" style="font-size:20px">先選加法還是減法，再從個位算起。</span>' : `用直式算算看：<span class="big">${a} ${op === '+' ? '＋' : '－'} ${b}</span>`,
+      text: story ? story + '' : `<span class="big">${a} ${op === '+' ? '＋' : '－'} ${b}</span>`,
       type: 'vert', a, b, op, ans, opTap: !!story, wantT: String(ans),
       hint: story ? '先想：是「合起來、又多了」用加法？還是「拿走、剩下、比較」用減法？' : op === '+' ? '從個位開始加，滿 10 要進位到左邊。' : '從個位開始減，不夠減就向左邊借 1 個十。',
       explain: explainVert(a, b, op) + `<br>答案是 <b>${ans}</b>`
@@ -2352,14 +2504,14 @@ Object.assign(GEN, {
     const near = (lo, hi) => { const H = ri(lo, hi) * 100; let d; do { d = ri(-38, 38); } while (Math.abs(d) < 3); if (H === 100) d = Math.abs(d); return [H + d, H]; };
     if (lv === 0) {
       const [x, H] = near(1, 9);
-      return { type: 'tool', tool: 'numline', mode: 'one', x, H, text: `把 <span class="big">${x}</span> 放到數線上，<br>它最接近幾百？`, wantT: String(H),
+      return { type: 'tool', tool: 'numline', mode: 'one', x, H, text: `<span class="big">${x}</span> 最接近幾百？`, wantT: String(H),
         hint: '數線上一小格是 10。先找到它在哪裡，再看它離哪一個整百比較近。', explain: `${x} 在 ${Math.floor(x / 100) * 100} 和 ${Math.floor(x / 100) * 100 + 100} 中間，離 <b>${H}</b> 比較近。` };
     }
     const op = lv === 1 ? '+' : '-'; let a, A, b, B;
     if (op === '+') { [a, A] = near(1, 6); [b, B] = near(1, Math.max(1, 8 - A / 100)); }
     else { [a, A] = near(4, 9); [b, B] = near(1, A / 100 - 1); }
     const ans = op === '+' ? A + B : A - B;
-    return { type: 'tool', tool: 'numline', mode: 'two', a, b, A, B, op, ans, text: `<span class="big">${a} ${op === '+' ? '＋' : '－'} ${b}</span><br>答案大約是多少？（先估成整百再算）`, wantT: String(ans),
+    return { type: 'tool', tool: 'numline', mode: 'two', a, b, A, B, op, ans, text: `<span class="big">${a} ${op === '+' ? '＋' : '－'} ${b}</span><br>先估成幾百，再算。大約是多少？`, wantT: String(ans),
       hint: `先想：${a} 最接近幾百？${b} 最接近幾百？`, explain: `${a} 很接近 ${A}，${b} 很接近 ${B}。<br>${A} ${op === '+' ? '＋' : '－'} ${B} = <b>${ans}</b>` };
   },
 
@@ -2371,13 +2523,13 @@ Object.assign(GEN, {
       if (lv === 2 && Math.random() < .4) list.push(500);
       for (let i = 0; i < n100; i++) list.push(100); for (let i = 0; i < n50; i++) list.push(50); for (let i = 0; i < n10; i++) list.push(10); for (let i = 0; i < n5; i++) list.push(5); for (let i = 0; i < n1; i++) list.push(1);
       const ans = list.reduce((s, v) => s + v, 0);
-      return { type: 'tool', tool: 'coins', mode: 'count', list: shuffle(list), ticker: lv === 0, ans, text: '這些錢合起來是幾元？<br><span class="muted" style="font-size:20px">一個一個點，把錢收到下面數一數（大的先收）。</span>', wantT: `${ans} 元`,
+      return { type: 'tool', tool: 'coins', mode: 'count', list: shuffle(list), ticker: lv === 0, ans, text: '這些錢合起來是幾元？', wantT: `${ans} 元`,
         hint: '先收大的：100、200、300……再收 50、10、5、1，一邊收一邊往上加。', explain: `先數大的：${list.slice().sort((x, y) => y - x).join('、')}<br>合起來是 <b>${ans} 元</b>`, meta: { k: 0, list } };
     }
     if (lv === 1) {
       const target = ri(1, 6) * 100 + ri(0, 9) * 10 + ri(0, 9);
       const thing = pick(['一個玩具', '一本故事書', '一雙球鞋', '一盒色鉛筆', '一個書包', '一頂帽子', '一個水壺', '一盒拼圖']);
-      return { text: `買${thing}要 <span class="big">${target} 元</span>。<br>點下面的錢，剛好付 ${target} 元。`, type: 'pay', target, wantT: `${target} 元`,
+      return { text: `買${thing}要 <span class="big">${target} 元</span>。<br>剛好付這麼多錢。`, type: 'pay', target, wantT: `${target} 元`,
         hint: `${target} 是 ${Math.floor(target / 100)} 個百、${Math.floor(target % 100 / 10)} 個十、${target % 10} 個一。先拿百元，再拿十元，最後拿一元。`,
         explain: `${target} 元 = ${Math.floor(target / 100)} 張 100 元、${Math.floor(target % 100 / 10)} 個 10 元、${target % 10} 個 1 元（也可以用 50 元、5 元換）。` };
     }
@@ -2385,13 +2537,13 @@ Object.assign(GEN, {
       const pay = pick([100, 500, 500, 1000]);
       const price = pay === 100 ? ri(3, 9) * 10 + ri(0, 9) : pay === 500 ? ri(21, 47) * 10 + ri(0, 9) : ri(5, 9) * 100 + ri(1, 9) * 10;
       const ans = pay - price;
-      return { type: 'tool', tool: 'coins', mode: 'change', pay, price, ans, text: `用 1 張 ${pay} 元，買 <span class="big">${price} 元</span>的東西。<br>從 ${price} 往上數到 ${pay}，要找回幾元？`, wantT: `${ans} 元`,
+      return { type: 'tool', tool: 'coins', mode: 'change', pay, price, ans, text: `你是老闆。東西賣 <span class="big">${price} 元</span>，<br>客人給你 1 張 ${pay} 元。要找多少錢？`, wantT: `${ans} 元`,
         hint: `從 ${price} 開始，先用 1 元或 5 元湊到整十，再用 10 元湊到整百，最後用 100 元湊到 ${pay}。`, explain: `從 ${price} 往上數到 ${pay}：${price} ＋ ${ans} = ${pay}，所以要找 <b>${ans} 元</b>`, meta: { k: 2, pay, price } };
     }
     const k = pick([[100, 10], [500, 100], [1000, 100], [50, 10], [100, 50], [10, 5], [10, 1]]);
     const n = k[0] >= 500 ? 1 : k[0] === 10 && k[1] === 1 ? 1 : ri(2, 4), ans = n * k[0] / k[1];
     const u = v => v >= 100 ? '張' : '個';
-    return { type: 'tool', tool: 'coins', mode: 'exch', big: k[0], small: k[1], n, ans, text: `${n} ${u(k[0])} ${k[0]} 元，可以換幾${u(k[1])} ${k[1]} 元？<br><span class="muted" style="font-size:20px">點一下大鈔（大錢），就會換成小錢。</span>`, wantT: `${ans} ${u(k[1])}`,
+    return { type: 'tool', tool: 'coins', mode: 'exch', big: k[0], small: k[1], n, ans, text: `${n} ${u(k[0])} ${k[0]} 元，可以換幾${u(k[1])} ${k[1]} 元？`, wantT: `${ans} ${u(k[1])}`,
       hint: `${k[1]}、${k[1] * 2}、${k[1] * 3}……一直數到 ${n * k[0]}。`, explain: `1 ${u(k[0])} ${k[0]} 元 = ${k[0] / k[1]} ${u(k[1])} ${k[1]} 元，${n} ${u(k[0])}就是 <b>${ans} ${u(k[1])}</b>。`, meta: { k: 3 } };
   },
 
@@ -2471,7 +2623,7 @@ Object.assign(GEN, {
       text = T[0].replace('#g', give).replace('#l', left); fig = partsSVG(orig, give, String(left)).replace(`全部 ${orig}`, '原來有 ？');
       s0 = { ask: `看圖列式：原來有幾${T[1]}？`, a: give, op: '+', b: left, ans: orig }; chips = [give, left]; hint = '送出去的和剩下的合起來，就是原來的。'; explain = `${give} ＋ ${left} = <b>${orig}</b><br>驗算：${orig} － ${give} = ${left} ✔`;
     }
-    return { type: 'tool', tool: 'story', text, fig, chips, stages: [s0], ops: ['+', '-'], wantT: `${s0.a} ${OPN[s0.op]} ${s0.b} = ${s0.ans}`, hint, explain, meta: { k: lv } };
+    return { type: 'tool', tool: 'story', text, chips, stages: [s0], ops: ['+', '-'], wantT: `${s0.a} ${OPN[s0.op]} ${s0.b} = ${s0.ans}`, hint: `${hint}<div>${fig}</div>`, explain, meta: { k: lv } };
   },
 
   // ---------- 直尺 ----------
@@ -2486,9 +2638,9 @@ Object.assign(GEN, {
   perim(opt = {}) {
     let lv = opt.lv || 0; if (lv === 4) lv = pick([0, 1, 2, 3]);
     const b = { type: 'tool', tool: 'fence' };
-    if (lv === 0) { const L = ri(4, 9), W = ri(2, L - 1), ans = 2 * (L + W); return Object.assign(b, { shape: 'rect', sides: [L, W, L, W], ans, text: '這個長方形的周長是幾公分？<br><span class="muted" style="font-size:20px">點每一條邊，沿著邊走一圈。</span>', wantT: `${ans} 公分`, hint: '周長就是沿著邊走一圈：四條邊都要加起來！長方形對面的邊一樣長。', explain: `${L} ＋ ${W} ＋ ${L} ＋ ${W} = <b>${ans} 公分</b>`, meta: { k: 0, L, W } }); }
-    if (lv === 1) { const a = ri(3, 9); return Object.assign(b, { shape: 'sq', sides: [a, a, a, a], ans: a * 4, text: `正方形每一邊都是 ${a} 公分，周長是幾公分？<br><span class="muted" style="font-size:20px">點每一條邊，沿著邊走一圈。</span>`, wantT: `${a * 4} 公分`, hint: '正方形有 4 條邊，每條一樣長。', explain: `${a} ＋ ${a} ＋ ${a} ＋ ${a} = ${a} × 4 = <b>${a * 4} 公分</b>`, meta: { k: 1, a } }); }
-    if (lv === 2) { const x = ri(5, 9), y = ri(3, 7), z = ri(3, 7); return Object.assign(b, { shape: 'tri', sides: [x, y, z], ans: x + y + z, text: '這個三角形的周長是幾公分？<br><span class="muted" style="font-size:20px">點每一條邊，沿著邊走一圈。</span>', wantT: `${x + y + z} 公分`, hint: '三條邊加起來。', explain: `${x} ＋ ${y} ＋ ${z} = <b>${x + y + z} 公分</b>`, meta: { k: 2 } }); }
+    if (lv === 0) { const L = ri(4, 9), W = ri(2, L - 1), ans = 2 * (L + W); return Object.assign(b, { shape: 'rect', sides: [L, W, L, W], ans, text: '這個長方形的周長是幾公分？', wantT: `${ans} 公分`, hint: '周長就是沿著邊走一圈：四條邊都要加起來！長方形對面的邊一樣長。', explain: `${L} ＋ ${W} ＋ ${L} ＋ ${W} = <b>${ans} 公分</b>`, meta: { k: 0, L, W } }); }
+    if (lv === 1) { const a = ri(3, 9); return Object.assign(b, { shape: 'sq', sides: [a, a, a, a], ans: a * 4, text: `正方形每一邊都是 ${a} 公分，周長是幾公分？`, wantT: `${a * 4} 公分`, hint: '正方形有 4 條邊，每條一樣長。', explain: `${a} ＋ ${a} ＋ ${a} ＋ ${a} = ${a} × 4 = <b>${a * 4} 公分</b>`, meta: { k: 1, a } }); }
+    if (lv === 2) { const x = ri(5, 9), y = ri(3, 7), z = ri(3, 7); return Object.assign(b, { shape: 'tri', sides: [x, y, z], ans: x + y + z, text: '這個三角形的周長是幾公分？', wantT: `${x + y + z} 公分`, hint: '三條邊加起來。', explain: `${x} ＋ ${y} ＋ ${z} = <b>${x + y + z} 公分</b>`, meta: { k: 2 } }); }
     const a = ri(4, 8);
     return Object.assign(b, { shape: 'rope', sides: [a, a, a, a], ans: a * 4, text: `一條繩子剛好圍成每邊 ${a} 公分的正方形。<br>用同一條繩子改圍成長方形，長方形的周長是幾公分？`, wantT: `${a * 4} 公分`, hint: '把繩子拉直看看：繩子沒有變長也沒有變短！', explain: `繩子長 ${a} × 4 = ${a * 4} 公分，圍成什麼形狀都一樣長。<br>長方形周長也是 <b>${a * 4} 公分</b>`, meta: { k: 3, a } });
   },
@@ -2496,11 +2648,11 @@ Object.assign(GEN, {
   unit(opt = {}) {
     const lv = opt.lv || 0;
     const C = pick([[['紅色', '#f28482'], ['藍色', '#5aa9e6']], [['綠色', '#84a59d'], ['黃色', '#f6bd60']], [['藍色', '#5aa9e6'], ['橘色', '#f4a261']]]);
-    if (lv === 0) { const n = ri(4, 9); return { type: 'tool', tool: 'iterate', mode: 'count', units: [{ n, c: C[0] }], text: `用${C[0][0]}鉛筆量書桌，書桌是幾枝鉛筆長？<br><span class="muted" style="font-size:20px">按「放一枝」，一枝接一枝排，排到書桌的另一頭。</span>`, wantT: `${n} 枝`, hint: '鉛筆要頭尾接好，不可以重疊、不可以留空隙，排到剛好滿。', explain: `排了 ${n} 枝剛好排滿，書桌是 <b>${n} 枝</b>鉛筆長。`, fields: [{ pre: '書桌是', ans: n, post: '枝鉛筆長' }] }; }
+    if (lv === 0) { const n = ri(4, 9); return { type: 'tool', tool: 'iterate', mode: 'count', units: [{ n, c: C[0] }], text: `用${C[0][0]}鉛筆量書桌，書桌是幾枝鉛筆長？`, wantT: `${n} 枝`, hint: '鉛筆要頭尾接好，不可以重疊、不可以留空隙，排到剛好滿。', explain: `排了 ${n} 枝剛好排滿，書桌是 <b>${n} 枝</b>鉛筆長。`, fields: [{ pre: '書桌是', ans: n, post: '枝鉛筆長' }] }; }
     let nA = ri(5, 9), nB = ri(3, nA - 1);
     if (lv === 1) {
       const sw = Math.random() < .5, A = sw ? C[1] : C[0], B = sw ? C[0] : C[1];
-      return { type: 'tool', tool: 'iterate', mode: 'cmp', units: [{ n: nA, c: A }, { n: nB, c: B }], text: `用${A[0]}鉛筆和${B[0]}鉛筆量同一張書桌。<br>兩種都排排看，哪一種鉛筆比較長？`, choices: shuffle([{ t: `${B[0]}鉛筆`, v: 'B' }, { t: `${A[0]}鉛筆`, v: 'A' }, { t: '一樣長', v: 'S' }]), answer: 'B', wantT: `${B[0]}鉛筆`,
+      return { type: 'tool', tool: 'iterate', mode: 'cmp', units: [{ n: nA, c: A }, { n: nB, c: B }], text: `用${A[0]}鉛筆和${B[0]}鉛筆量同一張書桌。<br>${A[0]}鉛筆要 <span class="big">${nA}</span> 枝，${B[0]}鉛筆要 <span class="big">${nB}</span> 枝。<br>哪一種鉛筆比較長？`, choices: shuffle([{ t: `${B[0]}鉛筆`, v: 'B' }, { t: `${A[0]}鉛筆`, v: 'A' }, { t: '一樣長', v: 'S' }]), answer: 'B', wantT: `${B[0]}鉛筆`,
         hint: '量同一個東西：用的枝數越少，表示每一枝越長。', explain: `書桌一樣長，${B[0]}鉛筆只要 ${nB} 枝就排滿，${A[0]}要 ${nA} 枝。<br>用得少的比較長 → <b>${B[0]}鉛筆比較長</b>` };
     }
     const tool = pick([['迴紋針', '鉛筆'], ['橡皮擦', '直尺'], ['小方塊', '長木條'], ['小積木', '長積木'], ['硬幣', '筷子'], ['牙籤', '吸管']]);
@@ -2509,18 +2661,22 @@ Object.assign(GEN, {
   },
   capacity(opt = {}) {
     const lv = opt.lv || 0;
-    if (lv === 0) { const a = ri(3, 8); let b = ri(3, 8); while (b === a) b = ri(3, 8); return { type: 'tool', tool: 'pour', mode: 'cups', a, b, text: '甲瓶和乙瓶都裝滿水，倒進一樣大的杯子。<br>倒倒看，哪一瓶的容量比較大？', choices: shuffle([{ t: '甲瓶', v: 'A' }, { t: '乙瓶', v: 'B' }, { t: '一樣大', v: 'S' }]), answer: a > b ? 'A' : 'B', wantT: a > b ? '甲瓶' : '乙瓶', hint: '杯子一樣大，倒出來的杯數越多，瓶子裝的水越多。', explain: `甲倒出 ${a} 杯、乙倒出 ${b} 杯 → <b>${a > b ? '甲' : '乙'}瓶容量比較大</b>` }; }
-    if (lv === 1) { const la = ri(3, 9) / 10; let lb = ri(3, 9) / 10; while (Math.abs(lb - la) < .2) lb = ri(3, 9) / 10; return { type: 'tool', tool: 'pour', mode: 'tank', la, lb, text: '甲、乙兩個水壺都裝滿水，分別倒進兩個一樣大的透明桶。<br>倒倒看，哪一個水壺的容量比較大？', choices: shuffle([{ t: '甲水壺', v: 'A' }, { t: '乙水壺', v: 'B' }, { t: '一樣大', v: 'S' }]), answer: la > lb ? 'A' : 'B', wantT: la > lb ? '甲水壺' : '乙水壺', hint: '桶子一樣大，水位越高，表示倒進來的水越多。', explain: `${la > lb ? '甲' : '乙'}倒進來的水比較高 → <b>${la > lb ? '甲' : '乙'}水壺容量比較大</b>` }; }
-    const a = ri(3, 5), b = ri(a + 1, 8);
-    return { type: 'tool', tool: 'pour', mode: 'diff', a, b, text: '甲壺用「大杯」倒，乙壺用「小杯」倒。<br>倒倒看，可以說乙壺比較大嗎？', choices: shuffle([{ t: '不一定，杯子不一樣大，不能直接比', v: 'N' }, { t: '可以，乙壺比較大', v: 'Y' }, { t: '可以，甲壺比較大', v: 'Z' }]), answer: 'N', wantT: '不一定（杯子不一樣大）', hint: '比較杯數的時候，杯子要一樣大才可以比。', explain: '兩個杯子大小不同，杯數不能直接比。<br>要用<b>一樣大的杯子</b>量，才知道誰比較大。' };
+    if (lv === 0) { const a = ri(3, 8); let b = ri(3, 8); while (b === a) b = ri(3, 8); return { type: 'tool', tool: 'pour', mode: 'cups', a, b, text: '甲瓶和乙瓶都裝滿水，倒進一樣大的杯子。<br>哪一瓶的容量比較大？', choices: shuffle([{ t: '甲瓶', v: 'A' }, { t: '乙瓶', v: 'B' }, { t: '一樣大', v: 'S' }]), answer: a > b ? 'A' : 'B', wantT: a > b ? '甲瓶' : '乙瓶', hint: '杯子一樣大，倒出來的杯數越多，瓶子裝的水越多。', explain: `甲倒出 ${a} 杯、乙倒出 ${b} 杯 → <b>${a > b ? '甲' : '乙'}瓶容量比較大</b>` }; }
+    if (lv === 1) { const la = ri(3, 9) / 10; let lb = ri(3, 9) / 10; while (Math.abs(lb - la) < .2) lb = ri(3, 9) / 10; return { type: 'tool', tool: 'pour', mode: 'tank', la, lb, text: '甲、乙兩個水壺都裝滿水，分別倒進兩個一樣大的透明桶。<br>哪一個水壺的容量比較大？', choices: shuffle([{ t: '甲水壺', v: 'A' }, { t: '乙水壺', v: 'B' }, { t: '一樣大', v: 'S' }]), answer: la > lb ? 'A' : 'B', wantT: la > lb ? '甲水壺' : '乙水壺', hint: '桶子一樣大，水位越高，表示倒進來的水越多。', explain: `${la > lb ? '甲' : '乙'}倒進來的水比較高 → <b>${la > lb ? '甲' : '乙'}水壺容量比較大</b>` }; }
+    // 杯子有大有小：有時不能確定，有時其實可以比（大杯又比較多杯、或杯子一樣大）
+    const k = pick([0, 0, 1, 2]), lo = ri(3, 4), hi = ri(lo + 1, 7), sw = Math.random() < .5; // k0 大杯少、小杯多　k1 大杯多、小杯少　k2 杯子一樣大
+    let A = k === 0 ? [lo, 1] : k === 1 ? [hi, 1] : [hi, 0], B = k === 0 ? [hi, 0] : k === 1 ? [lo, 0] : [lo, 0]; if (sw) [A, B] = [B, A];
+    const win = k === 0 ? 'N' : sw ? 'B' : 'A', nm = { A: '甲壺', B: '乙壺', N: '不能確定' };
+    return { type: 'tool', tool: 'pour', mode: 'diff', a: A[0], b: B[0], big: [A[1], B[1]], text: '甲壺和乙壺都裝滿水，倒進杯子裡。<br>哪一個壺的容量比較大？', choices: shuffle(['A', 'B', 'N'].map(v => ({ t: nm[v], v }))), answer: win, wantT: nm[win], hint: '先看杯子：兩邊的杯子一樣大嗎？再看杯數。',
+      explain: k === 0 ? '一邊用大杯、杯數少；一邊用小杯、杯數多。<br>杯子不一樣大，<b>不能確定</b>誰比較大。' : k === 1 ? `${nm[win]}用比較大的杯子，還倒出比較多杯，<br>所以一定是<b>${nm[win]}比較大</b>。` : `杯子一樣大，${nm[win]}倒出比較多杯，<br>所以<b>${nm[win]}比較大</b>。` };
   },
   // ---------- 乘法 ----------
   mulmean(opt = {}) {
     const lv = opt.lv || 0, fruit = pick(['🍓', '🍎', '🍊', '🥚', '🍪', '🍩', '🥕', '🍋', '🧁', '🍇']);
-    if (lv === 0) { const k = ri(2, 4), n = ri(2, 4); return { type: 'tool', tool: 'plates', mode: 'build', k, n, em: fruit, text: `每盤放 <span class="big">${k}</span> 個${fruit}，擺 <span class="big">${n}</span> 盤。<br>擺擺看，一共有幾個？`, wantT: `${k} × ${n} = ${k * n}`, hint: `先拿 ${n} 個盤子，每個盤子點 ${k} 下放水果。`, explain: `${n} 盤，每盤 ${k} 個：${Array(n).fill(k).join(' ＋ ')} = ${k * n}<br>寫成乘法：<b>${k} × ${n} = ${k * n}</b>` }; }
+    if (lv === 0) { const k = ri(2, 4), n = ri(2, 4); return { type: 'tool', tool: 'plates', mode: 'build', k, n, em: fruit, text: `每盤放 <span class="big">${k}</span> 個${fruit}，擺 <span class="big">${n}</span> 盤。`, wantT: `${k} × ${n} = ${k * n}`, hint: `先拿 ${n} 個盤子，每個盤子點 ${k} 下放水果。`, explain: `${n} 盤，每盤 ${k} 個：${Array(n).fill(k).join(' ＋ ')} = ${k * n}<br>寫成乘法：<b>${k} × ${n} = ${k * n}</b>` }; }
     const n = ri(2, 6), k = ri(2, 6);
-    if (lv === 1) return { type: 'tool', tool: 'plates', mode: 'see', k, n, em: fruit, text: `看圖：每盤有幾個？有幾盤？<br>寫出乘法算式，再算一共有幾個。`, wantT: `${k} × ${n} = ${k * n}`, hint: `「每盤幾個」寫在前面，「有幾盤」寫在後面。`, explain: `每盤 ${k} 個，有 ${n} 盤：<b>${k} × ${n} = ${k * n}</b>` };
-    if (lv === 2) return { type: 'tool', tool: 'plates', mode: 'add', k, n, em: fruit, text: '下面的連加，可以寫成什麼乘法？', wantT: `${k} × ${n}`, hint: `點每一個 ${k}，數一數：一共有幾個 ${k}？`, explain: `一共有 ${n} 個 ${k}，寫成 <b>${k} × ${n}</b>` };
+    if (lv === 1) return { type: 'tool', tool: 'plates', mode: 'see', k, n, em: fruit, text: `一共有幾個？<br>寫成乘法算式。`, wantT: `${k} × ${n} = ${k * n}`, hint: `「每盤幾個」寫在前面，「有幾盤」寫在後面。`, explain: `每盤 ${k} 個，有 ${n} 盤：<b>${k} × ${n} = ${k * n}</b>` };
+    if (lv === 2) return { type: 'tool', tool: 'plates', mode: 'add', k, n, em: fruit, text: '寫成乘法算式。', wantT: `${k} × ${n}`, hint: `點每一個 ${k}，數一數：一共有幾個 ${k}？`, explain: `一共有 ${n} 個 ${k}，寫成 <b>${k} × ${n}</b>` };
     const th = pick([['一盒有', '個', '盒'], ['一袋有', '顆', '袋'], ['一排有', '張', '排'], ['一隻手有', '根手指', '隻手'], ['一盤有', '塊', '盤'], ['一串有', '顆', '串'], ['一桌坐', '個人', '桌'], ['一籃有', '顆', '籃']]);
     const kk = th[2] === '隻手' ? 5 : k;
     return { type: 'tool', tool: 'plates', mode: 'story', k: kk, n, em: th[2] === '隻手' ? '☝️' : fruit, text: `${th[0]} ${kk} ${th[1]}，${n} ${th[2]}一共有幾${th[1].slice(0, 1)}？`, wantT: `${kk} × ${n} = ${kk * n}`, hint: '先找「一份有幾個」，再找「有幾份」。', explain: `一份 ${kk}，有 ${n} 份：<b>${kk} × ${n} = ${kk * n}</b>` };
@@ -2528,7 +2684,7 @@ Object.assign(GEN, {
   tt(opt = {}) {
     let lv = opt.lv || 0; if (lv === 3) lv = pick([0, 1, 2]);
     const a = ri(2, 9), b = ri(4, 9);
-    if (lv === 0) return { type: 'tool', tool: 'array', mode: 'fact', a, b, text: `<span class="big">${a} × ${b} ＝ ？</span><br><span class="muted" style="font-size:20px">每排 ${a} 個，有 ${b} 排。點每一排，一排一排數。</span>`, fields: [{ pre: `${a} × ${b} =`, ans: a * b, post: '' }], wantT: String(a * b), hint: `${a}、${a * 2}、${a * 3}……一排加 ${a} 個。`, explain: `${b} 排，每排 ${a} 個：<b>${a} × ${b} = ${a * b}</b>`, meta: { k: 2 } };
+    if (lv === 0) return { type: 'tool', tool: 'array', mode: 'fact', a, b, text: `<span class="big">${a} × ${b} ＝ ？</span>`, fields: [{ pre: `${a} × ${b} =`, ans: a * b, post: '' }], wantT: String(a * b), hint: `${a}、${a * 2}、${a * 3}……一排加 ${a} 個。`, explain: `${b} 排，每排 ${a} 個：<b>${a} × ${b} = ${a * b}</b>`, meta: { k: 2 } };
     if (lv === 1) return { type: 'tool', tool: 'array', mode: 'more1', a, b, text: `<span class="big">${a} × ${b} ＝ ${a} × ${b - 1} ＋ □</span><br>□ 是多少？`, fields: [{ pre: '□ =', ans: a, post: '' }], wantT: String(a), hint: `${a} × ${b} 比 ${a} × ${b - 1} 多 1 排，多 1 排是幾個？`, explain: `${a} × ${b - 1} 是 ${b - 1} 排，${a} × ${b} 是 ${b} 排，多 1 排 = <b>${a}</b> 個。`, meta: { k: 1 } };
     const c = b - ri(2, 3);
     return { type: 'tool', tool: 'array', mode: 'diff', a, b, c, text: `<span class="big">${a} × ${b}</span> 比 <span class="big">${a} × ${c}</span> 多幾個 ${a}？`, fields: [{ pre: '多', ans: b - c, post: `個 ${a}` }], wantT: `${b - c} 個 ${a}`, hint: `點排排，把 ${a} × ${c}（${c} 排）圈起來，看看還多出幾排。`, explain: `${a} × ${b} 是 ${b} 個 ${a}，${a} × ${c} 是 ${c} 個 ${a}，多 <b>${b - c} 個 ${a}</b>`, meta: { k: 0, a, b, c } };
@@ -2536,9 +2692,9 @@ Object.assign(GEN, {
   inout(opt = {}) {
     const lv = opt.lv || 0, shape = pick(['rect', 'circle', 'tri']), f = inoutFig(shape), nm = { rect: '長方形', circle: '圓形', tri: '三角形' }[shape];
     const b = { type: 'tool', tool: 'classify', svg: f.svg, pts: f.pts, shape, meta: { inN: f.inN, outN: f.outN, edgeN: f.edgeN } };
-    if (lv === 0) return Object.assign(b, { mode: 'paint', text: `幫每一顆⭐塗顏色：在${nm}的內部、外部，還是周界（剛好在邊上）？`, wantT: '全部塗對', hint: '「內部」是被邊圍起來的裡面；「外部」是外面；剛好壓在邊線上的，是在「周界」上。', explain: `內部 ${f.inN} 顆、外部 ${f.outN} 顆、周界上 ${f.edgeN} 顆。` });
+    if (lv === 0) return Object.assign(b, { mode: 'paint', text: `⭐在${nm}的內部、外部，還是周界？<br>選顏色，把每一顆都塗好。`, wantT: '全部塗對', hint: '「內部」是被邊圍起來的裡面；「外部」是外面；剛好壓在邊線上的，是在「周界」上。', explain: `內部 ${f.inN} 顆、外部 ${f.outN} 顆、周界上 ${f.edgeN} 顆。` });
     const ask = [['內部', f.inN], ['外部', f.outN], ['周界上（邊上）', f.edgeN]][lv - 1];
-    return Object.assign(b, { mode: 'count', text: `${nm}的<b>${ask[0]}</b>有幾顆⭐？<br><span class="muted" style="font-size:20px">可以先塗顏色分一分，再數。</span>`, fields: [{ pre: '', ans: ask[1], post: '顆' }], wantT: `${ask[1]} 顆`, meta: Object.assign(b.meta, { ask: ask[0] }),
+    return Object.assign(b, { mode: 'count', pick: ['in', 'out', 'edge'][lv - 1], text: `把${nm}<b class="big">${ask[0]}</b>的⭐，<br>全部點出來。`, wantT: `${ask[0]} ${ask[1]} 顆`, meta: Object.assign(b.meta, { ask: ask[0] }),
       hint: '「內部」是被邊圍起來的裡面；「外部」是外面；剛好壓在邊線上的，是在「周界」上。', explain: `內部 ${f.inN} 顆、外部 ${f.outN} 顆、周界上 ${f.edgeN} 顆。<br>所以${ask[0]}有 <b>${ask[1]} 顆</b>` });
   },
 });
@@ -2597,7 +2753,7 @@ Object.assign(STATIONS, {
   radical: { name: '部首家族', em: '🏠', subj: 'zh', skill: '看部首猜意思', code: '字詞認識' },
 });
 Object.assign(LEVELS, {
-  measure: ['三選一', '四選一', '反過來想'],
+  measure: ['四選一', '六選一', '反過來想'],
   antonym: ['配對 4 對', '配對 5 對', '句子裡的相反詞'],
   build: ['三塊積木', '四塊積木', '有連接詞的句子'],
   radical: ['兩個部首分一分', '三個部首分一分', '這個字的部首是？'],
@@ -2640,14 +2796,14 @@ Object.assign(GEN, {
   measure(opt = {}) {
     const lv = opt.lv || 0, it = deckPick('MEASURE', MEASURE_BANK), ok = x => x.m !== it.m && !(it.alt || []).includes(x.m) && !(x.alt || []).includes(it.m);
     if (lv < 2) {
-      const wrong = shuffle(uniq(MEASURE_BANK.filter(ok).map(x => x.m))).slice(0, lv === 0 ? 2 : 3);
+      const wrong = shuffle(uniq(MEASURE_BANK.filter(ok).map(x => x.m))).slice(0, lv === 0 ? 3 : 5);
       return {
-        text: `<span style="font-size:60px">${it.em}</span><br><span class="big">一（　）${it.n}</span><br><span class="muted" style="font-size:20px">括號裡要填哪一個量詞？</span>`, type: 'choice',
+        text: `<span style="font-size:60px">${it.em}</span><br><span class="big">一（　）${it.n}</span>`, type: 'choice',
         choices: shuffle([it.m, ...wrong]).map(x => ({ t: `<span class="kai" style="font-size:40px">${x}</span>`, v: x })), answer: it.m, wantT: `一${it.m}${it.n}`,
         hint: '想想這個東西的樣子：長長的用「條」、扁扁薄薄的用「張」、一粒一粒的用「顆」，把每個答案放進去念念看。', explain: `我們說「一<b>${it.m}</b>${it.n}」。`
       };
     }
-    const pool = MEASURE_BANK.filter(x => x.m === it.m || (x.alt || []).includes(it.m)), wrongs = shuffle(MEASURE_BANK.filter(x => !pool.includes(x) && ok(x))).slice(0, 2);
+    const pool = MEASURE_BANK.filter(x => x.m === it.m || (x.alt || []).includes(it.m)), wrongs = shuffle(MEASURE_BANK.filter(x => !pool.includes(x) && ok(x))).slice(0, 3);
     return {
       text: `哪一個可以說「一<b style="color:#c0392b;font-size:34px">${it.m}</b>……」？`, type: 'choice', choices: shuffle([it, ...wrongs]).map(x => ({ t: `${x.em} ${x.n}`, v: x.n })), answer: it.n, wantT: `一${it.m}${it.n}`,
       hint: `把每一個東西放進去念念看：一${it.m}……`, explain: `可以說「一${it.m}${it.n}」。` + wrongs.map(x => `「${x.n}」要說一${x.m}${x.n}。`).join('')
@@ -2658,7 +2814,7 @@ Object.assign(GEN, {
     if (lv < 2) {
       const pairs = shuffle(ANT_PAIRS).slice(0, lv === 0 ? 4 : 5);
       return {
-        type: 'tool', tool: 'match', pairs, text: '把意思<b>相反</b>的兩個詞配成一對：<br><span class="muted" style="font-size:20px">先點一個詞，再點它的相反詞。</span>', wantT: '全部配對正確',
+        type: 'tool', tool: 'match', pairs, text: '把意思<b>相反</b>的兩個詞配成一對：', wantT: '全部配對正確',
         hint: '想一想：「大」的相反是「小」，那這個詞的相反是什麼？', explain: pairs.map(p => `${p[0]} ↔ ${p[1]}`).join('、')
       };
     }
@@ -2672,7 +2828,7 @@ Object.assign(GEN, {
     const lv = Math.min(2, opt.lv || 0), b = deckPick('BUILD' + lv, BUILD_BANK[lv]);
     const answers = [b.parts.join('')].concat((b.alt || []).map(ix => ix.map(i => b.parts[i]).join('')));
     return {
-      type: 'tool', tool: 'sentbuild', parts: b.parts, answers, text: '把句子積木排一排，變成通順的句子。<br><span class="muted" style="font-size:20px">依照順序點下面的積木；點上面排好的積木可以拿回來。</span>', wantT: b.parts.join(''),
+      type: 'tool', tool: 'sentbuild', parts: b.parts, answers, text: '把句子積木排一排，變成通順的句子。', wantT: b.parts.join(''),
       hint: lv === 2 ? '找找成對的小幫手：因為…所以、雖然…還是、如果…就、一邊…一邊、先…才。' : '先找「誰」，再找「在哪裡、怎麼樣」，最後是「做什麼」。有句號的積木放最後。', explain: `通順的句子：<b>${b.parts.join('')}</b>`
     };
   },
@@ -2681,7 +2837,7 @@ Object.assign(GEN, {
     if (lv < 2) {
       const rs = shuffle(RADICALS).slice(0, lv === 0 ? 2 : 3), chars = shuffle(rs.flatMap((R, k) => shuffle(R.cs.split('')).slice(0, 3).map(c => ({ c, k }))));
       return {
-        type: 'tool', tool: 'sortr', rads: rs.map(R => ({ r: R.r, nm: R.nm, mean: R.mean })), chars, text: '把字送回它的<b>部首</b>家：<br><span class="muted" style="font-size:20px">先點上面的部首，再點屬於它的字。</span>', wantT: '全部分對',
+        type: 'tool', tool: 'sortr', rads: rs.map(R => ({ r: R.r, nm: R.nm, mean: R.mean })), chars, text: '把字送回它的<b>部首</b>家：', wantT: '全部分對',
         hint: '看字的左邊或上面：有「氵」的字和水有關，有「扌」的和手有關……', explain: rs.map(R => `${radLabel(R)}：${R.mean}`).join('；')
       };
     }
@@ -3337,7 +3493,7 @@ function toolFinish(okMsg, failHead) {
   advRes(false); G.lastTag = tag; chainResult(q, false);
   if (!q.extra) { G.first[G.i] = false; noteWrong(q, tag, true); keepRound(); } G.combo = 0; G.coins += q.extra ? 0 : 4;
   if (G.mode === 'boss') { G.hearts--; const h = app.querySelector('.hearts'); if (h) h.innerHTML = '❤️'.repeat(Math.max(0, G.hearts)) + '🤍'.repeat(3 - Math.max(0, G.hearts)); }
-  fbSay(`${failHead || ''}完成了！有 ${n} 個地方想錯，<b>${esc(tag)}</b>`);
+  fbSay(`${failHead || ''}完成了！剛剛卡在：<b>${esc(tag)}</b>`); $('#ans').parentNode.classList.add('exp');
   $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 看看怎麼想</div>${q.explain || ''}<div class="whybox"></div></div>`;
   whyPanel(q, () => { addExtra(q); if (G.mode === 'boss' && G.hearts <= 0) return bossEnd(false); next(); });
   live({ fb: 'vdone', dots: dotsState(), hearts: G.hearts });
@@ -3413,204 +3569,6 @@ function clockFace(m, o) {
   return s + `<circle cx="${c}" cy="${c}" r="8" fill="#23323f"/>`;
 }
 function dayLabel(m) { const h = Math.floor(mod(Math.round(m), 1440) / 60); return h < 6 ? '🌙 半夜' : h < 12 ? '🌅 上午' : h === 12 ? '☀️ 中午' : h < 18 ? '🌤️ 下午' : '🌙 晚上'; }
-TOOLS.clock = (A, q) => {
-  let m = q.start, fixed = false, nums = false, drags = 0, btns = 0, tries = 0;
-  const base = /elapsed|after|before|elmin/.test(q.mode) ? q.start : null, unit = q.mode === 'elmin' ? 5 : 60;
-  const lo = base != null ? base - 13 * 60 : -1e9, hi = base != null ? base + 13 * 60 : 1e9;
-  const showDay = q.mode !== 'set';
-  const side = q.mode === 'elapsed' || q.mode === 'elmin' ? `<div class="clkside"><div class="clklab">開始</div><div>${tName(q.start)}</div><div class="clklab" style="margin-top:8px">結束的時鐘</div>${clockSVG(q.end / 60, q.end % 60, 130)}<div>${tName(q.end)}</div></div>` : '';
-  const conf = { set: '✔ 撥好了', elapsed: '✔ 轉到結束的時間了', elmin: '✔ 轉到結束的時間了', after: '✔ 就是這個時間', before: '✔ 就是這個時間' }[q.mode];
-  A.innerHTML = `<div class="clkwrap"><div class="clkmain"><svg class="clk" viewBox="-40 -40 380 380" style="touch-action:none"></svg>${showDay ? '<div class="clkday" id="clkday"></div>' : ''}</div>${side}</div>
-    <div class="clkbtns"><button class="opt" data-d="-60">⟲ 1 小時</button><button class="opt" data-d="-5">⟲ 5 分</button><button class="opt" data-d="5">5 分 ⟳</button><button class="opt" data-d="60">1 小時 ⟳</button></div>
-    <div class="row" style="justify-content:center;margin-top:8px">${base != null ? '<button class="btn sm" id="cnum">🔢 幫我數</button>' : ''}<button class="btn ok lg" id="cgo">${conf}</button></div><div id="tans"></div>`;
-  const svg = A.querySelector('svg.clk');
-  const redraw = () => { svg.innerHTML = clockFace(m, { ring: q.ring, base, unit, nums }); const d = $('#clkday'); if (d) d.textContent = dayLabel(m); };
-  const setM = v => { m = Math.max(lo, Math.min(hi, v)); redraw(); const f = $('#fb'); if (f && f.classList.contains('bad')) fbSay(''); };
-  redraw();
-  const loc = e => { const R = svg.getBoundingClientRect(); const x = (e.clientX - R.left) / R.width * 380 - 190, y = (e.clientY - R.top) / R.height * 380 - 190; return { a: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), d: Math.hypot(x, y) }; };
-  let drag = null;
-  svg.onpointerdown = e => {
-    if (busy() || fixed || ctlOn) return; const p = loc(e); if (p.d > 175) return;
-    const dm = angDiff(p.a, mod(m, 60) * 6), dh = angDiff(p.a, mod(m, 720) / 2);
-    drag = { hand: (p.d > 100 || dm <= dh) ? 'min' : 'hr', last: p.a }; try { svg.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault();
-  };
-  svg.onpointermove = e => { if (!drag) return; const p = loc(e); const d = ((p.a - drag.last + 540) % 360) - 180; drag.last = p.a; setM(m + (drag.hand === 'min' ? d / 6 : d * 2)); };
-  svg.onpointerup = svg.onpointercancel = () => { if (!drag) return; drag = null; drags++; setM(Math.round(m / 5) * 5); P(`拖指針轉 ${drags} 次`, 'drag'); live(); };
-  A.querySelectorAll('.clkbtns .opt').forEach(b => b.onclick = () => { if (busy() || fixed) return; sTap(); btns++; setM(Math.round(m) + +b.dataset.d); P(`按按鈕走 ${btns} 次`, 'btn'); });
-  const cn = $('#cnum'); if (cn) cn.onclick = () => { nums = !nums; redraw(); if (nums && !G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } P('按了「幫我數」', 'nums'); };
-  const lockClock = () => { fixed = true; A.querySelectorAll('.clkbtns .opt').forEach(b => b.disabled = true); $('#cgo').remove(); };
-  $('#cgo').onclick = () => {
-    if (busy() || fixed) return; m = Math.round(m); const diff = m - (base || 0);
-    if (q.mode === 'set') {
-      const ok = mod(m, 720) === mod(q.target, 720), tm = mod(q.target, 720);
-      const tag = ok ? '' : mod(m, 60) === tm % 60 ? '時針（幾點）撥錯' : Math.floor(mod(m, 720) / 60) === Math.floor(tm / 60) ? '分針（幾分）撥錯：5 分 5 分數不熟' : '時針、分針都撥錯';
-      return answered(ok, { txt: clockRead(m), tag });
-    }
-    if (q.mode === 'elapsed' || q.mode === 'elmin') {
-      const want = q.end - q.start;
-      if (diff === want) {
-        P(`轉到結束的時間 ✔（共 ${unit === 60 ? diff / 60 + ' 小時' : diff + ' 分'}）`); lockClock(); fbSay('轉到了！現在數一數走了多少 👇', 'good');
-        const f = q.mode === 'elapsed' ? [{ pre: '經過', ans: q.d, post: '小時' }] : [{ pre: '經過', ans: q.mins, post: '分鐘' }];
-        G.tagFn = g => { const v = g.vals[0]; if (q.mode === 'elmin') return v === q.mins / 5 ? '把分針走的「大格數」當成分鐘（沒有 5 個一數）' : '經過幾分鐘算錯'; if (v === q.d + 1) return '數「點」不數「格」：把開始那一點也算進去'; if (v === q.end / 60 || v === (q.end / 60) % 12) return '把「幾點」當成「經過幾小時」'; return '經過幾小時數錯'; };
-        return uiNum($('#tans'), { fields: f });
-      }
-      tries++; sBad(); shake(svg);
-      const msg = diff < 0 ? '要往前轉（順時針 ⟳）喔！' : mod(diff, 720) === mod(want, 720) ? '時鐘的樣子對了，可是多轉了 12 小時（上午、下午不一樣）' : diff < want ? '還沒轉到喔，看看右邊結束的時鐘 👉' : '轉過頭了，往回轉一點';
-      P(`按「轉到了」但還沒到（停在 ${clockRead(m)}）`); fbSay(msg + (tries >= 2 ? `<br>💡 ${q.hint}` : ''), 'bad'); return;
-    }
-    const want = (q.mode === 'after' ? 1 : -1) * q.d * 60, ok = diff === want;
-    P(`轉了 ${diff / 60} 小時，停在 ${clockRead(m)}`);
-    const tag = ok ? '' : diff % 60 ? '分針沒有回到 12（不是整點）' : Math.abs(diff - want) === 60 ? '往後（往回）數時多數或少數一小時' : Math.sign(diff) !== Math.sign(want) ? '轉錯方向' : '推算時刻不熟';
-    const r = answered(ok, { txt: tName(m), tag });
-    if (ok || r === 'shown') lockClock();
-  };
-};
-
-// =========================================================
-// 🧱 積木：拿、拆開、綁起來
-// =========================================================
-TOOLS.blocks = (A, q) => {
-  const S = Object.assign({}, q.start), showN = q.mode === 'build';
-  const grp = (n, cls, per) => { let h = ''; for (let i = 0; i < n; i++) h += `<i class="${cls}"></i>` + ((i + 1) % per === 0 && i < n - 1 ? '<b class="bgap"></b>' : ''); return h; };
-  A.innerHTML = `<div class="bmat" id="bmat"></div>${showN ? '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ok lg" id="bgo">✔ 拿好了</button></div>' : ''}<div id="tans"></div>`;
-  const col = (nm, n, cls, per, btns) => `<div class="bcol"><div class="bhd">${nm}</div><div class="bbody">${grp(n, cls, per) || '<span class="muted">（空）</span>'}</div>${showN ? `<div class="bn">${n} 個${nm}</div>` : ''}<div class="bbtns">${btns}</div></div>`;
-  const draw = () => {
-    $('#bmat').innerHTML =
-      col('百', S.h, 'bk100', 5, `<button class="bb" data-a="h+">＋1</button><button class="bb" data-a="h-">－1</button>${S.h ? '<button class="bb wide" data-a="hb">✂️ 拆 1 片 → 10 條十</button>' : ''}`) +
-      col('十', S.t, 'bk10', 5, `<button class="bb" data-a="t+">＋1</button><button class="bb" data-a="t-">－1</button>${S.t >= 10 ? '<button class="bb wide gold" data-a="tB">🔗 10 條綁成 1 片百</button>' : ''}${S.t ? '<button class="bb wide" data-a="tb">✂️ 拆 1 條 → 10 個一</button>' : ''}`) +
-      col('一', S.o, 'bk1', 5, `<button class="bb" data-a="o+">＋1</button><button class="bb" data-a="o-">－1</button>${S.o >= 10 ? '<button class="bb wide gold" data-a="oB">🔗 10 個綁成 1 條十</button>' : ''}`);
-    $('#bmat').querySelectorAll('.bb').forEach(b => b.onclick = () => act(b.dataset.a));
-    inp({ blk: [S.h, S.t, S.o] });
-  };
-  const act = a => {
-    if (busy()) return; sTap();
-    const lim = { h: 19, t: 99, o: 99 };
-    if (a[1] === '+') { if (S[a[0]] < lim[a[0]]) S[a[0]]++; }
-    else if (a[1] === '-') { if (S[a[0]] > 0) S[a[0]]--; }
-    else if (a === 'hb' && S.h > 0 && S.t <= 89) { S.h--; S.t += 10; P('把 1 片百拆成 10 條十'); }
-    else if (a === 'tb' && S.t > 0 && S.o <= 89) { S.t--; S.o += 10; P('把 1 條十拆成 10 個一'); }
-    else if (a === 'tB' && S.t >= 10) { S.t -= 10; S.h++; P('把 10 條十綁成 1 片百'); }
-    else if (a === 'oB' && S.o >= 10) { S.o -= 10; S.t++; P('把 10 個一綁成 1 條十'); }
-    draw();
-  };
-  draw();
-  if (showN) {
-    $('#bgo').onclick = () => {
-      if (busy()) return; const v = S.h * 100 + S.t * 10 + S.o, ok = v === q.n, d = String(q.n).split('').map(Number);
-      const tag = ok ? '' : [S.h, S.t, S.o].slice().sort().join() === d.slice().sort().join() ? '百、十、一放錯位置' : '用積木表示數不熟';
-      answered(ok, { txt: `${S.h} 個百 ${S.t} 個十 ${S.o} 個一（${v}）`, tag });
-    };
-  } else uiNum($('#tans'), { fields: q.fields });
-};
-
-// =========================================================
-// 🔭 估算：數線
-// =========================================================
-function nlSVG(lo, flag, label, opt = {}) {
-  const X = v => 30 + (v - lo) * 5.4;
-  let s = `<line x1="30" y1="60" x2="570" y2="60" stroke="#23323f" stroke-width="4"/>`;
-  for (let v = lo; v <= lo + 100; v += 10) { const big = (v - lo) % 50 === 0; s += `<line x1="${X(v)}" y1="${big ? 44 : 50}" x2="${X(v)}" y2="${big ? 76 : 70}" stroke="#23323f" stroke-width="${big ? 4 : 2}"/><text x="${X(v)}" y="${big ? 100 : 94}" font-size="${v % 100 === 0 ? 24 : 15}" text-anchor="middle" font-weight="${v % 100 === 0 ? 900 : 500}" fill="${v % 100 === 0 ? '#23323f' : '#7b8794'}">${v}</text>`; }
-  if (opt.pick != null) { const x = X(opt.pick); s += `<circle cx="${x}" cy="60" r="20" fill="none" stroke="#2fa84f" stroke-width="5"/>`; }
-  if (flag != null) { const x = X(flag); s += `<g class="nlflag"><line x1="${x}" y1="60" x2="${x}" y2="18" stroke="#e2493b" stroke-width="4"/><rect x="${x - 2}" y="-6" width="${String(label).length * 15 + 16}" height="28" rx="6" fill="#e2493b"/><text x="${x + 6}" y="15" font-size="21" font-weight="900" fill="#fff">${label}</text><circle cx="${x}" cy="60" r="8" fill="#e2493b"/></g>`; }
-  return `<svg class="nl" viewBox="0 -10 600 120" style="touch-action:none">${s}</svg>`;
-}
-TOOLS.numline = (A, q) => {
-  if (q.mode === 'one') {
-    const lo = Math.floor(q.x / 100) * 100; let p = lo + 50, placed = false, tries = 0;
-    A.innerHTML = `<div id="nlbox" style="touch-action:none"></div><div class="clkbtns" id="nlbtn"><button class="opt" data-d="-10">◀ 10</button><button class="opt" data-d="-1">◀ 1</button><button class="opt" data-d="1">1 ▶</button><button class="opt" data-d="10">10 ▶</button></div><div class="row" style="justify-content:center"><button class="btn ok lg" id="nlgo">✔ 放好了</button></div><div id="tans"></div>`;
-    const draw = () => { $('#nlbox').innerHTML = `<div class="muted" style="text-align:center">一小格是 10。拖紅旗子，或按按鈕移動。</div>` + nlSVG(lo, p, q.x); };
-    const box = $('#nlbox'); let dragOn = false;
-    const nlv = e => { const svg = box.querySelector('svg'), R = svg.getBoundingClientRect(); return Math.max(lo, Math.min(lo + 100, Math.round(lo + ((e.clientX - R.left) / R.width * 600 - 30) / 5.4))); };
-    box.addEventListener('pointerdown', e => { if (busy() || placed || !e.target.closest('svg')) return; dragOn = true; try { box.setPointerCapture(e.pointerId); } catch (_) { } const v = nlv(e); if (v !== p) { p = v; draw(); } });
-    box.addEventListener('pointermove', e => { if (!dragOn) return; const v = nlv(e); if (v !== p) { p = v; draw(); } });
-    box.addEventListener('pointerup', () => { if (dragOn) P(`拖旗子到約 ${p}`, 'nl'); dragOn = false; }); box.addEventListener('pointercancel', () => { dragOn = false; });
-    draw();
-    A.querySelectorAll('#nlbtn .opt').forEach(b => b.onclick = () => { if (busy() || placed) return; sTap(); p = Math.max(lo, Math.min(lo + 100, p + +b.dataset.d)); draw(); });
-    $('#nlgo').onclick = () => {
-      if (busy() || placed) return;
-      if (Math.abs(p - q.x) <= 2) {
-        placed = true; p = q.x; draw(); P(`把 ${q.x} 放對位置 ✔`); $('#nlbtn').remove(); $('#nlgo').remove(); fbSay('放對了！', 'good');
-        const T = $('#tans'); T.innerHTML = `<div class="stask">${q.x} 離哪一個整百比較近？</div><div class="nlch"></div>`;
-        G.tagFn = () => '找最接近的整百（看離哪邊近）不熟';
-        uiChoice(T.querySelector('.nlch'), { type: 'choice', choices: [{ t: String(lo), v: lo }, { t: String(lo + 100), v: lo + 100 }], answer: q.H });
-        return;
-      }
-      tries++; sBad(); shake($('#nlbox')); P(`位置放錯（放在約 ${p}）`);
-      if (tries >= 3) { p = q.x; draw(); fbSay(`${q.x} 在 ${Math.floor(q.x / 10) * 10} 和 ${Math.floor(q.x / 10) * 10 + 10} 中間，幫你放好了 👀`); setTimeout(guard(() => $('#nlgo').click()), 1200); return; }
-      fbSay(`再看看：${q.x} 在 ${Math.floor(q.x / 10) * 10} 和 ${Math.floor(q.x / 10) * 10 + 10} 中間`, 'bad');
-    };
-    return;
-  }
-  // 兩個數：各自找最接近的整百，再算
-  const parts = [{ x: q.a, H: q.A, pick: null }, { x: q.b, H: q.B, pick: null }];
-  A.innerHTML = `<div id="nl2"></div><div id="tans"></div>`;
-  const draw = () => {
-    $('#nl2').innerHTML = parts.map((pt, i) => { const lo = Math.floor(pt.x / 100) * 100; return `<div class="nlcard ${pt.pick != null ? 'done' : ''}"><div class="stask">${pt.x} 最接近幾百？${pt.pick != null ? `<b style="color:var(--ok)">→ ${pt.pick}</b>` : ''}</div>${nlSVG(lo, pt.x, pt.x, { pick: pt.pick })}${pt.pick == null ? `<div class="row" style="justify-content:center"><button class="opt wide" data-i="${i}" data-v="${lo}">${lo}</button><button class="opt wide" data-i="${i}" data-v="${lo + 100}">${lo + 100}</button></div>` : ''}</div>`; }).join('');
-    $('#nl2').querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      if (busy()) return; const pt = parts[+b.dataset.i], v = +b.dataset.v;
-      if (v !== pt.H) { stageMiss('找最接近的整百不熟'); b.disabled = true; b.classList.add('no'); fbSay(`💡 看看 ${pt.x} 離哪一邊的整百比較近？`, 'bad'); return; }
-      sTap(); pt.pick = v; P(`${pt.x} → ${v} ✔`); fbSay(''); draw();
-      if (parts.every(x => x.pick != null)) stepPad($('#tans'), [{ pre: `${q.A} ${OPN[q.op]} ${q.B} ＝`, ans: q.ans, post: '' }], { tag: () => '整百的加減算錯', hint: `${q.A / 100} 個百 ${OPN[q.op]} ${q.B / 100} 個百 ＝ 幾個百？` }, () => toolFinish(`🎉 ${q.a} ${OPN[q.op]} ${q.b} 大約是 ${q.ans}！`));
-    });
-  };
-  draw();
-};
-
-// =========================================================
-// 🪙 錢：邊收邊數、往上數找錢、換錢
-// =========================================================
-const coinBtn = (v, s = 1) => moneySVG(v, s);
-TOOLS.coins = (A, q) => {
-  if (q.mode === 'count') {
-    const taken = [], left = q.list.map((v, i) => i); let bigFirst = true;
-    A.innerHTML = `<div class="ctable"><div class="clab">桌上的錢（點一下收起來）</div><div class="cbox" id="ctab"></div></div><div class="ctable"><div class="clab">收好的錢</div><div id="crows"></div>${q.ticker ? '<div class="ticker" id="tick"></div>' : ''}</div><div id="tans"></div>`;
-    const draw = () => {
-      $('#ctab').innerHTML = left.length ? left.map(i => `<button class="cbtn" data-k="${i}">${coinBtn(q.list[i], .9)}</button>`).join('') : '<span class="muted">收完了！</span>';
-      const kinds = [500, 100, 50, 10, 5, 1].filter(v => taken.some(i => q.list[i] === v));
-      $('#crows').innerHTML = kinds.map(v => `<div class="crow">${taken.filter(i => q.list[i] === v).map(() => coinBtn(v, .8)).join('')}</div>`).join('') || '<span class="muted">（還沒收）</span>';
-      if (q.ticker) { let s = 0; $('#tick').innerHTML = taken.length ? taken.map(i => (s += q.list[i])).join(' → ') : '收一個，就往上加一次'; }
-      $('#ctab').querySelectorAll('.cbtn').forEach(b => b.onclick = () => {
-        if (busy()) return; const i = +b.dataset.k, v = q.list[i];
-        if (bigFirst && left.some(j => q.list[j] > v)) { bigFirst = false; P('沒有先收大的錢'); }
-        sTap(); left.splice(left.indexOf(i), 1); taken.push(i); draw();
-        if (!left.length) { P(bigFirst ? '大的先收 ✔' : '收完了', 'order'); G.tagFn = g => g.vals[0] === q.ans - 100 || g.vals[0] === q.ans + 100 ? '數錢：漏數或多數一張百元' : '數錢：漏數或面額數錯'; uiNum($('#tans'), { fields: [{ pre: '合起來是', ans: q.ans, post: '元' }] }); }
-      });
-    };
-    draw(); return;
-  }
-  if (q.mode === 'change') {
-    const added = []; let reached = false;
-    A.innerHTML = `<div class="upbox"><div class="clab">從 <b>${q.price}</b> 往上數到 <b>${q.pay}</b>：點下面的錢放上去</div><div class="upline" id="upl"></div><div id="upst" class="upst"></div></div>
-      <div class="tray">${[1, 5, 10, 50, 100].map(v => `<button data-add="${v}">${coinBtn(v)}</button>`).join('')}</div><div id="tans"></div>`;
-    const sum = () => added.reduce((s, v) => s + v, 0);
-    const draw = () => {
-      let r = q.price;
-      $('#upl').innerHTML = `<span class="upstart">${q.price}</span>` + added.map((v, i) => `<button class="upc" data-r="${i}">${coinBtn(v, .7)}<span>${(r += v)}</span></button>`).join('');
-      $('#upl').querySelectorAll('.upc').forEach(b => b.onclick = () => { if (busy() || reached) return; added.splice(+b.dataset.r, 1); draw(); });
-      const now = q.price + sum();
-      $('#upst').innerHTML = now === q.pay ? `<b style="color:var(--ok)">數到 ${q.pay} 了！放上去的錢，就是要找回的錢。</b>` : `現在數到 <b>${now}</b>，還要往上數到 <b>${q.pay}</b>`;
-    };
-    A.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
-      if (busy() || reached) return; const v = +b.dataset.add;
-      if (q.price + sum() + v > q.pay) { sBad(); P(`想放 ${v} 元，會超過 ${q.pay}`); fbSay(`放 ${v} 元會超過 ${q.pay}，換小一點的錢`, 'bad'); return; }
-      sTap(); added.push(v); fbSay(''); draw();
-      if (q.price + sum() === q.pay) { reached = true; P(`往上數：${added.join('、')}`); G.tagFn = g => g.vals[0] === q.price ? '找錢：答成東西的價錢' : '找錢：把放上去的錢合起來數錯'; uiNum($('#tans'), { fields: [{ pre: '要找回', ans: q.ans, post: '元' }] }); }
-    });
-    draw(); return;
-  }
-  // 換錢
-  const done = Array(q.n).fill(false), per = q.big / q.small, u = q.small >= 100 ? '張' : '個';
-  A.innerHTML = `<div class="ctable"><div class="clab">點一下大錢，換成 ${q.small} 元</div><div class="cbox" id="exb"></div></div><div id="tans"></div>`;
-  const draw = () => {
-    $('#exb').innerHTML = done.map((d, i) => d ? `<div class="exg">${Array(per).fill(coinBtn(q.small, .62)).join('')}</div>` : `<button class="cbtn" data-i="${i}">${coinBtn(q.big)}</button>`).join('');
-    $('#exb').querySelectorAll('.cbtn').forEach(b => b.onclick = () => {
-      if (busy()) return; sTap(); done[+b.dataset.i] = true; P(`換開了 ${done.filter(Boolean).length} ${q.big >= 100 ? '張' : '個'} ${q.big} 元`, 'ex'); draw();
-      if (done.every(Boolean)) { G.tagFn = () => '換錢（幾個小錢換一個大錢）不熟'; uiNum($('#tans'), { fields: [{ pre: '可以換', ans: q.ans, post: u }] }); }
-    });
-  };
-  draw();
-};
-
 // =========================================================
 // 🚌🍬⚖️ 文字題：點題目裡的數字列式 → 算（直式／一組一組數）
 // =========================================================
@@ -3619,8 +3577,7 @@ function eqBuild(box, chips, ops, S, next, opt = {}) {
   let x = null, o = null, y = null, wrong = 0, lock = false;
   const draw = () => {
     box.innerHTML = `<div class="eqrow ${lock ? 'lock' : ''}"><button class="eqs ${x === null ? 'empty' : ''}" data-s="x">${x ?? '?'}</button><button class="eqs op ${o === null ? 'empty' : ''}" data-s="o">${o ? OPN[o] : '?'}</button><button class="eqs ${y === null ? 'empty' : ''}" data-s="y">${y ?? '?'}</button><span class="eqeq">＝ ？</span></div>
-    ${lock ? '' : `<div class="eqhelp">點數字放進算式，再選中間的 ${ops.map(v => OPN[v]).join('、')}</div>
-    <div class="chips">${chips.map((c, k) => `<button class="chip ${c.res ? 'res' : ''}" data-c="${k}">${c.lab}${c.res ? '<small>剛剛算的</small>' : ''}</button>`).join('')}<span class="chipsep"></span>${ops.map(v => `<button class="chip opc" data-o="${v}">${OPN[v]}</button>`).join('')}</div>
+    ${lock ? '' : `<div class="chips">${chips.map((c, k) => `<button class="chip ${c.res ? 'res' : ''}" data-c="${k}">${c.lab}${c.res ? '' : ''}</button>`).join('')}<span class="chipsep"></span>${ops.map(v => `<button class="chip opc" data-o="${v}">${OPN[v]}</button>`).join('')}</div>
     <div class="row" style="justify-content:center"><button class="btn ok lg" id="eqgo" ${x === null || o === null || y === null ? 'disabled' : ''}>✔ 列好了</button></div>`}`;
     if (lock) return;
     box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const v = chips[+b.dataset.c].v; if (x === null) x = v; else y = v; draw(); });
@@ -3644,240 +3601,417 @@ function eqBuild(box, chips, ops, S, next, opt = {}) {
   draw();
 }
 function mulCalc(box, a, b, em, then) {
-  box.innerHTML = `<div class="calchd">${b} 組，每組 ${a} 個。點每一組，一組一組往上數：</div><div id="grp"></div><div id="mpad"></div>`;
+  box.innerHTML = `<div class="calchd">${b} 組，每組 ${a} 個</div><div id="grp"></div><div id="mpad"></div>`;
   groupsTool(box.querySelector('#grp'), b, a, em || '●');
   stepPad(box.querySelector('#mpad'), [{ pre: `${a} × ${b} ＝`, ans: a * b }], { tag: () => '乘法算錯', hint: `${a}、${a * 2}、${a * 3}……一組加 ${a} 個` }, then);
 }
 function calcStage(box, S, then, em) {
   if (S.op === '×') return mulCalc(box, S.a, S.b, em, then);
   if (S.a < 10 && S.b < 10) return stepPad(box, [{ pre: `${S.a} ${OPN[S.op]} ${S.b} ＝`, ans: S.ans }], { tag: () => S.op === '+' ? '一位數加法算錯' : '一位數減法算錯' }, then);
-  box.innerHTML = `<div class="calchd">用直式算算看：</div><div class="vsub"></div>`;
+  box.innerHTML = `<div class="vsub"></div>`;
   uiVert(box.querySelector('.vsub'), { a: S.a, b: S.b, op: S.op, ans: S.ans }, {
     done: miss => { miss.forEach(mm => { G.smiss = (G.smiss || 0) + 1; (G.stags = G.stags || []).push(vertTag(mm, S.op === '-')); }); P(miss.length ? `直式 ${S.a} ${OPN[S.op]} ${S.b} 想錯 ${miss.length} 步` : `直式 ${S.a} ${OPN[S.op]} ${S.b} 全對`); setTimeout(guard(then), 900); }
   });
 }
+
+// =========================================================
+// 🧭 出題原則（2026-12-28 老師）：
+//   1. 第一次一定自己想、自己做，畫面不可以先洩漏答案或步驟
+//   2. 答錯或按 💡 以後，才出現輔助（數線、累加、排排、一步一步帶）
+//   3. 不靠文字說明操作：不知道怎麼按，就用 👆 示範手勢
+// =========================================================
+const aidOn = () => !!(G && (G.attempt > 0 || G.usedHint));
+function onAid(fn) { G.onAid = fn; if (aidOn()) fireAid(); }
+function fireAid() { if (G && G.onAid && !G.aidDone) { G.aidDone = true; G.onAid(); } }
+// 👆 示範手勢：前兩次遇到這種操作會自動出現；之後停 10 秒沒動才出現。只示範「按哪裡」，不示範答案
+function handDemo(key, pts) {
+  const box = app.querySelector('.q-right'); if (!box || ctlOn) return;
+  const g = G, i = G.i, seen = D.seen.hand = D.seen.hand || {}; let el = null, k = 0, on = true, tm = 0;
+  const stop = () => { on = false; clearTimeout(tm); if (el) el.remove(); };
+  const step = () => {
+    if (!on || G !== g || G.i !== i || !box.isConnected || G.locked) return stop();
+    const f = pts[k++ % pts.length], R = box.getBoundingClientRect(); let p = typeof f === 'function' ? f() : null;
+    if (typeof f === 'string') { const t = box.querySelector(f); if (t) { const r = t.getBoundingClientRect(); p = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } }
+    if (p) { if (!el) { el = document.createElement('div'); el.className = 'hand'; el.textContent = '👆'; box.append(el); } el.style.transform = `translate(${p.x - R.left + box.scrollLeft - 14}px,${p.y - R.top + box.scrollTop}px)`; el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }
+    tm = setTimeout(step, 850);
+  };
+  box.addEventListener('pointerdown', () => { if (on) { stop(); seen[key] = (seen[key] || 0) + 1; } }, { capture: true, once: true });
+  tm = setTimeout(step, (seen[key] || 0) < 2 ? 600 : 10000);
+}
+
+// 🕰️ 時鐘：自己轉指針；經過幾小時直接回答，答錯才出現走過的路線
+TOOLS.clock = (A, q) => {
+  let m = q.start, fixed = false, aid = false, drags = 0, btns = 0;
+  const set = q.mode === 'set', timed = /elapsed|elmin/.test(q.mode), unit = q.mode === 'elmin' ? 5 : 60;
+  const lo = set ? -1e9 : q.start - 780, hi = set ? 1e9 : q.start + 780, bs = set ? [-60, -5, 5, 60] : [-unit, unit];
+  const btn = d => `<button class="opt" data-d="${d}">${d < 0 ? '⟲ ' : ''}${Math.abs(d) === 60 ? '1 小時' : '5 分'}${d > 0 ? ' ⟳' : ''}</button>`;
+  A.innerHTML = `<div class="${timed ? 'two' : ''}"><div class="clkmain"><svg class="clk" viewBox="-40 -40 380 380" style="touch-action:none"></svg>${set || q.mode === 'elmin' ? '' : '<div class="clkday" id="clkday"></div>'}
+    <div class="clkbtns">${bs.map(btn).join('')}</div></div><div id="tans">${timed ? '' : '<div class="row" style="justify-content:center"><button class="btn ok lg" id="cgo">✔ 好了</button></div>'}</div></div>`;
+  const svg = A.querySelector('svg.clk');
+  const redraw = () => { svg.innerHTML = clockFace(m, { ring: aid && set && q.ring, base: aid && !set ? q.start : null, unit, nums: aid }); const d = $('#clkday'); if (d) d.textContent = dayLabel(m); };
+  const setM = v => { m = Math.max(lo, Math.min(hi, v)); redraw(); };
+  redraw();
+  const loc = e => { const R = svg.getBoundingClientRect(); const x = (e.clientX - R.left) / R.width * 380 - 190, y = (e.clientY - R.top) / R.height * 380 - 190; return { a: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), d: Math.hypot(x, y) }; };
+  let drag = null;
+  svg.onpointerdown = e => {
+    if (busy() || fixed || ctlOn) return; const p = loc(e); if (p.d > 175) return;
+    const dm = angDiff(p.a, mod(m, 60) * 6), dh = angDiff(p.a, mod(m, 720) / 2);
+    drag = { hand: (p.d > 100 || dm <= dh) ? 'min' : 'hr', last: p.a }; try { svg.setPointerCapture(e.pointerId); } catch (_) { } e.preventDefault();
+  };
+  svg.onpointermove = e => { if (!drag) return; const p = loc(e); const d = ((p.a - drag.last + 540) % 360) - 180; drag.last = p.a; setM(m + (drag.hand === 'min' ? d / 6 : d * 2)); };
+  svg.onpointerup = svg.onpointercancel = () => { if (!drag) return; drag = null; drags++; setM(Math.round(m / 5) * 5); P(`拖指針轉 ${drags} 次`, 'drag'); live(); };
+  A.querySelectorAll('.clkbtns .opt').forEach(b => b.onclick = () => { if (busy() || fixed) return; sTap(); btns++; setM(Math.round(m) + +b.dataset.d); P(`按按鈕走 ${btns} 次`, 'btn'); });
+  onAid(() => { aid = true; if (timed) m = q.start; redraw(); });
+  handDemo('clock', [0, 30, 60, 90].map(x => () => { const R = svg.getBoundingClientRect(), a = (mod(m, 60) * 6 + x) * Math.PI / 180, r = R.width * .27; return { x: R.left + R.width / 2 + Math.sin(a) * r, y: R.top + R.height / 2 - Math.cos(a) * r }; }));
+  if (timed) {
+    G.tagFn = g => { const v = g.vals[0]; if (q.mode === 'elmin') return v === q.mins / 5 ? '把分針走的「大格數」當成分鐘（沒有 5 個一數）' : '經過幾分鐘算錯'; if (v === q.d + 1) return '數「點」不數「格」：把開始那一點也算進去'; if (v === q.end / 60 || v === (q.end / 60) % 12) return '把「幾點」當成「經過幾小時」'; if (q.start < 720 && q.end > 720) return '跨過中午 12 點就算錯'; return '經過幾小時數錯'; };
+    return uiNum($('#tans'), { fields: [q.mode === 'elapsed' ? { pre: '', ans: q.d, post: '小時' } : { pre: '', ans: q.mins, post: '分鐘' }] });
+  }
+  $('#cgo').onclick = () => {
+    if (busy() || fixed) return; m = Math.round(m); const diff = m - q.start; let ok, tag, txt;
+    if (set) {
+      const tm = mod(q.target, 720); ok = mod(m, 720) === tm; txt = clockRead(m);
+      tag = ok ? '' : mod(m, 60) === tm % 60 ? '時針（幾點）撥錯' : Math.floor(mod(m, 720) / 60) === Math.floor(tm / 60) ? '分針（幾分）撥錯：5 分 5 分數不熟' : '時針、分針都撥錯';
+    } else {
+      const want = (q.mode === 'after' ? 1 : -1) * q.d * 60; ok = diff === want; txt = tName(m); P(`轉了 ${+(diff / 60).toFixed(1)} 小時，停在 ${clockRead(m)}`);
+      tag = ok ? '' : diff % 60 ? '分針沒有回到 12（不是整點）' : Math.abs(diff - want) === 60 ? '往後（往回）數時多數或少數一小時' : Math.sign(diff) !== Math.sign(want) ? '轉錯方向' : '推算時刻不熟';
+    }
+    const r = answered(ok, { txt, tag }); if (ok || r === 'shown') fixed = true;
+  };
+};
+
+// 🧱 積木：點 ＋ 拿積木；點百板會拆成 10 條，滿 10 條可以綁起來
+TOOLS.blocks = (A, q) => {
+  const S = Object.assign({}, q.start), mk = q.mode === 'build', K = { h: ['百', 'bk100'], t: ['十', 'bk10'], o: ['一', 'bk1'] };
+  const grp = (n, cls) => { let h = ''; for (let i = 0; i < n; i++) h += `<i class="${cls}"></i>` + ((i + 1) % 5 === 0 && i < n - 1 ? '<b class="bgap"></b>' : ''); return h; };
+  A.innerHTML = mk ? '<div class="bmat" id="bmat"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn ok lg" id="bgo">✔ 好了</button></div>' : '<div class="two"><div class="bmat" id="bmat"></div><div id="tans"></div></div>';
+  const draw = () => {
+    $('#bmat').innerHTML = ['h', 't', 'o'].map(k => `<div class="bcol"><div class="bhd">${K[k][0]}</div><button class="bbody ${!mk && k === 'h' && S.h ? 'cut' : ''}" data-a="${mk ? k + '+' : k === 'h' ? 'hb' : ''}">${grp(S[k], K[k][1])}</button><div class="bbtns">${mk ? `<button class="bb" data-a="${k}-">－</button><button class="bb plus" data-a="${k}+">＋</button>` : k === 't' && S.t >= 10 ? '<button class="bb wide gold" data-a="tB">🔗 綁 10 條</button>' : k === 'h' && S.h ? '<button class="bb wide" data-a="hb">✂️ 拆開</button>' : ''}</div></div>`).join('');
+    $('#bmat').querySelectorAll('[data-a]').forEach(b => b.onclick = () => b.dataset.a && act(b.dataset.a)); inp({ blk: [S.h, S.t, S.o] });
+  };
+  const act = a => {
+    if (busy()) return;
+    if (a[1] === '+') { if (S[a[0]] < 12) S[a[0]]++; } else if (a[1] === '-') { if (S[a[0]] > 0) S[a[0]]--; }
+    else if (a === 'hb') { if (!S.h || S.t > 89) return; S.h--; S.t += 10; P('把 1 片百拆成 10 條十'); }
+    else if (a === 'tB') { if (S.t < 10) return; S.t -= 10; S.h++; P('把 10 條十綁成 1 片百'); }
+    sTap(); draw();
+  };
+  draw(); handDemo(mk ? 'blk' : 'blkcut', mk ? ['[data-a="h+"]', '[data-a="t+"]', '[data-a="o+"]'] : ['.bb.wide', '.slot']);
+  if (!mk) return uiNum($('#tans'), { fields: q.fields });
+  $('#bgo').onclick = () => {
+    if (busy()) return; const v = S.h * 100 + S.t * 10 + S.o, ok = v === q.n;
+    const tag = ok ? '' : [S.h, S.t, S.o].sort().join() === String(q.n).padStart(3, '0').split('').map(Number).sort().join() ? '百、十、一放錯位置' : '用積木表示數不熟';
+    answered(ok, { txt: `${S.h} 個百 ${S.t} 個十 ${S.o} 個一（${v}）`, tag });
+  };
+};
+
+// 🔭 估算：在 0～1000 的線上點出最接近的整百；答錯才放大給他看
+function nlSVG(lo, flag, label, opt = {}) {
+  const X = v => 30 + (v - lo) * 5.4;
+  let s = `<line x1="30" y1="60" x2="570" y2="60" stroke="#23323f" stroke-width="4"/>`;
+  for (let v = lo; v <= lo + 100; v += 10) { const big = (v - lo) % 50 === 0; s += `<line x1="${X(v)}" y1="${big ? 44 : 50}" x2="${X(v)}" y2="${big ? 76 : 70}" stroke="#23323f" stroke-width="${big ? 4 : 2}"/><text x="${X(v)}" y="${big ? 100 : 94}" font-size="${v % 100 === 0 ? 24 : 15}" text-anchor="middle" font-weight="${v % 100 === 0 ? 900 : 500}" fill="${v % 100 === 0 ? '#23323f' : '#7b8794'}">${v}</text>`; }
+  if (opt.pick != null) { const x = X(opt.pick); s += `<circle cx="${x}" cy="60" r="20" fill="none" stroke="#2fa84f" stroke-width="5"/>`; }
+  if (flag != null) { const x = X(flag); s += `<g class="nlflag"><line x1="${x}" y1="60" x2="${x}" y2="18" stroke="#e2493b" stroke-width="4"/><rect x="${x - 2}" y="-6" width="${String(label).length * 15 + 16}" height="28" rx="6" fill="#e2493b"/><text x="${x + 6}" y="15" font-size="21" font-weight="900" fill="#fff">${label}</text><circle cx="${x}" cy="60" r="8" fill="#e2493b"/></g>`; }
+  return `<svg class="nl" viewBox="0 -10 600 120" style="touch-action:none">${s}</svg>`;
+}
+const nlZoom = x => `<div class="nlcard">${nlSVG(Math.floor(x / 100) * 100, x, x)}</div>`;
+TOOLS.numline = (A, q) => {
+  if (q.mode === 'one') {
+    let p = null; const X = v => 34 + v * .632;
+    A.innerHTML = `<div class="nlcard" id="nlbox"></div><div id="nlaid"></div><div class="row" style="justify-content:center"><button class="btn ok lg" id="nlgo" disabled>✔ 好了</button></div>`;
+    const draw = () => {
+      let s = `<line x1="24" y1="50" x2="676" y2="50" stroke="#23323f" stroke-width="5"/>`;
+      for (let v = 0; v <= 1000; v += 100) s += `<g ${TAP} class="nlp" data-v="${v}"><rect x="${X(v) - 31}" y="8" width="62" height="92" fill="transparent"/><circle cx="${X(v)}" cy="50" r="${p === v ? 20 : 11}" fill="${p === v ? '#2fa84f' : '#fff'}" stroke="#23323f" stroke-width="4"/><text x="${X(v)}" y="94" font-size="22" font-weight="900" text-anchor="middle" fill="${p === v ? '#1d7835' : '#23323f'}">${v}</text></g>`;
+      $('#nlbox').innerHTML = `<svg viewBox="0 0 700 108" style="width:100%;display:block">${s}</svg>`;
+      $('#nlbox').querySelectorAll('.nlp').forEach(g => g.onclick = () => { if (busy()) return; sTap(); p = +g.dataset.v; draw(); $('#nlgo').disabled = false; }); inp({ nl: p });
+    };
+    draw(); onAid(() => { $('#nlaid').innerHTML = nlZoom(q.x); }); handDemo('nl', ['[data-v="200"]', '[data-v="500"]', '[data-v="800"]']);
+    $('#nlgo').onclick = () => { if (busy() || p == null) return; const lo = Math.floor(q.x / 100) * 100; answered(p === q.H, { txt: String(p), tag: p === lo || p === lo + 100 ? '找最接近的整百（看離哪邊近）不熟' : '不知道這個數在哪兩個整百中間' }); };
+    return;
+  }
+  A.innerHTML = '<div id="nlaid"></div><div id="tans"></div>';
+  onAid(() => { $('#nlaid').innerHTML = nlZoom(q.a) + nlZoom(q.b); });
+  const real = q.op === '+' ? q.a + q.b : q.a - q.b;
+  G.tagFn = g => g.vals[0] === real ? '直接算出準確答案，沒有先估成整百' : g.vals[0] % 100 ? '沒有先估成整百' : '找最接近的整百不熟';
+  uiNum($('#tans'), { fields: [{ pre: '大約是', ans: q.ans, post: '' }] });
+};
+
+// 🪙 錢：自己數、自己找錢、自己換；不顯示目前合計
+const coinBtn = (v, s = 1) => moneySVG(v, s), coinU = v => v >= 100 ? '張' : '個';
+TOOLS.coins = (A, q) => {
+  if (q.mode === 'count') {
+    const taken = [], left = q.list.map((v, i) => i); let aid = false;
+    A.innerHTML = '<div class="two"><div><div class="ctable"><div class="cbox" id="ctab"></div></div><div class="ctable got"><div id="crows"></div></div></div><div id="tans"></div></div>';
+    const draw = () => {
+      $('#ctab').innerHTML = left.map(i => `<button class="cbtn" data-k="${i}">${coinBtn(q.list[i], 1.25)}</button>`).join('');
+      $('#crows').innerHTML = [500, 100, 50, 10, 5, 1].map(v => { const n = taken.filter(i => q.list[i] === v); return n.length ? `<div class="crow">${n.map(i => `<button class="cbtn" data-b="${i}">${coinBtn(v, .85)}</button>`).join('')}${aid ? `<b class="csub">${n.length} ${coinU(v)} ${v} 元</b>` : ''}</div>` : ''; }).join('') || '<div class="cempty">⬇️</div>';
+      A.querySelectorAll('.cbtn').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const go = b.dataset.k !== undefined, i = +(go ? b.dataset.k : b.dataset.b), f = go ? left : taken, t = go ? taken : left; f.splice(f.indexOf(i), 1); t.push(i); P(`排好 ${taken.length}／${q.list.length} 個錢`, 'cn'); draw(); });
+    };
+    draw(); onAid(() => { aid = true; taken.push(...left.splice(0)); draw(); }); handDemo('coin', ['#ctab .cbtn', '#crows', '#ctab .cbtn:last-child', '#crows']);
+    G.tagFn = g => Math.abs(g.vals[0] - q.ans) === 100 ? '數錢：漏數或多數一張百元' : Math.abs(g.vals[0] - q.ans) === 50 ? '數錢：50 元數錯' : g.vals[0] === q.list.length ? '數成「有幾個錢」，沒有看面額' : '數錢：漏數或面額數錯';
+    return uiNum($('#tans'), { fields: [{ pre: '', ans: q.ans, post: '元' }] });
+  }
+  if (q.mode === 'change') {
+    const put = [];
+    A.innerHTML = `<div class="shopc"><div class="shc"><span>🛍️ 東西</span><b class="ptag">${q.price} 元</b></div><div class="shc"><span>客人給</span>${coinBtn(q.pay, 1.2)}</div></div><div class="ctable got"><div class="clab">找給客人</div><div class="cbox" id="chg"></div></div><div id="chaid"></div>
+      <div class="tray">${[100, 50, 10, 5, 1].map(v => `<button data-add="${v}">${coinBtn(v, 1.35)}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn ok lg" id="chgo">✔ 找好了</button></div>`;
+    let aid = false; const sum = () => put.reduce((s, v) => s + v, 0);
+    const draw = () => {
+      $('#chg').innerHTML = put.map((v, i) => `<button class="cbtn" data-r="${i}">${coinBtn(v, 1)}</button>`).join('') || '<div class="cempty">⬇️</div>';
+      $('#chg').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); put.splice(+b.dataset.r, 1); draw(); });
+      if (aid) { let r = q.price; $('#chaid').innerHTML = `<div class="cup-line"><b>${q.price}</b>${put.slice().sort((x, y) => x - y).map(v => `<span>＋${v}</span><b>${r += v}</b>`).join('')}<em>要數到 ${q.pay}</em></div>`; }
+      inp({ put: put.slice() });
+    };
+    A.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if (busy() || put.length >= 26) return; sTap(); put.push(+b.dataset.add); put.sort((x, y) => y - x); draw(); });
+    $('#chgo').onclick = () => {
+      if (busy()) return; if (!put.length) return toast('先放要找的錢'); const s = sum(), d = s - q.ans; P(`找了 ${s} 元`);
+      answered(!d, { txt: `${s} 元`, tag: !d ? '' : s === q.price ? '找錢：答成東西的價錢' : d === 100 || d === 10 || d === 110 ? '找錢：湊整後忘了少算 1 個十或 1 個百' : s + q.price > q.pay ? '找錢：找太多' : '找錢：找太少' });
+    };
+    draw(); onAid(() => { aid = true; draw(); }); handDemo('change', ['[data-add="10"]', '#chg']); return;
+  }
+  // 換錢：先想；答錯才可以點開來看
+  const done = Array(q.n).fill(false), per = q.big / q.small; let aid = false;
+  A.innerHTML = '<div class="two"><div class="ctable"><div class="cbox" id="exb"></div></div><div id="tans"></div></div>';
+  const draw = () => {
+    $('#exb').innerHTML = done.map((d, i) => d ? `<div class="exg">${Array(per).fill(coinBtn(q.small, .75)).join('')}</div>` : `<button class="cbtn ${aid ? 'pulse' : ''}" data-i="${i}">${coinBtn(q.big, 1.6)}</button>`).join('') + `<div class="exto">⬇️ 換成 ${coinBtn(q.small, 1.5)}</div>`;
+    $('#exb').querySelectorAll('.cbtn').forEach(b => b.onclick = () => { if (busy() || !aid) return; sTap(); done[+b.dataset.i] = true; P(`點開 ${done.filter(Boolean).length} 個大錢來看`, 'ex'); draw(); });
+  };
+  draw(); onAid(() => { aid = true; draw(); });
+  G.tagFn = g => g.vals[0] === per && q.n > 1 ? '換錢：只換了 1 個，沒有全部換' : '換錢（幾個小錢換一個大錢）不熟';
+  uiNum($('#tans'), { fields: [{ pre: '', ans: q.ans, post: coinU(q.small) }] });
+};
+
+// 🚌🍬⚖️ 文字題：自己列式、自己算、自己決定要算幾步；錯了才一步一步帶
+const calcOf = (x, o, y) => o === '+' ? x + y : o === '-' ? x - y : x * y;
 TOOLS.story = (A, q) => {
-  let si = 0; const chips = q.chips.map(v => ({ v, lab: String(v) })), done = [], NO = ['①', '②', '③'];
+  if (G.attempt > 0) return storyGuide(A, q);
+  const base = q.chips.map(v => ({ v })), rows = []; let cur = {}, r = '';
+  A.innerHTML = `<div class="two"><div><div id="eqs"></div>${q.ops.includes('×') ? '' : '<div class="scr"><canvas id="sc" width="800" height="300"></canvas><button class="btn sm" id="scx">🧽</button></div>'}</div><div id="tpad"></div></div>`;
+  if ($('#sc')) { SC = makeScratch($('#sc')); $('#scx').onclick = () => SC && SC.clear(); }
+  const chips = () => base.concat(rows.map((w, i) => ({ v: w.r, res: i }))), full = () => cur.x && cur.o && cur.y;
+  const lab = c => c ? c.v : '', line = w => `${w.x.v} ${OPN[w.o]} ${w.y.v} ＝ ${w.r}`;
+  const draw = () => {
+    $('#eqs').innerHTML = `${rows.map((w, i) => `<div class="stdone">${line(w)}${i === rows.length - 1 ? '<button class="rowx" id="undo">✕</button>' : ''}</div>`).join('')}
+      <div class="eqrow"><button class="eqs ${cur.x ? '' : 'empty'}" data-s="x">${lab(cur.x)}</button><button class="eqs op ${cur.o ? '' : 'empty'}" data-s="o">${cur.o ? OPN[cur.o] : ''}</button><button class="eqs ${cur.y ? '' : 'empty'}" data-s="y">${lab(cur.y)}</button><span class="eqeq">＝</span><span class="eqs res ${full() ? 'f' : ''}">${r}</span></div>
+      <div class="chips">${chips().map((c, k) => `<button class="chip ${c.res != null ? 'res' : ''}" data-c="${k}">${c.v}</button>`).join('')}<span class="chipsep"></span>${q.ops.map(v => `<button class="chip opc" data-o="${v}">${OPN[v]}</button>`).join('')}</div>
+      <div class="row" style="justify-content:center;visibility:${full() && r ? 'visible' : 'hidden'}"><button class="btn lg" id="more" ${rows.length > 2 ? 'disabled' : ''}>➕ 還要再算</button><button class="btn ok lg" id="fin">✔ 這是答案</button></div>`;
+    const E = $('#eqs');
+    E.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const c = chips()[+b.dataset.c]; if (!cur.x) cur.x = c; else cur.y = c; r = ''; draw(); });
+    E.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); cur.o = b.dataset.o; r = ''; draw(); });
+    E.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if (busy()) return; delete cur[b.dataset.s]; r = ''; draw(); });
+    if ($('#undo')) $('#undo').onclick = () => { if (busy()) return; rows.pop(); cur = {}; r = ''; draw(); };
+    $('#more').onclick = () => { if (busy() || !r) return; sTap(); rows.push(Object.assign({}, cur, { r: +r })); P(`列式 ${line(rows[rows.length - 1])}`); cur = {}; r = ''; draw(); };
+    $('#fin').onclick = fin; inp({ eq: [lab(cur.x), cur.o, lab(cur.y), r] });
+  };
+  $('#tpad').innerHTML = padHTML().replace(/<button class="go".*?<\/button>/, '');
+  $('#tpad').querySelectorAll('button').forEach(b => b.onclick = () => { if (busy()) return; if (!full()) { shake($('#eqs .eqrow')); return; } sTap(); const n = b.dataset.n; r = n === 'del' ? r.slice(0, -1) : (r + n).slice(0, 4); draw(); });
+  const tagOf = all => {
+    const tv = w => { const f = c => c.res != null ? tv(all[c.res]) : c.v; return calcOf(f(w.x), w.o, f(w.y)); }, S = q.stages, z = all[all.length - 1];
+    if (tv(z) === S[S.length - 1].ans) { const b = all.find(w => calcOf(w.x.v, w.o, w.y.v) !== w.r); return `${b.o === '+' ? '加法' : b.o === '-' ? '減法' : '乘法'}計算錯（列式是對的）`; }
+    const same = (w, s) => [w.x.v, w.y.v].sort().join() === [s.a, s.b].sort().join(), w0 = all.find(w => same(w, S[0]));
+    if (w0 && w0.o === '-' && S[0].op === '-' && w0.x.v !== S[0].a) return '減法前後放反了（全部的數要放前面）';
+    if (w0 && w0.o !== S[0].op) return OPTAG[w0.o + S[0].op] || '運算符號選錯';
+    if (S.length > 1 && w0 && all.length < S.length) return '只算了第一步，就當成答案';
+    if (S.length > 1 && w0) { const w1 = all[1]; return w1 && w1.o !== S[1].op ? '第二步' + (OPTAG[w1.o + S[1].op] || '運算符號選錯') : '第二步用錯數字'; }
+    return S.length > 1 ? '不知道要先算什麼' : '列式的數字選錯';
+  };
+  const fin = () => {
+    if (busy() || !r) return; const all = rows.concat(Object.assign({}, cur, { r: +r })), txt = all.map(line).join('，');
+    const ok = all.every(w => calcOf(w.x.v, w.o, w.y.v) === w.r) && +r === q.stages[q.stages.length - 1].ans;
+    P(`自己列式：${txt}`); if (ok) return answered(true, { txt });
+    freeMiss(tagOf(all), txt, () => storyGuide(A, q));
+  };
+  draw(); handDemo('story', ['[data-c="0"]', '.eqs[data-s="x"]']);
+};
+// 第一次自己做錯了：先記下來，再換成一步一步帶
+function freeMiss(tag, txt, then) {
+  const q = G.qs[G.i]; G.freeTxt = txt; G.free = tag; stageMiss(tag); G.attempt = 1; G.locked = true;
+  if (!q.extra) { G.first[G.i] = false; keepRound(); }
+  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok: false, att: 0, extra: !!q.extra, given: txt, want: q.wantT || String(q.ans), tag, sec: Math.round((Date.now() - G.qT0) / 1000), hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), q: qWire(q), tch: ctlOn || undefined });
+  $('#hint').style.display = ''; fbSay('差一點！我們一步一步來 👇', 'bad'); shake($('#ans'));
+  setTimeout(guard(() => { G.locked = false; SC = null; fbSay(''); then(); }), 1500);
+}
+function storyGuide(A, q) {
+  let si = 0; const chips = q.chips.map(v => ({ v, lab: String(v) })), done = [];
   A.innerHTML = `<div id="stdone"></div><div id="stg"></div>`;
   const stage = () => {
     const S = q.stages[si];
     $('#stdone').innerHTML = done.map(d => `<div class="stdone">✔ ${d}</div>`).join('');
     $('#stg').innerHTML = `<div class="stask">${S.ask}</div><div class="eqb"></div><div class="calc"></div>`;
     eqBuild($('#stg .eqb'), chips, q.ops, S, () => calcStage($('#stg .calc'), S, () => {
-      done.push(`${q.stages.length > 1 ? NO[si] + ' ' : ''}${S.a} ${OPN[S.op]} ${S.b} ＝ ${S.ans}`);
+      done.push(`${S.a} ${OPN[S.op]} ${S.b} ＝ ${S.ans}`);
       if (!chips.some(c => c.v === S.ans && c.res)) chips.push({ v: S.ans, lab: String(S.ans), res: true });
-      si++;
-      if (si < q.stages.length) return stage();
-      $('#stdone').innerHTML = done.map(d => `<div class="stdone">✔ ${d}</div>`).join(''); $('#stg').innerHTML = '';
-      toolFinish('🎉 列式、計算都對了！');
+      si++; if (si < q.stages.length) return stage();
+      $('#stdone').innerHTML = done.map(d => `<div class="stdone">✔ ${d}</div>`).join(''); $('#stg').innerHTML = ''; toolFinish('🎉 這次做對了！');
     }, q.em), { strict: false });
   };
   stage();
-};
+}
 
-// =========================================================
-// 🍓 乘法的意義：擺盤子、看圖列式、連加變乘法
-// =========================================================
+// 🍓 乘法的意義：擺盤子、看圖列式、連加變乘法。算式三格都自己填
 TOOLS.plates = (A, q) => {
-  const { k, n, em } = q, S = { a: k, op: '×', b: n, ans: k * n };
-  const finishMul = box => mulCalc(box, k, n, em, () => toolFinish(`🎉 ${k} × ${n} ＝ ${k * n}`));
+  const { k, n, em } = q, mulF = [{ pre: '', ans: k, post: '×' }, { pre: '', ans: n, post: '＝' }, { pre: '', ans: k * n, post: '' }];
+  const ask = (box, f) => {
+    G.tagFn = g => { const [a, b, c] = g.vals; return a === n && b === k && n !== k ? '「每份幾個 × 幾份」順序放反了' : a === k && b === n ? '乘法算錯' : a === k ? '有幾份數錯' : '不知道乘法算式怎麼列'; };
+    uiNum(box, { fields: f || mulF });
+  };
+  const grp = box => onAid(() => { box.innerHTML = '<div id="grp"></div>'; groupsTool(box.firstChild, n, k, em); });
   if (q.mode === 'build') {
-    const pl = [];
-    A.innerHTML = `<div class="plates" id="pl"></div><div class="row" style="justify-content:center;margin-top:8px" id="plb"><button class="btn" id="padd">🍽️ 拿一個盤子</button><button class="btn" id="prm">拿走一個盤子</button><button class="btn ok lg" id="pgo">✔ 擺好了</button></div><div id="st2"></div>`;
+    const pl = []; let lock = false;
+    A.innerHTML = '<div class="plates" id="pl"></div><div id="st2"><div class="row" style="justify-content:center;margin-top:8px"><button class="btn ok lg" id="pgo">✔ 擺好了</button></div></div>';
     const draw = () => {
-      $('#pl').innerHTML = pl.length ? pl.map((c, i) => `<button class="plate" data-i="${i}">${Array(c).fill(`<span>${em}</span>`).join('')}<small>${c ? '' : '點我放水果'}</small></button>`).join('') : '<span class="muted">按「拿一個盤子」開始</span>';
-      $('#pl').querySelectorAll('.plate').forEach(b => b.onclick = () => { if (busy() || lock) return; sTap(); const i = +b.dataset.i; pl[i] = pl[i] >= 9 ? 0 : pl[i] + 1; draw(); });
-      inp({ pl: pl.slice() });
+      $('#pl').innerHTML = pl.map((c, i) => `<button class="plate" data-i="${i}">${Array(c).fill(`<span>${em}</span>`).join('')}${lock ? '' : `<b class="px" data-x="${i}">✕</b>`}</button>`).join('') + (lock || pl.length >= 8 ? '' : '<button class="plate add" id="padd">＋🍽️</button>');
+      $('#pl').querySelectorAll('[data-i]').forEach(b => b.onclick = e => { if (busy() || lock) return; sTap(); const i = +b.dataset.i; if (e.target.dataset.x !== undefined) pl.splice(i, 1); else pl[i] = pl[i] >= 9 ? 0 : pl[i] + 1; draw(); });
+      if ($('#padd')) $('#padd').onclick = () => { if (busy()) return; sTap(); pl.push(0); draw(); }; inp({ pl: pl.slice() });
     };
-    let lock = false;
-    $('#padd').onclick = () => { if (busy() || lock || pl.length >= 8) return; sTap(); pl.push(0); draw(); };
-    $('#prm').onclick = () => { if (busy() || lock) return; pl.pop(); draw(); };
     $('#pgo').onclick = () => {
-      if (busy() || lock) return;
-      if (pl.length === n && pl.every(c => c === k)) {
-        lock = true; P(`擺了 ${n} 盤，每盤 ${k} 個 ✔`); $('#plb').remove(); fbSay('擺好了！現在寫成乘法算式 👇', 'good');
-        $('#st2').innerHTML = '<div class="stask">每盤幾個 × 有幾盤：</div><div class="eqb"></div><div class="calc"></div>';
-        return eqBuild($('#st2 .eqb'), [{ v: k, lab: `每盤 ${k} 個` }, { v: n, lab: `${n} 盤` }], ['+', '×'], S, () => finishMul($('#st2 .calc')), { strict: true });
-      }
-      P(`擺成 ${pl.length} 盤：${pl.join('、')}`); stageMiss(pl.length !== n ? '盤數擺錯' : '每盤的個數擺錯'); shake($('#pl'));
-      fbSay(pl.length !== n ? `要擺 ${n} 盤喔，現在有 ${pl.length} 盤` : `每一盤都要放 ${k} 個`, 'bad');
+      if (busy() || lock) return; const ok = pl.length === n && pl.every(c => c === k); P(`擺成 ${pl.length} 盤：${pl.join('、')}`);
+      if (ok) { lock = true; sTap(); draw(); fbSay(''); return ask($('#st2')); }
+      const r = answered(false, { txt: `擺成 ${pl.length} 盤：${pl.join('、')}`, tag: pl.length === k && pl.every(c => c === n) ? '「每盤幾個」和「有幾盤」弄反了' : pl.length !== n ? '盤數擺錯' : '每盤的個數擺錯' });
+      if (r === 'retry') fbSay(pl.length !== n ? '數數看，盤子的數量對不對？' : '看看每一盤，水果的數量對不對？', 'bad');
     };
-    draw(); return;
+    draw(); handDemo('plate', ['#padd', '.plate[data-i="0"]', '.plate[data-i="0"]']); return;
   }
-  if (q.mode === 'add') {
-    const on = [];
-    A.innerHTML = `<div class="addrow" id="adr"></div><div class="muted" style="text-align:center">點每一個 ${k}，數數看有幾個 ${k}</div><div id="st2"></div>`;
-    const draw = () => {
-      $('#adr').innerHTML = Array(n).fill(0).map((_, i) => `<button class="addend ${on.includes(i) ? 'on' : ''}" data-i="${i}">${k}<small>${on.includes(i) ? on.indexOf(i) + 1 : ''}</small></button>`).join('<span class="addplus">＋</span>');
-      $('#adr').querySelectorAll('.addend').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const i = +b.dataset.i; if (on.includes(i)) on.splice(on.indexOf(i), 1); else on.push(i); P(`點了 ${on.length} 個 ${k}`, 'add'); draw(); });
-    };
-    draw();
-    $('#st2').innerHTML = '<div class="stask">寫成乘法：</div><div class="calc"></div>';
-    return stepPad($('#st2 .calc'), [{ pre: '', ans: k, post: '×' }, { pre: '', ans: n, post: '' }], { tag: g => g[0] === n && g[1] === k ? '「每份幾個 × 幾份」順序放反了' : g[0] === k ? '連加的個數數錯' : '連加改寫成乘法不熟', hint: `每次加的是 ${k}，一共加了幾個 ${k}？` }, () => toolFinish(`🎉 ${Array(n).fill(k).join('＋')} ＝ ${k} × ${n}`));
-  }
-  // see / story：看圖（或文字）列式 → 一盤一盤數
-  A.innerHTML = `${q.mode === 'see' ? '<div class="pgrp"></div>' : ''}<div class="stask">${q.mode === 'see' ? '每盤幾個 × 有幾盤：' : '一份有幾個 × 有幾份：'}</div><div class="eqb"></div><div class="calc"></div>`;
-  if (q.mode === 'see') A.querySelector('.pgrp').innerHTML = `<div class="plates">${Array(n).fill(`<div class="plate">${Array(k).fill(`<span>${em}</span>`).join('')}</div>`).join('')}</div>`;
-  const chips = shuffle(uniq([k, n, k + n])).map(v => ({ v, lab: String(v) }));
-  eqBuild(A.querySelector('.eqb'), chips, ['+', '×'], S, () => { const pg = A.querySelector('.pgrp'); if (pg) pg.remove(); finishMul(A.querySelector('.calc')); }, { strict: true });
+  if (q.mode === 'add') { A.innerHTML = `<div class="addrow big">${Array(n).fill(k).join(' ＋ ')}</div><div id="st2"></div>`; return ask($('#st2'), [{ pre: '＝', ans: k, post: '×' }, { pre: '', ans: n, post: '' }]); }
+  A.innerHTML = '<div id="pgrp"></div><div id="st2"></div>';
+  if (q.mode === 'see') $('#pgrp').innerHTML = `<div class="plates">${Array(n).fill(`<div class="plate">${Array(k).fill(`<span>${em}</span>`).join('')}</div>`).join('')}</div>`;
+  grp($('#pgrp')); ask($('#st2'));
 };
 
-// =========================================================
-// 🌋 乘法陣列：一排一排數
-// =========================================================
+// 🌋 九九乘法：先自己想；答錯或按提示才出現點點圖
 TOOLS.array = (A, q) => {
-  const { a, b } = q;
-  const head = q.mode === 'more1' ? `<div class="muted" style="text-align:center">淺色的是 ${a} × ${b - 1}（${b - 1} 排），黃框是多出來的那一排</div>` : q.mode === 'diff' ? `<div class="muted" style="text-align:center">${b} 排，每排 ${a} 個。點排排數一數，${a} × ${q.c} 是幾排？多出幾排？</div>` : '';
-  A.innerHTML = `${head}<div id="arr"></div><div id="tans"></div>`;
-  groupsTool($('#arr'), b, a, '●', { rows: true, pre: q.mode === 'more1' ? b - 1 : 0, mark: q.mode === 'more1' ? b - 1 : -1 });
+  const { a, b } = q; A.innerHTML = '<div id="two"><div id="arr"></div><div id="tans"></div></div>';
+  onAid(() => { $('#two').className = 'two'; groupsTool($('#arr'), b, a, '●', { rows: true, pre: q.mode === 'more1' ? b - 1 : q.mode === 'diff' ? q.c : 0, mark: q.mode === 'more1' ? b - 1 : -1 }); });
+  G.tagFn = g => { const v = g.vals[0]; return q.mode === 'more1' ? (v === 1 ? '多 1 排，答成「1」（要看一排有幾個）' : '乘法多 1 倍是多多少，不清楚') : q.mode === 'diff' ? (v === (b - q.c) * a ? '答成多幾個，不是多幾排' : '乘法差幾倍不清楚') : v === a * (b - 1) || v === a * (b + 1) ? '乘法少數或多數一排' : `${a} 的乘法不熟`; };
   uiNum($('#tans'), { fields: q.fields });
 };
 
-// =========================================================
-// 📏 直尺：可以移動鉛筆，也可以一格一格點來數
-// =========================================================
+// 📏 直尺：可以拖鉛筆；一格一格的記號，答錯或按提示才出現
 TOOLS.ruler = (A, q) => {
-  const cm = 46, x0 = 25, max = 12, len = q.e - q.s; let off = 0; const marks = [];
-  A.innerHTML = `<div class="rwrap"><svg class="rsvg" viewBox="0 0 ${max * cm + 50} 190" style="touch-action:none"></svg></div>
-    ${q.points ? '' : `<div class="clkbtns"><button class="opt wide" data-d="-1">◀ 鉛筆往左 1 公分</button><button class="opt wide" data-d="1">鉛筆往右 1 公分 ▶</button></div>`}
-    <div class="muted" style="text-align:center">點尺上的格子，可以一格一格做記號來數</div><div id="tans"></div>`;
+  const cm = 46, x0 = 25, max = 12, len = q.e - q.s; let off = 0, aid = false; const marks = [];
+  A.innerHTML = `<div class="rwrap"><svg class="rsvg" viewBox="0 0 ${max * cm + 50} 175" style="touch-action:none"></svg></div>${q.points ? '' : '<div class="clkbtns"><button class="opt" data-d="-1">◀</button><button class="opt" data-d="1">▶</button></div>'}<div id="tans"></div>`;
   const svg = A.querySelector('svg');
   const draw = () => {
-    const s = q.s + off, e = q.e + off;
-    let g = '';
-    if (q.points) {
-      g += `<circle cx="${x0 + s * cm}" cy="50" r="9" fill="#e2493b"/><text x="${x0 + s * cm}" y="32" text-anchor="middle" font-size="22" font-weight="900">甲</text><circle cx="${x0 + e * cm}" cy="50" r="9" fill="#e2493b"/><text x="${x0 + e * cm}" y="32" text-anchor="middle" font-size="22" font-weight="900">乙</text><line x1="${x0 + s * cm}" y1="50" x2="${x0 + e * cm}" y2="50" stroke="#e2493b" stroke-dasharray="6 5" stroke-width="2"/>`;
-    } else {
-      const y = 30, h = 26, x1 = x0 + s * cm, x2 = x0 + e * cm;
-      g += `<g class="pencil"><rect x="${x1}" y="${y}" width="${x2 - x1 - 22}" height="${h}" fill="${q.color}" stroke="#23323f" stroke-width="2"/><polygon points="${x2 - 22},${y} ${x2},${y + h / 2} ${x2 - 22},${y + h}" fill="#f6d7a7" stroke="#23323f" stroke-width="2"/><polygon points="${x2 - 7},${y + h / 2 - 4} ${x2},${y + h / 2} ${x2 - 7},${y + h / 2 + 4}" fill="#23323f"/></g>`;
-      g += `<line x1="${x1}" y1="${y - 6}" x2="${x1}" y2="${y + h + 14}" stroke="#e2493b" stroke-dasharray="4 3" stroke-width="2"/><line x1="${x2}" y1="${y - 6}" x2="${x2}" y2="${y + h + 14}" stroke="#e2493b" stroke-dasharray="4 3" stroke-width="2"/>`;
-    }
+    const s = q.s + off, e = q.e + off; let g = '';
+    if (q.points) g += [[s, '甲'], [e, '乙']].map(([v, t]) => `<circle cx="${x0 + v * cm}" cy="62" r="9" fill="#e2493b"/><text x="${x0 + v * cm}" y="42" text-anchor="middle" font-size="24" font-weight="900" fill="#23323f">${t}</text>`).join('') + `<line x1="${x0 + s * cm}" y1="62" x2="${x0 + e * cm}" y2="62" stroke="#e2493b" stroke-dasharray="6 5" stroke-width="3"/>`;
+    else { const y = 40, h = 34, x1 = x0 + s * cm, x2 = x0 + e * cm; g += `<g class="pencil"><rect x="${x1}" y="${y}" width="${x2 - x1 - 26}" height="${h}" fill="${q.color}" stroke="#23323f" stroke-width="2"/><polygon points="${x2 - 26},${y} ${x2},${y + h / 2} ${x2 - 26},${y + h}" fill="#f6d7a7" stroke="#23323f" stroke-width="2"/><polygon points="${x2 - 8},${y + h / 2 - 5} ${x2},${y + h / 2} ${x2 - 8},${y + h / 2 + 5}" fill="#23323f"/></g>`; }
     g += `<rect x="6" y="90" width="${max * cm + 38}" height="70" rx="6" fill="#fff3c4" stroke="#b8952a" stroke-width="2"/>`;
-    marks.forEach((c, i) => { const x = x0 + c * cm; g += `<rect x="${x + 2}" y="92" width="${cm - 4}" height="66" fill="#ffd6d1"/><path d="M${x + 4} 90 Q ${x + cm / 2} 74 ${x + cm - 4} 90" fill="none" stroke="#e2493b" stroke-width="3"/><text x="${x + cm / 2}" y="${84 - 2}" text-anchor="middle" font-size="16" font-weight="900" fill="#e2493b">${i + 1}</text>`; });
-    for (let i = 0; i <= max * 2; i++) { const x = x0 + i * cm / 2, big = i % 2 === 0; g += `<line x1="${x}" y1="90" x2="${x}" y2="${90 + (big ? 24 : 13)}" stroke="#23323f" stroke-width="${big ? 2.5 : 1.3}"/>`; if (big) g += `<text x="${x}" y="${90 + 48}" text-anchor="middle" font-size="20" font-weight="900">${i / 2}</text>`; }
-    for (let c = 0; c < max; c++) g += `<rect ${TAP} class="rcell" data-c="${c}" x="${x0 + c * cm}" y="90" width="${cm}" height="70" fill="transparent"/>`;
+    marks.forEach((c, i) => { const x = x0 + c * cm; g += `<rect x="${x + 2}" y="92" width="${cm - 4}" height="66" fill="#ffc9c2"/><text x="${x + cm / 2}" y="154" text-anchor="middle" font-size="17" font-weight="900" fill="#c0392b">${i + 1}</text>`; });
+    for (let i = 0; i <= max * 2; i++) { const x = x0 + i * cm / 2, big = i % 2 === 0; g += `<line x1="${x}" y1="90" x2="${x}" y2="${big ? 114 : 103}" stroke="#23323f" stroke-width="${big ? 2.5 : 1.3}"/>`; if (big) g += `<text x="${x}" y="136" text-anchor="middle" font-size="21" font-weight="900" fill="#23323f">${i / 2}</text>`; }
+    if (aid) for (let c = 0; c < max; c++) g += `<rect ${TAP} class="rcell" data-c="${c}" x="${x0 + c * cm}" y="90" width="${cm}" height="70" fill="transparent"/>`;
     svg.innerHTML = g;
-    svg.querySelectorAll('.rcell').forEach(r => r.onclick = () => { if (busy()) return; sTap(); const c = +r.dataset.c; const i = marks.indexOf(c); if (i >= 0) marks.splice(i, 1); else marks.push(c); P(`在尺上點了 ${marks.length} 格`, 'mk'); draw(); });
+    svg.querySelectorAll('.rcell').forEach(r => r.onclick = () => { if (busy()) return; sTap(); const c = +r.dataset.c, i = marks.indexOf(c); if (i >= 0) marks.splice(i, 1); else marks.push(c); P(`在尺上點了 ${marks.length} 格`, 'mk'); draw(); });
   };
-  const move = d => { const ns = q.s + off + d; if (ns < 0 || q.e + off + d > max) return; off += d; P(`鉛筆移到從 ${q.s + off} 開始`, 'mv'); draw(); };
-  A.querySelectorAll('.clkbtns .opt').forEach(b => b.onclick = () => { if (busy()) return; sTap(); move(+b.dataset.d); });
-  if (!q.points) { // 拖鉛筆
+  const to = o => { if (o === off || q.s + o < 0 || q.e + o > max) return; off = o; P(`鉛筆移到從 ${q.s + off} 開始`, 'mv'); draw(); };
+  A.querySelectorAll('.clkbtns .opt').forEach(b => b.onclick = () => { if (busy()) return; sTap(); to(off + +b.dataset.d); });
+  if (!q.points) {
     let dr = null;
-    svg.addEventListener('pointerdown', e => { if (busy() || !e.target.closest('.pencil')) return; const R = svg.getBoundingClientRect(); dr = { x: e.clientX, k: (max * cm + 50) / R.width, o: off }; try { svg.setPointerCapture(e.pointerId); } catch (_) { } });
-    svg.addEventListener('pointermove', e => { if (!dr) return; const d = Math.round((e.clientX - dr.x) * dr.k / cm), want = dr.o + d; if (want !== off && q.s + want >= 0 && q.e + want <= max) { off = want; P(`鉛筆移到從 ${q.s + off} 開始`, 'mv'); draw(); } });
+    svg.addEventListener('pointerdown', e => { if (busy() || !e.target.closest('.pencil')) return; dr = { x: e.clientX, k: (max * cm + 50) / svg.getBoundingClientRect().width, o: off }; try { svg.setPointerCapture(e.pointerId); } catch (_) { } });
+    svg.addEventListener('pointermove', e => { if (dr) to(dr.o + Math.round((e.clientX - dr.x) * dr.k / cm)); });
     svg.addEventListener('pointerup', () => { dr = null; }); svg.addEventListener('pointercancel', () => { dr = null; });
   }
-  draw();
+  draw(); onAid(() => { aid = true; draw(); });
   G.tagFn = g => { const v = g.vals[0]; if (v === q.e + off && q.s + off !== 0) return '直接讀終點刻度，沒有從起點算'; if (v === len + 1) return '數「刻度線」而不是數「格子」'; return '用直尺量長度不熟'; };
   uiNum($('#tans'), { fields: [{ pre: '', ans: len, post: '公分' }] });
 };
 
-// =========================================================
-// 🐑 周長：點每一條邊，沿著邊走一圈
-// =========================================================
+// 🐑 周長：自己想要加哪幾條邊；答錯或按提示才可以沿著邊走一圈
 TOOLS.fence = (A, q) => {
-  const walked = [], k = 30;
-  let geo;
-  if (q.shape === 'tri') { const P1 = [70, 200], P2 = [330, 200], P3 = [170, 50]; geo = { w: 400, h: 240, sides: [[P1, P2], [P1, P3], [P3, P2]], lab: [[200, 232], [100, 120], [270, 120]], show: [1, 1, 1] }; }
+  const walked = [], k = 30; let geo, aid = false;
+  if (q.shape === 'tri') { const P1 = [70, 200], P2 = [330, 200], P3 = [170, 50]; geo = { w: 400, h: 240, sides: [[P1, P2], [P1, P3], [P3, P2]], lab: [[200, 232], [92, 120], [285, 120]], show: [1, 1, 1] }; }
   else {
-    const L = q.sides[0] * k, W = q.sides[1] * k, x = 70, y = 40, c = [[x, y], [x + L, y], [x + L, y + W], [x, y + W]];
-    geo = { w: L + 150, h: W + 90, sides: [[c[0], c[1]], [c[1], c[2]], [c[2], c[3]], [c[3], c[0]]], lab: [[x + L / 2, y - 12], [x + L + 12, y + W / 2 + 8], [x + L / 2, y + W + 32], [x - 12, y + W / 2 + 8]], anchor: ['middle', 'start', 'middle', 'end'], show: q.shape === 'rect' ? [1, 1, 0, 0] : [1, 0, 0, 0] };
+    const L = q.sides[0] * k, W = q.sides[1] * k, x = 95, y = 40, c = [[x, y], [x + L, y], [x + L, y + W], [x, y + W]];
+    geo = { w: L + 200, h: W + 90, sides: [[c[0], c[1]], [c[1], c[2]], [c[2], c[3]], [c[3], c[0]]], lab: [[x + L / 2, y - 12], [x + L + 12, y + W / 2 + 8], [x + L / 2, y + W + 32], [x - 12, y + W / 2 + 8]], anchor: ['middle', 'start', 'middle', 'end'], show: q.shape === 'rect' ? [1, 1, 0, 0] : [1, 0, 0, 0] };
   }
-  let straight = false;
-  A.innerHTML = `<div class="fwrap"><svg class="fsvg" viewBox="0 0 ${geo.w} ${geo.h}" style="width:min(100%, ${Math.round(geo.w * 1.7)}px)"></svg></div>${q.shape === 'rope' ? '<div class="row" style="justify-content:center"><button class="btn gold" id="rope">🪢 把繩子剪開、拉直</button></div>' : ''}<div class="fstrip" id="fst"></div><div id="tans"></div>`;
+  A.innerHTML = `<div class="two"><div><div class="fwrap"><svg class="fsvg" viewBox="0 0 ${geo.w} ${geo.h}"></svg></div><div class="fstrip" id="fst"></div></div><div id="tans"></div></div>`;
   const svg = A.querySelector('svg');
   const draw = () => {
-    let g = '';
-    if (q.shape === 'rope' && straight) {
-      const a = q.sides[0] * 14, cols = ['#e2493b', '#1b6fa8', '#2fa84f', '#d9822b'];
-      svg.setAttribute('viewBox', `0 0 ${a * 4 + 60} 120`);
-      for (let i = 0; i < 4; i++) g += `<line x1="${30 + i * a}" y1="60" x2="${30 + (i + 1) * a}" y2="60" stroke="${cols[i]}" stroke-width="10"/><text x="${30 + i * a + a / 2}" y="40" text-anchor="middle" font-size="20" font-weight="900">${q.sides[0]}</text>`;
-      g += `<text x="${30 + a * 2}" y="100" text-anchor="middle" font-size="20" font-weight="900" fill="#7b8794">繩子拉直：${q.sides[0]} ＋ ${q.sides[0]} ＋ ${q.sides[0]} ＋ ${q.sides[0]}</text>`;
-      svg.innerHTML = g; $('#fst').innerHTML = '不管圍成什麼形狀，繩子都是這麼長'; return;
-    }
-    geo.sides.forEach((sd, i) => { const on = walked.indexOf(i); g += `<line ${TAP} class="fside ${on >= 0 ? 'on' : ''}" data-i="${i}" x1="${sd[0][0]}" y1="${sd[0][1]}" x2="${sd[1][0]}" y2="${sd[1][1]}"/>`; });
-    if (q.shape !== 'tri') g += `<rect x="${geo.sides[0][0][0]}" y="${geo.sides[0][0][1]}" width="${geo.sides[0][1][0] - geo.sides[0][0][0]}" height="${geo.sides[1][1][1] - geo.sides[1][0][1]}" fill="#d8f0ff" opacity=".5" pointer-events="none"/>`;
-    geo.sides.forEach((sd, i) => { const on = walked.indexOf(i), [lx, ly] = geo.lab[i], shown = geo.show[i] || on >= 0; g += `<text x="${lx}" y="${ly}" text-anchor="${geo.anchor ? geo.anchor[i] : 'middle'}" font-size="21" font-weight="900" fill="${geo.show[i] ? '#23323f' : '#9aa5b1'}" pointer-events="none">${shown ? q.sides[i] + '公分' : '?'}</text>`; if (on >= 0) { const mx = (sd[0][0] + sd[1][0]) / 2, my = (sd[0][1] + sd[1][1]) / 2; g += `<circle cx="${mx}" cy="${my}" r="13" fill="#2fa84f" pointer-events="none"/><text x="${mx}" y="${my + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" pointer-events="none">${on + 1}</text>`; } });
+    let g = ''; const on = i => walked.indexOf(i);
+    if (q.shape !== 'tri') g += `<rect x="${geo.sides[0][0][0]}" y="${geo.sides[0][0][1]}" width="${geo.sides[0][1][0] - geo.sides[0][0][0]}" height="${geo.sides[1][1][1] - geo.sides[1][0][1]}" fill="#d8f0ff" pointer-events="none"/>`;
+    else g += `<polygon points="${geo.sides.slice(0, 2).flat().concat([geo.sides[2][0]]).map(p => p.join()).join(' ')}" fill="#d8f0ff" pointer-events="none"/>`;
+    geo.sides.forEach((sd, i) => { g += `<line ${aid ? TAP : ''} class="fside ${on(i) >= 0 ? 'on' : ''}" data-i="${i}" x1="${sd[0][0]}" y1="${sd[0][1]}" x2="${sd[1][0]}" y2="${sd[1][1]}"/>`; });
+    geo.sides.forEach((sd, i) => { const [lx, ly] = geo.lab[i]; if (geo.show[i] || on(i) >= 0) g += `<text x="${lx}" y="${ly}" text-anchor="${geo.anchor ? geo.anchor[i] : 'middle'}" font-size="22" font-weight="900" fill="#fff" pointer-events="none">${q.sides[i]} 公分</text>`; if (on(i) >= 0) g += `<circle cx="${(sd[0][0] + sd[1][0]) / 2}" cy="${(sd[0][1] + sd[1][1]) / 2}" r="13" fill="#2fa84f" pointer-events="none"/><text x="${(sd[0][0] + sd[1][0]) / 2}" y="${(sd[0][1] + sd[1][1]) / 2 + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" pointer-events="none">${on(i) + 1}</text>`; });
     svg.innerHTML = g;
-    svg.querySelectorAll('.fside').forEach(l => l.onclick = () => { if (busy() || q.shape === 'rope') return; sTap(); const i = +l.dataset.i, p = walked.indexOf(i); if (p >= 0) walked.splice(p, 1); else walked.push(i); P(`沿著邊走了 ${walked.length}/${geo.sides.length} 條`, 'walk'); draw(); });
-    $('#fst').innerHTML = q.shape === 'rope' ? '這條繩子圍成正方形，每邊 ' + q.sides[0] + ' 公分' : walked.length ? walked.map(i => q.sides[i]).join(' ＋ ') + (walked.length === geo.sides.length ? '　（走完一圈了！）' : '') : '點每一條邊，沿著邊走一圈';
+    if (aid) svg.querySelectorAll('.fside').forEach(l => l.onclick = () => { if (busy()) return; sTap(); const i = +l.dataset.i, p = on(i); if (p >= 0) walked.splice(p, 1); else walked.push(i); P(`沿著邊走了 ${walked.length}/${geo.sides.length} 條`, 'walk'); draw(); });
+    $('#fst').textContent = aid ? (walked.length ? walked.map(i => q.sides[i]).join(' ＋ ') : '👆 沿著邊走一圈') : '';
   };
-  draw();
-  const rb = $('#rope'); if (rb) rb.onclick = () => { if (busy()) return; sTap(); straight = true; rb.remove(); P('把繩子拉直來看'); draw(); };
-  uiNum($('#tans'), { fields: [{ pre: '周長', ans: q.ans, post: '公分' }] });
+  draw(); onAid(() => { aid = true; draw(); });
+  const per = q.sides.reduce((s, v) => s + v, 0);
+  G.tagFn = g => { const v = g.vals[0]; return q.shape !== 'tri' && v === q.sides[0] + q.sides[1] ? '周長只加了兩條邊' : q.shape !== 'tri' && v === q.sides[0] * q.sides[1] ? '把周長算成長 × 寬' : q.sides.includes(v) ? '只寫了一條邊的長度' : v === per - q.sides[0] || v === per - q.sides[1] ? '周長漏加一條邊' : '周長計算錯'; };
+  uiNum($('#tans'), { fields: [{ pre: '', ans: q.ans, post: '公分' }] });
 };
 
-// =========================================================
-// ✏️ 個別單位：一枝一枝排
-// =========================================================
+// ✏️ 個別單位：一枝接一枝排；「哪一種比較長」先自己想，答錯才排給他看
 TOOLS.iterate = (A, q) => {
-  const D = 520, rows = q.units.map(u => Object.assign({ p: 0 }, u));
-  const nm = u => u.name || `${u.c[0]}鉛筆`;
-  A.innerHTML = `<div class="iwrap" id="iw"></div><div id="tans"></div>`;
+  const D0 = 520, rows = q.units.map(u => Object.assign({ p: 0 }, u)), nm = u => u.name || `${u.c[0]}鉛筆`, cmp = q.mode !== 'count';
+  A.innerHTML = '<div class="iwrap" id="iw"></div><div id="tans"></div>';
   const draw = () => {
-    $('#iw').innerHTML = `<div class="idesk" style="width:${D}px">${q.thing || '書桌'}</div>` + rows.map((u, r) => { const w = D / u.n; return `<div class="irow"><div class="itrack" style="width:${D}px">${Array(u.p).fill(0).map((_, i) => `<i class="ipen ${i >= u.n ? 'over' : ''}" style="left:${i * w}px;width:${w - 2}px;background:${u.c[1]}"></i>`).join('')}</div>
-      <div class="ibtns"><button class="btn sm" data-r="${r}" data-d="1">＋ 放一${u.name ? '個' : '枝'}${nm(u)}</button><button class="btn sm" data-r="${r}" data-d="-1">拿掉</button><span class="icount">${u.p ? `排了 ${u.p}` : ''}</span></div></div>`; }).join('');
-    $('#iw').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const u = rows[+b.dataset.r]; u.p = Math.max(0, Math.min(u.n + 2, u.p + +b.dataset.d)); P(`${nm(u)}排了 ${u.p} ${u.name ? '個' : '枝'}${u.p > u.n ? '（超出去了）' : u.p === u.n ? '（剛好排滿）' : ''}`, 'r' + b.dataset.r); draw(); });
+    $('#iw').innerHTML = `<div class="idesk" style="width:${D0}px">${q.thing || '書桌'}</div>` + rows.map((u, r) => { const w = D0 / u.n; return `<div class="irow"><div class="itrack" style="width:${D0}px">${Array(u.p).fill(0).map((_, i) => `<i class="ipen ${i >= u.n ? 'over' : ''}" style="left:${i * w}px;width:${w - 2}px;background:${u.c[1]}"></i>`).join('')}</div>
+      <div class="ibtns">${cmp ? `<b class="icount">${nm(u)}</b>` : ''}<button class="btn gold" data-r="${r}" data-d="1">＋<i class="ipen st" style="background:${u.c[1]}"></i></button><button class="btn" data-r="${r}" data-d="-1">－</button></div></div>`; }).join('');
+    $('#iw').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const u = rows[+b.dataset.r]; u.p = Math.max(0, Math.min(u.n + 2, u.p + +b.dataset.d)); P(`${nm(u)}排了 ${u.p}${u.p > u.n ? '（超出去了）' : u.p === u.n ? '（剛好排滿）' : ''}`, 'r' + b.dataset.r); draw(); });
   };
-  draw();
-  if (q.mode === 'count') { G.tagFn = g => g.vals[0] === rows[0].p && rows[0].p !== rows[0].n ? '排的時候沒有剛好排滿（超出或不夠）' : '用個別單位量長度不熟'; uiNum($('#tans'), { fields: q.fields }); }
-  else { G.tagFn = g => (g.v === 'A' || g.v === 1) ? '以為量出來數量多的比較長' : '個別單位比較不熟'; uiChoice($('#tans'), Object.assign({}, q, { type: 'choice' })); }
+  if (!cmp) {
+    draw(); handDemo('iter', ['[data-d="1"]']);
+    G.tagFn = g => g.vals[0] === rows[0].p && rows[0].p !== rows[0].n ? '排的時候沒有剛好排滿（超出或不夠）' : '用個別單位量長度不熟';
+    return uiNum($('#tans'), { fields: q.fields.map(f => Object.assign({}, f, { pre: '' })) });
+  }
+  onAid(draw); G.tagFn = g => (g.v === 'A' || g.v === 1) ? '以為量出來數量多的比較長' : '個別單位比較不熟'; uiChoice($('#tans'), Object.assign({}, q, { type: 'choice' }));
 };
 
-// =========================================================
-// 🫖 容量：倒倒看
-// =========================================================
+// 🫖 容量：自己倒、自己數
 TOOLS.pour = (A, q) => {
-  A.innerHTML = `<div class="pwrap" id="pw"></div><div id="tans"></div>`;
-  if (q.mode === 'tank') {
-    const st = [{ nm: '甲', lev: q.la, done: false }, { nm: '乙', lev: q.lb, done: false }];
-    const draw = () => {
-      $('#pw').innerHTML = st.map((s, i) => `<div class="pcol"><div class="jug ${s.done ? 'empty' : ''}">🫖<b>${s.nm}</b></div><div class="tank"><i style="height:${s.done ? s.lev * 100 : 0}%"></i></div><button class="btn sm" data-i="${i}" ${s.done ? 'disabled' : ''}>${s.done ? '倒完了' : `把${s.nm}倒進桶子`}</button></div>`).join('');
-      $('#pw').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); st[+b.dataset.i].done = true; P(`把${st[+b.dataset.i].nm}倒進桶子`); draw(); });
-    };
-    draw();
-  } else {
-    const st = [{ nm: '甲', n: q.a, p: 0, big: q.mode === 'diff' }, { nm: '乙', n: q.b, p: 0, big: false }];
-    const draw = () => {
-      $('#pw').innerHTML = st.map((s, i) => `<div class="pcol"><div class="bottle"><i style="height:${(1 - s.p / s.n) * 100}%"></i><b>${s.nm}</b></div>
-        <div class="cups">${Array(s.p).fill(`<span class="cup ${q.mode === 'diff' ? (s.big ? 'big' : 'small') : ''}"></span>`).join('')}</div>
-        <button class="btn sm" data-i="${i}" ${s.p >= s.n ? 'disabled' : ''}>${s.p >= s.n ? `倒完了（${s.p} 杯）` : `${s.nm}倒一${q.mode === 'diff' ? (s.big ? '大' : '小') : ''}杯`}</button></div>`).join('');
-      $('#pw').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); const s = st[+b.dataset.i]; if (s.p < s.n) s.p++; P(`${s.nm}倒了 ${s.p} 杯`, 'p' + b.dataset.i); draw(); });
-    };
-    draw();
-  }
-  G.tagFn = g => q.mode === 'diff' ? (g.v === 'Y' || g.v === 'Z' ? '杯子大小不同，也直接比杯數' : '容量比較不熟') : '容量比較不熟';
+  A.innerHTML = '<div class="pwrap" id="pw"></div><div id="tans"></div>';
+  const tank = q.mode === 'tank', diff = q.mode === 'diff', bg = q.big || [1, 0];
+  const st = tank ? [{ nm: '甲', lev: q.la, p: 0, n: 1 }, { nm: '乙', lev: q.lb, p: 0, n: 1 }] : [{ nm: '甲', n: q.a, p: 0, big: bg[0] }, { nm: '乙', n: q.b, p: 0, big: bg[1] }];
+  const draw = () => {
+    $('#pw').innerHTML = st.map((s, i) => `<button class="pcol" data-i="${i}">${tank ? `<div class="jug ${s.p ? 'empty' : ''}">🫖<b>${s.nm}</b></div><div class="tank"><i style="height:${s.p ? s.lev * 100 : 0}%"></i></div>` : `<div class="bottle"><i style="height:${(1 - s.p / s.n) * 100}%"></i><b>${s.nm}</b></div><div class="cups">${Array(s.p).fill(`<span class="cup ${diff ? (s.big ? 'big' : 'small') : ''}"></span>`).join('')}</div>`}${s.p < s.n ? '<span class="pgo">💧 倒</span>' : ''}</button>`).join('');
+    $('#pw').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (busy()) return; const s = st[+b.dataset.i]; if (s.p >= s.n) return; sTap(); s.p++; P(`${s.nm}倒了 ${s.p} ${tank ? '次' : '杯'}`, 'p' + b.dataset.i); draw(); });
+  };
+  draw(); handDemo('pour', ['.pcol[data-i="0"]', '.pcol[data-i="1"]']);
+  G.tagFn = g => diff ? (q.answer === 'N' ? '杯子大小不同，也直接比杯數' : g.v === 'N' ? '其實可以比，卻說不能確定' : '容量比較不熟') : '容量比較不熟';
   uiChoice($('#tans'), Object.assign({}, q, { type: 'choice' }));
 };
 
-// =========================================================
-// ⭐ 內部、外部、周界：先塗顏色分類
-// =========================================================
+// ⭐ 內部、外部、周界：直接把要的星星點出來
 const KCOL = { in: '#2fa84f', out: '#1b6fa8', edge: '#e8890c' }, KNM = { in: '內部', out: '外部', edge: '周界' };
 TOOLS.classify = (A, q) => {
-  const paint = q.pts.map(() => null); let brush = 'in', bad = [];
+  const one = q.pick || null, paint = q.pts.map(() => null); let brush = one || 'in', bad = [];
   const baseSVG = q.svg.replace(/<text[^>]*>⭐<\/text>/g, '').replace('</svg>', '');
-  A.innerHTML = `<div class="brushes" id="brs"></div><div class="fwrap" id="cls"></div>${q.mode === 'paint' ? '<div class="row" style="justify-content:center"><button class="btn ok lg" id="cgo2">✔ 塗好了</button></div>' : ''}<div id="tans"></div>`;
+  A.innerHTML = `<div class="brushes" id="brs"></div><div class="fwrap" id="cls"></div><div id="tans"><div class="row" style="justify-content:center"><button class="btn ok lg" id="cgo2">✔ 好了</button></div></div>`;
   const draw = () => {
-    $('#brs').innerHTML = ['in', 'out', 'edge'].map(k => `<button class="brush ${brush === k ? 'on' : ''}" data-b="${k}" style="--bc:${KCOL[k]}">● ${KNM[k]}</button>`).join('') + `<span class="muted" style="font-size:16px">先選顏色，再點星星</span>`;
-    $('#brs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { if (busy()) return; brush = b.dataset.b; draw(); });
+    $('#brs').innerHTML = one || q.mode !== 'paint' ? '' : ['in', 'out', 'edge'].map(k => `<button class="brush ${brush === k ? 'on' : ''}" data-b="${k}" style="--bc:${KCOL[k]}">${KNM[k]}</button>`).join('');
+    $('#brs').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); brush = b.dataset.b; draw(); });
     let g = baseSVG;
-    q.pts.forEach((p, i) => { const c = paint[i]; g += `<g ${TAP} class="cstar" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="21" fill="${c ? KCOL[c] : '#fff'}" fill-opacity="${c ? .85 : .01}" stroke="${bad.includes(i) ? '#c0392b' : c ? KCOL[c] : '#9aa5b1'}" stroke-width="${bad.includes(i) ? 5 : 2}" ${c ? '' : 'stroke-dasharray="4 3"'}/><text x="${p[0]}" y="${p[1] + 9}" text-anchor="middle" font-size="26" pointer-events="none">⭐</text></g>`; });
+    q.pts.forEach((p, i) => { const c = paint[i]; g += `<g ${TAP} class="cstar" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="21" fill="${c ? KCOL[c] : '#fff'}" fill-opacity="${c ? .85 : .01}" stroke="${bad.includes(i) ? '#c0392b' : c ? KCOL[c] : 'transparent'}" stroke-width="${bad.includes(i) ? 5 : 2}"/><text x="${p[0]}" y="${p[1] + 9}" text-anchor="middle" font-size="26" pointer-events="none">⭐</text></g>`; });
     $('#cls').innerHTML = g + '</svg>';
-    $('#cls').querySelectorAll('.cstar').forEach(s => s.onclick = () => { if (busy()) return; sTap(); const i = +s.dataset.i; paint[i] = paint[i] === brush ? null : brush; bad = bad.filter(x => x !== i); const cnt = k => paint.filter(x => x === k).length; P(`塗了：內部 ${cnt('in')}、外部 ${cnt('out')}、周界 ${cnt('edge')}`, 'paint'); draw(); });
+    $('#cls').querySelectorAll('.cstar').forEach(s => s.onclick = () => { if (busy()) return; sTap(); const i = +s.dataset.i; paint[i] = paint[i] === brush ? null : brush; bad = bad.filter(x => x !== i); P(`點了 ${paint.filter(Boolean).length} 顆`, 'paint'); draw(); });
   };
-  draw();
-  if (q.mode === 'paint') {
-    $('#cgo2').onclick = () => {
-      if (busy()) return;
-      if (paint.some(x => !x)) { toast('還有星星沒塗顏色喔'); return; }
-      bad = q.pts.map((p, i) => paint[i] === p[2] ? -1 : i).filter(i => i >= 0);
-      if (!bad.length) return toolFinish('🎉 全部分對了！');
-      const i = bad[0], want = q.pts[i][2], got = paint[i];
-      stageMiss(want === 'edge' ? `把周界上的當成${KNM[got]}` : got === 'edge' ? `把${KNM[want]}的當成周界` : '內部、外部分不清');
-      fbSay(`有 ${bad.length} 顆塗錯了（紅圈），再看看：剛好壓在邊線上的是「周界」`, 'bad'); draw();
+  draw(); if (q.mode === 'count' && !one) return uiNum($('#tans'), { fields: q.fields }); // 舊題目
+  handDemo('star', one ? ['.cstar'] : ['[data-b="edge"]', '.cstar', '[data-b="in"]', '.cstar']);
+  $('#cgo2').onclick = () => {
+    if (busy()) return; if (!paint.some(Boolean) || (!one && paint.some(x => !x))) { shake($('#cls')); return toast(one ? '先點星星' : '還有星星沒塗到'); }
+    const w = q.pts.map((p, i) => [i, p[2], paint[i]]).filter(([, t, g]) => one ? (t === one) !== (g === one) : t !== g), f = w[0];
+    const tag = !f ? '' : f[1] === 'edge' ? '把周界上的當成內部或外部' : one === 'edge' || f[2] === 'edge' ? `把${KNM[f[1]]}的當成周界` : one && !f[2] ? `漏掉${KNM[one]}的星星` : '內部、外部分不清';
+    const r = answered(!f, { txt: f ? `有 ${w.length} 顆不對` : '全對', tag }); if (f) { bad = w.map(x => x[0]); if (r === 'shown') bad.forEach(i => { paint[i] = q.pts[i][2]; }); draw(); }
+  };
+};
+
+// 🍒 雙胞胎字：把字放進句子的空格（每一格分開想，不能用猜的）
+TOOLS.fill = (A, q) => {
+  const v = q.ans.map(() => null); let f = 0;
+  const draw = (chk) => {
+    let i = 0;
+    A.innerHTML = `<div class="fillp">${q.s.replace(/□/g, () => { const k = i++; return `<button class="fslot ${k === f ? 'f' : ''} ${chk ? (v[k] === q.ans[k] ? 'good' : 'badv') : ''}" data-f="${k}">${v[k] || ''}</button>`; })}</div><div class="fchips">${q.chars.map(c => `<button class="fchip" data-c="${c}">${c}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn ok lg" id="flgo" ${v.includes(null) ? 'disabled' : ''}>✔ 好了</button></div>`;
+    A.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (busy()) return; f = +b.dataset.f; sTap(); draw(); });
+    A.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); v[f] = b.dataset.c; const n = v.indexOf(null); if (n >= 0) f = n; draw(); });
+    $('#flgo').onclick = () => {
+      if (busy()) return; const ok = v.every((c, k) => c === q.ans[k]);
+      const r = answered(ok, { txt: v.join('、'), tag: ok ? '' : `「${q.chars.join('、')}」分不清` }); draw(true);
+      if (r === 'retry') setTimeout(guard(() => { v.forEach((c, k) => { if (c !== q.ans[k]) v[k] = null; }); f = v.indexOf(null); draw(); }), 1100);
     };
-  } else uiNum($('#tans'), { fields: q.fields });
+    inp({ fill: v.slice() });
+  };
+  draw(); handDemo('fill', ['.fchip', '.fslot.f']);
 };
 
 // =========================================================
@@ -3888,8 +4022,7 @@ TOOLS.match = (A, q) => {
   const cards = shuffle(q.pairs.flatMap((p, k) => [{ w: p[0], k }, { w: p[1], k }])), done = new Set();
   let sel = -1, bad = [];
   const draw = () => {
-    A.innerHTML = `<div class="mcards">${cards.map((c, i) => `<button class="mcard ${done.has(c.k) ? 'ok' : ''} ${sel === i ? 'sel' : ''} ${bad.includes(i) ? 'bad' : ''}" data-i="${i}" ${done.has(c.k) ? 'disabled' : ''}>${c.w}</button>`).join('')}</div>
-      <div class="muted" style="text-align:center">配好了 ${done.size} / ${q.pairs.length} 對</div>`;
+    A.innerHTML = `<div class="mcards">${cards.map((c, i) => `<button class="mcard ${done.has(c.k) ? 'ok' : ''} ${sel === i ? 'sel' : ''} ${bad.includes(i) ? 'bad' : ''}" data-i="${i}" ${done.has(c.k) ? 'disabled' : ''}>${c.w}</button>`).join('')}</div>`;
     A.querySelectorAll('.mcard').forEach(b => b.onclick = () => tap(+b.dataset.i));
     inp({ done: done.size });
   };
@@ -3901,7 +4034,7 @@ TOOLS.match = (A, q) => {
     if (a.k === b.k) { done.add(a.k); sel = -1; tone([660, 880], .08, 'triangle', .08); P(`配對 ${a.w} ↔ ${b.w} ✔`); draw(); if (done.size === q.pairs.length) toolFinish('🎉 全部配對成功！'); return; }
     stageMiss(`把「${a.w}」和「${b.w}」當成相反詞`); bad = [sel, i]; sel = -1; draw(); fbSay('這兩個不是相反詞喔，再找找看', 'bad');
   };
-  draw();
+  draw(); handDemo('match', ['.mcard']);
 };
 
 // 🧩 句子積木：照順序點積木
@@ -3910,7 +4043,7 @@ TOOLS.sentbuild = (A, q) => {
   if (pool.map(x => x.i).join() === q.parts.map((_, i) => i).join() && pool.length > 1) pool.push(pool.shift());
   let seq = [];
   const draw = () => {
-    A.innerHTML = `<div class="sbline">${seq.length ? seq.map((k, n) => `<button class="sblk on" data-r="${n}">${pool[k].p}</button>`).join('') : '<span class="muted">點下面的積木，排在這裡</span>'}</div>
+    A.innerHTML = `<div class="sbline">${seq.length ? seq.map((k, n) => `<button class="sblk on" data-r="${n}">${pool[k].p}</button>`).join('') : '<span class="cempty">⬇️</span>'}</div>
       <div class="sbpool">${pool.map((x, k) => seq.includes(k) ? '' : `<button class="sblk" data-k="${k}">${x.p}</button>`).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="sbclr">全部拿回來</button><button class="btn ok lg" id="sbgo" ${seq.length < pool.length ? 'disabled' : ''}>✔ 排好了</button></div>`;
     A.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); seq.push(+b.dataset.k); draw(); });
@@ -3925,7 +4058,7 @@ TOOLS.sentbuild = (A, q) => {
     };
     inp({ seq: seq.slice() });
   };
-  draw();
+  draw(); handDemo('sb', ['[data-k="0"]', '[data-k="1"]']);
 };
 
 // 🏠 部首家族：先選部首，再點字
@@ -8137,7 +8270,7 @@ function noteWrong(q, tag, heavy) {
   G.wr = G.wr || [];
   const o = G.wr.find(w => w.qi === G.i);
   if (o) { o.heavy = o.heavy || heavy; o.tag = o.tag || tag; }
-  else G.wr.push({ qi: G.i, st: q.st, lv: q.lv || 0, tag: tag || '', heavy: !!heavy, text: stripHtml(q.text).slice(0, 60) });
+  else G.wr.push({ qi: G.i, st: q.st, lv: q.lv || 0, tag: tag || '', heavy: !!heavy, text: stripHtml(q.rec || q.text).slice(0, 60) });
 }
 function redoQ(q) {
   const c = JSON.parse(JSON.stringify(q));
@@ -8542,7 +8675,7 @@ function qWire(q) { const o = {}; for (const k in q) if (typeof q[k] !== 'functi
 // 事件：存在平板上，老師版收到（ack）才刪掉；離線時累積，連上再補傳
 function ev(e) {
   if (e.k === 'ans' || e.k === 'trace') LAST_ANS_T = Date.now();
-  if (e.k === 'ans' && !e.extra && !e.tch && e.att === 0 && typeof recordGrowth === 'function') {
+  if (e.k === 'ans' && !e.extra && !e.tch && e.att === 0 && !(e.ok && e.hint) && /* 看了提示才對的，不當成「自己會」 */ typeof recordGrowth === 'function') {
     const firstTag = e.tag || (Array.isArray(e.steps) && e.steps[0] ? vertTag(e.steps[0], e.q ? e.q.op === '-' : true) : '');
     recordGrowth(e.st, !!e.ok, firstTag);
   }
@@ -8817,7 +8950,7 @@ function startBoss(w, pushed) {
   G = { mode: 'boss', w, qs: shuffle(qs), i: 0, first: [], hp: n, hpMax: n, hearts: 3, coins: 0, combo: 0, t0: Date.now(), pushed: !!pushed };
   showQ();
 }
-function needAutoHint() { return G.mode === 'round' && !G.exam && (!!G.coach || (D.fail[G.st] || 0) >= 1 || !(D.seen.lv || {})[G.st + '_' + G.lv]); }
+function needAutoHint() { return !!G.coach || G.attempt > 0; } // 2026-12-28：第一次一定自己想，提示不可以自己跑出來
 function stopQ() { SC = null; }
 function dotsState() { return G.qs.map((x, k) => (G.first[k] === true ? 'r' : G.first[k] === false ? 'w' : '') + (x.extra || x.demo ? 'x' : '')); }
 
@@ -8826,7 +8959,7 @@ function showQ() {
   if (advStop()) return;
   setRpgLock(true);
   const q = G.qs[G.i];
-  G.attempt = G.first[G.i] === false && !q.extra ? 1 : 0; G.locked = false; G.afterWhy = null; G.lastTag = ''; G.qT0 = Date.now(); G.usedHint = false; G.stuckShown = false; G.proc = []; G.smiss = 0; G.stags = []; G.tagFn = null; G.vsteps = null;
+  G.attempt = G.first[G.i] === false && !q.extra ? 1 : 0; G.locked = false; G.afterWhy = null; G.lastTag = ''; G.qT0 = Date.now(); G.usedHint = false; G.stuckShown = false; G.proc = []; G.smiss = 0; G.stags = []; G.tagFn = null; G.vsteps = null; G.free = ''; G.onAid = null; G.aidDone = false;
   q.qid = SEAT + '-' + Date.now().toString(36);
   keepRound();
   const S = STATIONS[q.st], R = rpgD(), C = heroClass();
@@ -8850,20 +8983,20 @@ function showQ() {
   const heroStrip = `<div class="q-hero-strip">${heroPortraitSVG(R.cls || 'barb', R.eq, 42)}<div style="flex:1;line-height:1.25"><b style="color:${C.color}">${C.em} Lv.${R.lv} ${C.name}</b><div style="font-size:12px;color:#cfc6e0">完成任務的寶物：${sl.em}${sl.name}${lt.seal ? ' ＋🃏' : ''}</div></div></div>`;
 
   render(`<div class="q-shell">${head}
-    <div class="q-arena">
-      <div class="q-left">${heroStrip}<div class="q-scroll">${passage}${tagHTML}<div class="qtext">${q.text}</div>${q.fig ? `<div class="qfig">${q.fig}</div>` : ''}
+    <div class="q-arena ${q.st === 'read' ? 'rd' : ''}">
+      <div class="q-left">${heroStrip}<div class="q-scroll">${passage}${tagHTML}<div class="qtext">${q.text.replace(/<br><span class="muted"[^>]*>.*?<\/span>/g, '')}</div>${q.fig ? `<div class="qfig">${q.fig}</div>` : ''}
         <div class="hintbox" id="hint" style="${auto && !q.demo ? '' : 'display:none'}"><b>💡 小提示：</b>${q.hint || ''}</div></div></div>
       <div class="q-right"><div class="ans" id="ans"></div><div class="fb" id="fb"></div><div id="exp"></div></div>
     </div></div>`);
   SC = null;
   $('#quit').onclick = () => { if (ctlOn || confirm(ADV ? '要先離開嗎？怪獸還會用同一題的護盾等你喔。' : '要先回城鎮嗎？題目會留著，下次從這一題接著做。')) leaveRound(); };
-  $('#hintb').onclick = () => { $('#hint').style.display = ''; if (!G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } live({ hint: true }); if (q.st === 'read' && q.ev >= 0 && q._ev) hlPassage(q.ev); };
+  $('#hintb').onclick = () => { $('#hint').style.display = ''; if (!G.usedHint) { G.usedHint = true; ev({ k: 'hint', st: q.st, qid: q.qid }); } fireAid(); live({ hint: true }); if (q.st === 'read' && q.ev >= 0 && q._ev) hlPassage(q.ev); };
     live({ scr: 'q', mode: G.mode, st: q.st, w: G.w || null, qi: G.i, qn: G.qs.length, dots: dotsState(), qid: q.qid, inp: {}, att: 0, hint: auto, qT0: G.qT0, hp: G.hp, hearts: G.hearts, fb: '', stuck: false, demo: !!q.demo });
   sendQ(q);
   if (q.demo) return showDemo(q);
   if (q.st === 'read' && G.mode !== 'boss' && !q._ev) return readGate($('#ans'), q, () => uiChoice($('#ans'), q));
   if (q.type === 'tool') return TOOLS[q.tool]($('#ans'), q);
-  ({ choice: uiChoice, num: uiNum, vert: uiVert, pay: uiPay, order: uiOrder, write: uiChoice }[q.type])($('#ans'), q);
+  ({ choice: uiChoice, num: uiNum, vert: uiVertFree, pay: uiPay, order: uiOrder, write: uiChoice }[q.type])($('#ans'), q);
 }
 function showDemo(q) {
   $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 範例：這一題這樣想</div>${q.explain || ''}<div style="margin-top:12px"><button class="btn primary lg" id="gotit">我看懂了，開始 ➜</button></div></div>`;
@@ -8927,7 +9060,7 @@ function answered(ok, given, retryable = true) {
   const sec = Math.round((Date.now() - G.qT0) / 1000);
   const fast = !ok && sec < 3 && !!q.choices && !ctlOn;
   const tag = ok ? '' : ((given && given.tag) || (G.tagFn && G.tagFn(given || {})) || diagnose(q, given || {}));
-  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: G.attempt, extra: !!q.extra, given: givenText(q, given), want: wantText(q), tag, sec, fast: fast || undefined, hint: G.usedHint, text: stripHtml(q.text).slice(0, 140), proc: procText(), snap: ok || q.type !== 'tool' ? undefined : snapAns(), q: ok ? undefined : qWire(q), g: ok ? undefined : given, tch: ctlOn || undefined });
+  ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok, att: G.attempt, extra: !!q.extra, given: givenText(q, given), want: wantText(q), tag, sec, fast: fast || undefined, hint: G.usedHint, text: stripHtml(q.rec || q.text).slice(0, 140), proc: procText(), snap: ok || q.type !== 'tool' ? undefined : snapAns(), q: ok ? undefined : qWire(q), g: ok ? undefined : given, tch: ctlOn || undefined });
   if (ok) {
     G.locked = true; sGood();
     const msg = gainRight(q);
@@ -8944,14 +9077,14 @@ function answered(ok, given, retryable = true) {
   const qc = app.querySelector('.q-scroll') || app.querySelector('.qcard'); if (qc) { qc.classList.remove('shake'); void qc.offsetWidth; qc.classList.add('shake'); }
   if (G.attempt === 0 && retryable) {
     G.attempt = 1;
-    $('#fb').className = 'fb bad'; $('#fb').textContent = '再想一想，看看小提示 💡';
-    $('#hint').style.display = '';
+    $('#fb').className = 'fb bad'; $('#fb').textContent = '再想一想 💡';
+    $('#hint').style.display = ''; fireAid();
     if (q.st === 'read' && q.ev >= 0) hlPassage(q.ev);
-    if (fast) { G.locked = true; $('#fb').textContent = '太快了！先把題目讀完，等一下再選 👀'; setTimeout(guard(() => { G.locked = false; $('#fb').textContent = '好，再想一想，看看小提示 💡'; }), 5000); }
+    if (fast) { G.locked = true; $('#fb').textContent = '太快了！先把題目讀完，等一下再選 👀'; setTimeout(guard(() => { G.locked = false; $('#fb').textContent = '好，再想一想 💡'; }), 5000); }
     live({ fb: 'retry', att: 1, hint: true, dots: dotsState(), hearts: G.hearts });
     return 'retry';
   }
-  G.locked = true;
+  G.locked = true; $('#ans').parentNode.classList.add('exp');
   $('#fb').className = 'fb bad'; $('#fb').textContent = '沒關係，我們一起看怎麼想 👇';
   $('#exp').innerHTML = `<div class="explain"><div class="ansline">💡 看看怎麼想</div>${q.explain || ''}<div class="whybox"></div></div>`;
   live({ fb: 'explain', att: 2, dots: dotsState(), hearts: G.hearts });
@@ -9009,7 +9142,7 @@ function uiChoice(A, q) {
     if (c.v === q.answer) {
       b.classList.add('yes'); inp({ no: no.slice(), yes: k });
       if (q.type === 'write') {
-        ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok: true, att: G.attempt, extra: !!q.extra, given: q.answer, want: q.answer, sec: Math.round((Date.now() - G.qT0) / 1000), text: stripHtml(q.text).slice(0, 140) });
+        ev({ k: 'ans', st: q.st, mode: G.mode, qid: q.qid, ok: true, att: G.attempt, extra: !!q.extra, given: q.answer, want: q.answer, sec: Math.round((Date.now() - G.qT0) / 1000), text: stripHtml(q.rec || q.text).slice(0, 140) });
         G.locked = true; sGood(); const msg = gainRight(q); bossHit();
         $('#fb').className = 'fb good'; $('#fb').innerHTML = '選對了！現在描寫一次 ✍️' + msg; live({ dots: dotsState() });
         setTimeout(guard(() => traceStep(q)), 600); return;
@@ -9043,7 +9176,7 @@ function uiNum(A, q) {
         A.querySelectorAll('.slot').forEach((s, k) => s.classList.add(okEach[k] ? 'good' : 'badv'));
         inp({ vals: vals.slice(), sub: okEach });
         const r = answered(ok, { vals: vals.map(Number) });
-        if (r === 'retry') setTimeout(() => { q.fields.forEach((fd, k) => { if (!okEach[k]) vals[k] = ''; }); f = okEach.findIndex(x => !x); inp({ sub: null }); sync(); draw(); }, 700);
+        if (r === 'retry') setTimeout(guard(() => { q.fields.forEach((fd, k) => { if (!okEach[k]) vals[k] = ''; }); f = okEach.findIndex(x => !x); inp({ sub: null }); sync(); draw(); }), 700);
         if (r === 'shown') A.querySelectorAll('.slot').forEach((s, k) => { if (!okEach[k]) s.innerHTML = `<s style="opacity:.5">${vals[k]}</s>&nbsp;${q.fields[k].ans}`; });
         return;
       }
@@ -9185,11 +9318,42 @@ function uiVert(A, q, opt = {}) {
   function finish() {
     cur = null; draw();
     if (opt.done) return opt.done(miss);
-    G.smiss = miss.length; G.stags = miss.map(m => vertTag(m, minus)); G.vsteps = miss;
+    G.smiss = miss.length + (G.free ? 1 : 0); G.stags = (G.free ? [G.free] : []).concat(miss.map(m => vertTag(m, minus))); G.vsteps = miss;
     P(miss.length ? `直式想錯 ${miss.length} 步` : '直式每一步都對');
     toolFinish(`🎉 ${q.a} ${minus ? '－' : '＋'} ${q.b} ＝ ${q.ans}　每一步都對！`, `${q.a} ${minus ? '－' : '＋'} ${q.b} ＝ ${q.ans}　`);
   }
   if (q.opTap) { cur = { type: 'op' }; draw(); } else startCol();
+}
+// ----- 直式：先自己把整題算完（格子上面可以寫小小的進位、借位），錯了才一步一步帶 -----
+function uiVertFree(A, q) {
+  if (G.attempt > 0) return uiVert(A, q);
+  const da = String(q.a).length, len = da + (q.op === '+' || q.opTap ? 1 : 0), dg = n => String(n).padStart(len, ' ').split(''), top = dg(q.a), bot = dg(q.b);
+  const ans = Array(len).fill(''), note = Array(len).fill(''); let op = q.opTap ? null : q.op, f = { k: 'a', i: len - 1 };
+  A.innerHTML = `<div class="two"><div id="vfl"></div><div id="tpad">${padHTML()}</div></div>`;
+  const draw = () => {
+    const cell = (s, c = '') => `<div class="vc ${c}">${s}</div>`, on = (k, i) => f.k === k && f.i === i ? 'f' : '';
+    $('#vfl').innerHTML = `${q.opTap ? `<div class="vops"><button data-op="+" class="${op === '+' ? 'on' : ''}">＋</button><button data-op="-" class="${op === '-' ? 'on' : ''}">－</button></div>` : ''}<div class="vwrap2 vf"><div class="vgrid" style="grid-template-columns:44px repeat(${len},var(--cell))">
+      <div></div>${note.map((n, i) => `<button class="vnote ${on('n', i)}" data-n1="${i}">${n}</button>`).join('')}<div></div>${top.map(d => cell(`<span class="vn">${d}</span>`)).join('')}
+      <div class="vop">${op === '+' ? '＋' : op === '-' ? '－' : ''}</div>${bot.map(d => cell(`<span class="vn">${d}</span>`)).join('')}<div class="vline" style="grid-column:1 / span ${len + 1}"></div>
+      <div></div>${ans.map((d, i) => `<button class="vslot ${on('a', i)}" data-a1="${i}">${d}</button>`).join('')}</div></div>`;
+    A.querySelectorAll('[data-n1]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); f = { k: 'n', i: +b.dataset.n1 }; draw(); });
+    A.querySelectorAll('[data-a1]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); f = { k: 'a', i: +b.dataset.a1 }; draw(); });
+    A.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { if (busy()) return; sTap(); op = b.dataset.op; draw(); });
+    inp({ ans: ans.slice(), note: note.slice(), op });
+  };
+  const go = () => {
+    const s = ans.join(''), k = ans.findIndex(x => x !== ''); if (!op) { shake($('.vops')); return toast('先選 ＋ 或 －'); }
+    if (k < 0 || ans.slice(k).includes('')) { shake($('#vfl')); return toast('還有格子沒寫'); }
+    const res = +s, ok = op === q.op && res === q.ans, txt = `${q.a} ${op === '+' ? '＋' : '－'} ${q.b} ＝ ${res}`; P(txt + (note.some(Boolean) ? `（小格寫 ${note.map(n => n || '_').join(' ')}）` : ''));
+    if (ok) return answered(true, { txt }); freeMiss(diagnose(q, { res, op }), txt, () => uiVert(A, q));
+  };
+  A.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
+    if (busy()) return; const n = b.dataset.n; if (n === 'go') return go(); sTap(); const arr = f.k === 'a' ? ans : note;
+    if (n === 'del') { if (arr[f.i] === '' && f.k === 'a' && f.i < len - 1) f.i++; arr[f.i] = ''; return draw(); }
+    if (f.k === 'a') { ans[f.i] = n; if (f.i > 0) f.i--; } else { note[f.i] = (note[f.i] + n).slice(-2); }
+    draw();
+  });
+  draw(); handDemo('vert', q.opTap ? ['[data-op="+"]', '[data-op="-"]', '.pad button'] : ['.vslot.f', '.pad button']);
 }
 function vertTag(m, minus) {
   if (!m) return '';
@@ -9207,9 +9371,9 @@ function uiPay(A, q) {
   const paid = [], kinds = [500, 100, 50, 10, 5, 1];
   const draw = () => {
     inp({ paid: paid.slice() });
-    A.innerHTML = `<div class="paid">${paid.length ? paid.map((v, k) => `<button data-rm="${k}">${moneySVG(v, .9)}</button>`).join('') : '<span class="ph">點下面的錢放到這裡；點這裡的錢可以拿回去</span>'}</div>
-    <div class="tray">${kinds.map(v => `<button data-add="${v}">${moneySVG(v)}</button>`).join('')}</div>
-    <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="clr">全部拿回</button><button class="btn ok lg" id="paygo">✔ 付好了</button></div>`;
+    A.innerHTML = `<div class="paid">${paid.length ? paid.map((v, k) => `<button data-rm="${k}">${moneySVG(v, 1.05)}</button>`).join('') : '<div class="cempty">⬇️</div>'}</div>
+    <div class="tray">${kinds.map(v => `<button data-add="${v}">${moneySVG(v, 1.35)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="clr">↩ 重放</button><button class="btn ok lg" id="paygo">✔ 付好了</button></div>`;
     A.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { if (busy() || paid.length >= 30) return; paid.push(+b.dataset.add); paid.sort((x, y) => y - x); sTap(); draw(); });
     A.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (busy()) return; paid.splice(+b.dataset.rm, 1); draw(); });
     $('#clr').onclick = () => { if (busy()) return; paid.length = 0; draw(); };
@@ -9220,7 +9384,7 @@ function uiPay(A, q) {
       if (r === 'retry') $('#fb').innerHTML += `<br><span style="font-size:20px">你放了 ${sum} 元，${sum > q.target ? '太多了' : '還不夠'}。</span>`;
     };
   };
-  draw();
+  draw(); handDemo('pay', ['[data-add="100"]', '.paid', '[data-add="10"]', '.paid']);
 }
 // ----- 排順序 -----
 function uiOrder(A, q) {
@@ -9235,7 +9399,7 @@ function uiOrder(A, q) {
       if (busy()) return;
       const ok = seq.every((k, pos) => q.items[k].i === pos);
       const r = answered(ok, { seq: seq.slice() });
-      if (r === 'retry') setTimeout(() => { seq = []; draw(); }, 700);
+      if (r === 'retry') setTimeout(guard(() => { seq = []; draw(); }), 700);
     };
   };
   draw();
@@ -9249,7 +9413,7 @@ async function traceStep(q) {
     <div class="row" style="justify-content:center"><button class="btn" id="tclr">擦掉重寫</button><button class="btn ok lg" id="tok">✔ 寫好了</button></div><div id="tmsg" class="fb"></div></div>`;
   $('#exp').innerHTML = ''; $('#fb').textContent = '';
   try { await document.fonts.load(`700 200px "LXGW WenKai TC"`, ch); } catch (e) { }
-  const cv = $('#cv'), ctx = cv.getContext('2d');
+  const cv = $('#cv'); if (!cv) return; const ctx = cv.getContext('2d');
   const strokes = []; let cur = null, tries = 0;
   const bg = () => { traceBg(ctx, ch); drawStrokes(ctx, strokes, '#23323f', 22); inp({ trace: strokes, ch }); };
   live({ scr: 'trace' }); bg();
