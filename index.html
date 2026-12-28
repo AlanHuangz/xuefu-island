@@ -1094,6 +1094,12 @@ body.rpg-lock .netbar .btn.sm{padding:4px 10px;font-size:14px}
 .gb-bot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
 .gb-tr{font-size:12.5px;color:#b2bec8;font-weight:700}
 .gb-tr.up{color:#7ef29d}
+/* 四周暗角改用固定圖層（畫布每格重畫漸層很慢） */
+.w-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(8,4,14,.42) 100%)}
+.world-shell .sp-badge,.world-shell .wg-daily span.done,.world-shell .abtn.seal.ready,.world-shell .d-orb{animation:none!important}
+.world-shell .abtn.seal.ready{box-shadow:0 0 0 4px #ffd24c}
+.wg-em,.tut-owl img{filter:none}
+@keyframes wTitle{0%{opacity:0;transform:translate(-50%,-40%)}15%{opacity:1;transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
 
 /* 系統大腦：錯題、閱讀、老師首頁 */
 .whybox{margin-top:12px;border-top:2px dashed #d8c79c;padding-top:10px}
@@ -4660,25 +4666,32 @@ function heroArt(cls, g) {
 }
 const CAN_FILTER = (() => { try { const c = document.createElement('canvas').getContext('2d'); return 'filter' in c; } catch (e) { return false; } })();
 
+// ⚡ 順暢鐵則（2026-12-28）：畫面每一格都不可以用 ctx.filter、shadowBlur 或新做漸層，那會讓平板卡住。
+// 變灰、閃白、結冰、發光的圖只做一次，存起來重複用。
+const _artVar = {};
+function artVariant(name, im, kind) {
+  const key = name + '|' + kind + '|' + (im._k || (im._k = ++artVariant.n)); let c = _artVar[key]; if (c) return c;
+  const pad = kind[0] === '#' ? 20 : 0, k = Math.min(1, 220 / im.height), w = Math.ceil(im.width * k), h = Math.ceil(im.height * k), glow = pad > 0;
+  c = document.createElement('canvas'); c.width = w + pad * 2; c.height = h + pad * 2; const x = c.getContext('2d');
+  if (glow) { x.shadowColor = kind; x.shadowBlur = 16; }
+  x.drawImage(im, pad, pad, w, h);
+  if (!glow) { x.globalCompositeOperation = kind === 'gray' ? 'color' : 'source-atop'; x.fillStyle = kind === 'flash' ? 'rgba(255,255,255,.72)' : kind === 'ice' ? 'rgba(120,215,255,.55)' : '#888'; x.fillRect(0, 0, w, h); if (kind === 'gray') { x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, w, h); } }
+  c._pad = pad / h; const ks = Object.keys(_artVar); if (ks.length > 60) delete _artVar[ks[0]];
+  return _artVar[key] = c;
+}
+artVariant.n = 0;
+
 // 腳底在 (x, y)，高度 h；opt：dir（1/-1 想朝哪邊）、alpha、flash、gray、rot、sx、sy
 function drawArt(ctx, name, x, y, h, opt = {}) {
   const im = ART[name]; if (!im) return false;
-  const w = h * im.width / im.height;
+  const w = h * im.width / im.height, v = opt.flash ? 'flash' : opt.ice ? 'ice' : opt.gray ? 'gray' : opt.glow || null, src = v ? artVariant(name, im, v) : im, q = src._pad ? src._pad * h : 0;
   const face = ART_FACE[name] || 1, flip = opt.dir && opt.dir * face < 0;
   ctx.save();
   ctx.translate(x, y);
   if (opt.rot) ctx.rotate(opt.rot);
   ctx.scale((flip ? -1 : 1) * (opt.sx || 1), opt.sy || 1);
   if (opt.alpha != null) ctx.globalAlpha *= opt.alpha;
-  if (CAN_FILTER) {
-    const f = [];
-    if (opt.flash) f.push('brightness(2.4)');
-    if (opt.gray) f.push('grayscale(1) brightness(.7)');
-    if (opt.ice) f.push('hue-rotate(160deg) saturate(.6) brightness(1.25)');
-    if (opt.glow) f.push(`drop-shadow(0 0 ${opt.glowR || 10}px ${opt.glow})`);
-    if (f.length) ctx.filter = f.join(' ');
-  } else if (opt.flash) ctx.globalAlpha *= 0.55;
-  ctx.drawImage(im, -w / 2, -h, w, h);
+  ctx.drawImage(src, -w / 2 - q, -h - q, w + q * 2, h + q * 2);
   ctx.restore();
   return true;
 }
@@ -4693,10 +4706,11 @@ function artPattern(ctx, name) {
 }
 
 // 柔光（火堆、火盆、傳送門）
+const _glow = {};
 function drawGlow(ctx, x, y, r, col, a = 0.45) {
-  const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-  g.addColorStop(0, col.replace(')', `,${a})`).replace('rgb(', 'rgba(')); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  let c = _glow[col];
+  if (!c) { c = _glow[col] = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d'), g = q.createRadialGradient(48, 48, 1, 48, 48, 48); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(0, 0, 96, 96); }
+  const o = ctx.globalAlpha; ctx.globalAlpha = o * a; ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = o;
 }
 
 // HTML 立繪（職業選擇、圖鑑、戰鬥畫面用；若目標圖載入失敗自動退回備援圖）
@@ -4767,16 +4781,21 @@ function drawEntityArt(ctx, en) {
   return true;
 }
 
+// 文字先畫成小圖存起來，之後只要貼上去（每格重畫文字很慢）
+const _txt = new Map();
+function txtSprite(key, make) { let c = _txt.get(key); if (c) return c; if (_txt.size > 160) _txt.delete(_txt.keys().next().value); c = make(); _txt.set(key, c); return c; }
+function drawTxt(ctx, t, x, y, size, col, al = 1) {
+  const c = txtSprite(t + '|' + size + col, () => { const c = document.createElement('canvas'), q = c.getContext('2d'), f = `900 ${size * 1.5}px "Noto Sans TC",sans-serif`; q.font = f; c.width = Math.ceil(q.measureText(t).width) + 14; c.height = Math.ceil(size * 2.2); q.font = f; q.textAlign = 'center'; q.lineJoin = 'round'; q.strokeStyle = 'rgba(0,0,0,.9)'; q.lineWidth = 6; q.strokeText(t, c.width / 2, size * 1.6); q.fillStyle = col; q.fillText(t, c.width / 2, size * 1.6); return c; });
+  const o = ctx.globalAlpha; ctx.globalAlpha = o * al; ctx.drawImage(c, x - c.width / 3, y - size * 1.07, c.width / 1.5, c.height / 1.5); ctx.globalAlpha = o;
+}
 // 怪物頭上的血條與名字
 function drawMobBar(ctx, mob, by) {
   const m = mob.m, x = mob.x, lowHp = mob.stunT > 0 || mob.hp / mob.maxHp <= 0.40;
   const bw = mob.isBoss ? 94 : 66, bh = 8;
   ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(x - bw / 2 - 1, by - 1, bw + 2, bh + 2);
   ctx.fillStyle = lowHp ? '#ff3b30' : '#d94a38'; ctx.fillRect(x - bw / 2, by, bw * Math.max(0, mob.hp / mob.maxHp), bh);
-  ctx.font = `900 ${mob.isBoss ? 14 : 12}px "Noto Sans TC",sans-serif`; ctx.textAlign = 'center';
-  ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineWidth = 3;
   const t = lowHp ? `🃏 殘血！快按封印收服` : `Lv.${m.lv} ${m.name} ${ELEMS[m.elem].em}`;
-  ctx.strokeText(t, x, by - 5); ctx.fillStyle = lowHp ? '#ffd24c' : '#fff'; ctx.fillText(t, x, by - 5);
+  drawTxt(ctx, t, x, by - 5, mob.isBoss ? 14 : 12, lowHp ? '#ffd24c' : '#fff');
 }
 
 // 由 美術素材/換裝圖層.py 產生，不要手改
@@ -4946,8 +4965,12 @@ function mainGoal() {
 }
 
 // 世界畫面要指向哪個目標（城鎮：聖殿／傳送門／祭壇；荒野：往前或回城的傳送門／魔王）
-function goalTarget() {
+function goalTarget() { // 每 0.4 秒才重新算一次
   if (!W) return null;
+  if (W._gtT == null || W.t - W._gtT > .4 || (W._gt && W._gt.dead)) { W._gtT = W.t; W._gt = goalTarget0(); }
+  return W._gt;
+}
+function goalTarget0() {
   const t = tutStepObj(), g = mainGoal();
   let go = g.go;
   if (t && t.arrow) go = t.arrow;
@@ -4988,7 +5011,6 @@ function drawGoalPointer(ctx) {
   ctx.save();
   if (onScreen) {
     ctx.translate(tx, ty + bob);
-    ctx.shadowColor = '#ffd24c'; ctx.shadowBlur = 18;
     ctx.fillStyle = '#ffd24c'; ctx.strokeStyle = '#4a2c00'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-16, -22); ctx.lineTo(16, -22); ctx.lineTo(16, -4); ctx.lineTo(28, -4); ctx.lineTo(0, 22); ctx.lineTo(-28, -4); ctx.lineTo(-16, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
@@ -4997,7 +5019,6 @@ function drawGoalPointer(ctx) {
     const ex = cx + c * k, ey = Math.max(160, cy + s2 * k); // 上方留給目標框和小地圖
     // 換回螢幕座標畫邊緣箭頭
     ctx.translate(ox + ex, oy + ey); ctx.rotate(ang);
-    ctx.shadowColor = '#ffd24c'; ctx.shadowBlur = 16;
     ctx.fillStyle = '#ffd24c'; ctx.strokeStyle = '#4a2c00'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(26 + bob * 0.4, 0); ctx.lineTo(-8, -20); ctx.lineTo(-2, 0); ctx.lineTo(-8, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
@@ -6101,6 +6122,7 @@ const SHRINE_TYPES = [
 ];
 
 let W = null;
+let WQ = 1; // 畫質：平板跑不動時自動降一點，保持順暢
 let LAST_ZONE = 'town1';
 let LAST_ST = null;
 let WORLD_SNAP = '';
@@ -6338,9 +6360,10 @@ function openWorld(zoneId) {
   </div>`);
 
   const cv = $('#wcv'), stg = $('#wstage');
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let dpr = Math.min(1.25, window.devicePixelRatio || 1) * WQ;
   const resize = () => {
     const rw = stg.clientWidth || 960, rh = stg.clientHeight || 520;
+    dpr = Math.min(1.25, window.devicePixelRatio || 1) * WQ;
     cv.width = Math.round(rw * dpr); cv.height = Math.round(rh * dpr);
     if (W) { W.vw = rw; W.vh = rh; W.dpr = dpr; }
   };
@@ -6473,11 +6496,12 @@ function openWorld(zoneId) {
 
   const tick = now => {
     if (!W) return;
-    const dt = Math.min(0.05, (now - W.lastTs) / 1000);
+    const raw = now - W.lastTs, dt = Math.min(0.05, raw / 1000);
+    if (raw < 400 && W.t > 1) { W._n = (W._n || 0) + 1; W._ms = (W._ms || 0) + raw; if (W._n >= 45) { const a = W._ms / W._n; W._n = W._ms = 0; if (a > 26 && WQ > .55) { WQ = Math.max(.55, WQ - .15); W.onResize(); } } }
     W.lastTs = now; W.t += dt;
     updateWorld(dt);
     tutTick();
-    drawWorld();
+    drawWorld(); if (!W) return;
     W.raf = requestAnimationFrame(tick);
   };
   W.raf = requestAnimationFrame(tick);
@@ -7173,10 +7197,11 @@ function damagePlayer(mob, mult) {
 }
 
 function updateHudDOM() {
+  if (W._hudT && W.t - W._hudT < .15) return; W._hudT = W.t;
   const p = W.p, R = rpgD();
   const hpEl = $('#orbHp'), valHp = $('#valHp'), mpEl = $('#orbMp'), valMp = $('#valMp');
   if (hpEl) { hpEl.style.height = Math.max(0, Math.round(p.hp / p.maxHp * 100)) + '%'; if (hpEl.parentElement) hpEl.parentElement.classList.toggle('low', !R.dead && p.hp / p.maxHp <= 0.30); }
-  if (valHp) valHp.innerHTML = `${Math.ceil(p.hp)}<br>/<small>${p.maxHp}</small>`;
+  const _h = Math.ceil(p.hp) + '/' + p.maxHp; if (valHp && W._h !== _h && (W._h = _h)) valHp.innerHTML = `${Math.ceil(p.hp)}<br>/<small>${p.maxHp}</small>`;
   if (mpEl) { mpEl.style.height = Math.min(100, Math.round(p.energy)) + '%'; if (mpEl.parentElement) mpEl.parentElement.classList.toggle('full', !R.dead && p.energy >= 100); }
   if (valMp) valMp.textContent = p.energy >= 100 ? '滿！' : Math.floor(p.energy) + '%';
   const pot = $('#potCd'); if (pot) pot.textContent = p.potCd > 0 ? Math.ceil(p.potCd) + 's' : '喝水';
@@ -7285,11 +7310,12 @@ function drawWorld() {
   if (z.safe && lightD().n >= 6) drawNight(ctx, ox, oy, vw, vh);
   drawTrail(ctx, lightD().n);
   const treeKind = z.theme === 'desert' ? 'cactus' : z.theme === 'fortress' ? 'brazier' : 'tree';
-  W.trees.forEach(t => list.push({ y: t.y, fn: () => drawProp2D(ctx, t.x, t.y, treeKind) }));
-  W.props.forEach(pr => list.push({ y: pr.y, fn: () => drawProp2D(ctx, pr.x, pr.y, pr.kind) }));
-  W.ents.forEach(en => list.push({ y: en.y, fn: () => drawEntity2D(ctx, en) }));
+  const on = (o, m = 170) => o.x > ox - m && o.x < ox + vw + m && o.y > oy - 40 && o.y < oy + vh + 260;
+  W.trees.forEach(t => on(t) && list.push({ y: t.y, fn: () => drawProp2D(ctx, t.x, t.y, treeKind) }));
+  W.props.forEach(pr => on(pr) && list.push({ y: pr.y, fn: () => drawProp2D(ctx, pr.x, pr.y, pr.kind) }));
+  W.ents.forEach(en => on(en) && list.push({ y: en.y, fn: () => drawEntity2D(ctx, en) }));
   W.drops.forEach(dr => list.push({ y: dr.y, fn: () => drawDrop2D(ctx, dr) }));
-  W.mobs.forEach(m => { if (!m.dead) list.push({ y: m.y, fn: () => drawMob2D(ctx, m) }); });
+  W.mobs.forEach(m => { if (!m.dead && on(m)) list.push({ y: m.y, fn: () => drawMob2D(ctx, m) }); });
   if (rpgD().pet && MON_MAP[rpgD().pet]) list.push({ y: W.p.petY, fn: () => drawPet2D(ctx, W.p.petX, W.p.petY, rpgD().pet) });
   if (rpgD().partyOn) {
     for (const s in PEERS) {
@@ -7310,13 +7336,9 @@ function drawWorld() {
       ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(14, 0); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(10, -4); ctx.lineTo(10, 4); ctx.fill();
     } else if (pr.kind === 'magic') {
-      const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, 14);
-      mg.addColorStop(0, '#fff'); mg.addColorStop(0.4, pr.col); mg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, 0, 0, 18, pr.col, 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
     } else if (pr.kind === 'ebolt') {
-      const eg = ctx.createRadialGradient(0, 0, 2, 0, 0, 15);
-      eg.addColorStop(0, '#fff'); eg.addColorStop(0.45, '#ff3b5c'); eg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, 0, 0, 19, '#ff3b5c', 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
     } else if (pr.kind === 'hammer') {
       ctx.rotate(W.t * 18); ctx.fillStyle = '#ffe066'; ctx.strokeStyle = '#7a4a00'; ctx.lineWidth = 2;
       ctx.fillRect(-3, -4, 6, 16); ctx.fillRect(-10, -11, 20, 9); ctx.strokeRect(-10, -11, 20, 9);
@@ -7358,16 +7380,11 @@ function drawWorld() {
 
   W.floats.forEach(fl => {
     const k = fl.t / fl.max; ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 1.4);
-    ctx.font = `900 ${fl.big ? 22 : 17}px "Noto Sans TC",sans-serif`; ctx.textAlign = 'center';
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(fl.txt, fl.x, fl.y);
-    ctx.fillStyle = fl.col; ctx.fillText(fl.txt, fl.x, fl.y); ctx.restore();
+    drawTxt(ctx, fl.txt, fl.x, fl.y, fl.big ? 22 : 17, fl.col); ctx.restore();
   });
 
   ctx.restore();
 
-  const vg = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.28, vw / 2, vh / 2, Math.max(vw, vh) * 0.72);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(4,2,8,${z.vig})`);
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, vw, vh);
 
   // 暗黑經典上方大魔王血條（當本區有活著的章節守關魔王時顯示！）
   const boss = W.mobs.find(m => m.isBoss && !m.dead);
@@ -7387,7 +7404,9 @@ function drawWorld() {
   drawMinimap(ctx, vw);
 
   const now = Date.now();
-  if (now - _wSnapT > 1200) { _wSnapT = now; try { WORLD_SNAP = cv.toDataURL('image/jpeg', 0.38); } catch (e) { } }
+  if (now - _wSnapT > 2500 && linked()) { // 只有連到老師時才傳小張截圖
+    _wSnapT = now; try { const s = drawWorld.s || (drawWorld.s = document.createElement('canvas')); s.width = 480; s.height = Math.round(480 * vh / vw); s.getContext('2d').drawImage(W.cv, 0, 0, s.width, s.height); WORLD_SNAP = s.toDataURL('image/jpeg', 0.45); } catch (e) { }
+  }
 }
 
 const PROP_ART = { tree: ['prop_tree', 132], rock: ['prop_rock', 64], cactus: ['prop_cactus', 90], brazier: ['prop_brazier', 78] };
@@ -7507,14 +7526,13 @@ function drawEntity2D(ctx, en) {
 }
 
 function drawTag(ctx, x, y, title, col, sub) {
-  ctx.save(); ctx.font = '900 14px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center';
-  const tw = Math.max(ctx.measureText(title).width, sub ? ctx.measureText(sub).width * 0.9 : 0) + 16;
-  const bh = sub ? 36 : 22;
-  ctx.fillStyle = 'rgba(14,10,20,.88)'; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.roundRect(x - tw / 2, y - bh / 2, tw, bh, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = col; ctx.fillText(title, x, sub ? y - 3 : y + 5);
-  if (sub) { ctx.font = '700 11.5px "Noto Sans TC",sans-serif'; ctx.fillStyle = '#e8dfc8'; ctx.fillText(sub, x, y + 12); }
-  ctx.restore();
+  const c = txtSprite('T' + title + '|' + col + '|' + (sub || ''), () => {
+    const c = document.createElement('canvas'), q = c.getContext('2d'), F = '900 21px "Noto Sans TC",sans-serif', f = '700 17px "Noto Sans TC",sans-serif';
+    q.font = F; let tw = q.measureText(title).width; if (sub) { q.font = f; tw = Math.max(tw, q.measureText(sub).width); } tw += 26; const bh = sub ? 56 : 35;
+    c.width = Math.ceil(tw) + 4; c.height = bh + 4; q.fillStyle = 'rgba(14,10,20,.88)'; q.strokeStyle = col; q.lineWidth = 2.4; q.beginPath(); q.roundRect(2, 2, tw, bh, 11); q.fill(); q.stroke();
+    q.textAlign = 'center'; q.font = F; q.fillStyle = col; q.fillText(title, c.width / 2, 27); if (sub) { q.font = f; q.fillStyle = '#e8dfc8'; q.fillText(sub, c.width / 2, 49); } return c;
+  });
+  ctx.drawImage(c, x - c.width / 3, y - c.height / 3, c.width / 1.5, c.height / 1.5);
 }
 
 // 暗黑經典 Alt 裝備掉落標籤＋拋物線落地＋直衝天際光柱！
@@ -7558,7 +7576,7 @@ function drawHero2D(ctx, p, clsId, eq, dead, label) {
 
   const _sw = p.slashT > 0 ? Math.sin(Math.min(1, 1 - p.slashT / 0.24) * Math.PI) : 0;
   if (drawDoll(ctx, clsId, p.g || heroGender(), eq, 12 + (dead ? Math.sin(W.t * 4) * 6 - 8 : -Math.abs(step) * 1.1), 100, { dir: p.dir, flash: p.hitT > 0, alpha: dead ? 0.75 : 1, rot: (p.dir || 1) * (_sw * 0.3 + Math.sin(p.walkT || 0) * 0.05), sx: 1 + _sw * 0.1, sy: 1 - _sw * 0.05, glow: dead ? '#8fd3ff' : null, glowR: 10 })) {
-    if (label) { ctx.font = '900 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(label, 0, -112); ctx.fillStyle = '#7ee8fa'; ctx.fillText(label, 0, -112); }
+    if (label) { ctx.font = '900 13px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; drawTxt(ctx, label, 0, -112, 13, '#7ee8fa'); }
     ctx.restore(); return;
   }
   const hn = heroArt(clsId, p.g);
@@ -8109,7 +8127,7 @@ function drawTrail(ctx, n) {
   ctx.save(); a.forEach((o, i) => { const k = 1 - (W.t - o.t) / 1.6; ctx.globalAlpha = k * .9; star5(ctx, o.x + (i % 2 ? 7 : -7), o.y + 4, 3 + k * 5, i % 3 ? '#ffe58a' : '#9fe3ff'); }); ctx.restore();
 }
 function drawNight(ctx, ox, oy, vw, vh) {
-  ctx.save(); ctx.fillStyle = 'rgba(28,18,96,.36)'; ctx.fillRect(ox, oy, vw, vh);
+  ctx.save(); 
   for (let i = 0; i < 46; i++) { ctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(W.t * 1.4 + i)); star5(ctx, ox + (i * 197) % vw, oy + (i * 131) % vh, 1.5 + i % 3, '#fff3c4'); }
   for (let i = 0; i < 3; i++) { const k = (W.t * .33 + i * .37) % 1, x = ox + vw * (1.05 - k * .9) - i * 60, y = oy + vh * (k * .75) + i * 30; ctx.globalAlpha = Math.sin(k * Math.PI); ctx.strokeStyle = '#d9f0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 58, y - 40); ctx.stroke(); star5(ctx, x, y, 7, '#fff'); }
   ctx.restore();
@@ -8364,7 +8382,8 @@ function slimPending(list) {
 }
 function save() { try { localStorage.setItem(KEYS(), JSON.stringify(D)); } catch (e) { } }
 // 老師版設定優先，其次這台平板的設定
-function curWeek() { const q = new URLSearchParams(location.search).get('w'); if (q && +q >= 1 && +q <= 6) return +q; const w = D.t.wk || D.local.week; return w && w !== 'auto' ? +w : autoWeek(); }
+const _URL_W = new URLSearchParams(location.search).get('w');
+function curWeek() { const q = _URL_W; if (q && +q >= 1 && +q <= 6) return +q; const w = D.t.wk || D.local.week; return w && w !== 'auto' ? +w : autoWeek(); }
 function unlockAll() { return TEST || (D.t.ua != null ? !!D.t.ua : !!D.local.ua); }
 const TODAY_GOAL = 3;
 
@@ -9345,7 +9364,7 @@ function fitPanels() {
   });
 }
 let _fitRaf = 0;
-const fitSoon = () => { cancelAnimationFrame(_fitRaf); _fitRaf = requestAnimationFrame(fitPanels); };
+const fitSoon = () => { if (W) return; cancelAnimationFrame(_fitRaf); _fitRaf = requestAnimationFrame(fitPanels); };
 new MutationObserver(fitSoon).observe(app, { childList: true, subtree: true, characterData: true });
 addEventListener('resize', fitSoon);
 
